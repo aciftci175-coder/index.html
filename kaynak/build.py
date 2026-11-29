@@ -2,7 +2,7 @@ import re,time,json
 import os
 S=os.path.dirname(os.path.abspath(__file__))+'/'
 src=open(S+'oyun.html').read(); logos=open(S+'logos.json').read(); troph=open(S+'trophies.json').read()
-D=os.path.abspath(S+'../futbol')+'/'
+D=os.path.abspath(S+'../nusi')+'/'
 old=open(D+'index.html').read()
 head=old[:old.index('<script>window.LOGOS_INLINE=')]
 BUILD=time.strftime('%Y%m%d%H%M%S')
@@ -33,7 +33,7 @@ tail=f'''
 '''
 open(D+'index.html','w').write(head+'<script>window.LOGOS_INLINE='+logos+';window.TROPHIES_INLINE='+troph+';</script>\n'+src+tail)
 open(D+'version.json','w').write(json.dumps({'build':BUILD}))
-h2=head.replace('<link rel="manifest" href="manifest.webmanifest">\n','').replace('href="icon-192.png"','href="futbol/icon-192.png"').replace('href="apple-touch-icon.png"','href="futbol/apple-touch-icon.png"')
+h2=head.replace('<link rel="manifest" href="manifest.webmanifest">\n','').replace('href="icon-192.png"','href="nusi/icon-192.png"').replace('href="apple-touch-icon.png"','href="nusi/apple-touch-icon.png"')
 open(os.path.abspath(S+'../futbol-kariyer.html'),'w').write(h2+'<script>window.LOGOS_INLINE='+logos+';window.TROPHIES_INLINE='+troph+';</script>\n'+src+'\n</body>\n</html>\n')
 open(D+'sw.js','w').write(f'''// Futbol Kariyer Yolu: çevrimdışı çalışma. Sürüm {BUILD}
 const CACHE='kariyer-yolu-{BUILD}';

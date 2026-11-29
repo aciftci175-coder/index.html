@@ -9,8 +9,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kariyer Yolu">
-<link rel="icon" type="image/png" sizes="192x192" href="futbol/icon-192.png">
-<link rel="apple-touch-icon" href="futbol/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="nusi/icon-192.png">
+<link rel="apple-touch-icon" href="nusi/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Futbol Kariyer Yolu">
 <meta property="og:description" content="17 yaşından 38 yaşına kariyerini sen seç. Ballon d'Or ve Dünya Kupası peşinde.">
@@ -1051,7 +1051,7 @@ const FOLDER='<svg class="folder" viewBox="0 0 64 52" width="52" height="42" ari
 function hofHtml(){const a=archiveRead();if(!a.length)return '';
   const best=a.slice().sort((x,y)=>y.pts-x.pts)[0].sum;
   return `<button class="col card folderbtn" id="openArch">${FOLDER}<span style="min-width:0"><strong>Kariyer arşivim</strong><small>${a.length} kariyer · en iyisi: ${esc(best.name)} (${esc(best.legacy)})</small></span><span class="chev" aria-hidden="true">›</span></button>`}
-const SHARE_BASE='https://aciftci175-coder.github.io/index.html/futbol/';
+const SHARE_BASE='https://aciftci175-coder.github.io/index.html/nusi/';
 function packObj(Q){return{v:1,n:Q.name,c:Q.nat,p:Q.pos,k:Q.captains||[],
   s:Q.seasons.map(s=>[s.endY,s.club,s.lg,s.apps,s.goals,s.assists,s.cs,s.bdo||0,s.lgGoals==null?null:s.lgGoals,s.tourn?[s.tourn.n,s.tourn.txt,s.tourn.won?1:0,s.tourn.wc?1:0]:0,Math.round(s.after),s.age]),
   t:Q.trophies.map(x=>[x.cat,x.name,x.year,x.club,x.g==null?null:x.g,x.lg||null])}}
@@ -1087,7 +1087,7 @@ function renderArchive(){
     ${mine.length?list(mine):'<p class="note">Henüz biten kariyerin yok.</p>'}
     <h2 class="sh">Arkadaşlarımın kariyerleri</h2>
     ${fr.length?list(fr):'<p class="note">Arkadaşın kariyerini bitirince "Kariyeri paylaş" ile sana link göndersin. Linki aşağıya yapıştır ya da linke dokun.</p>'}
-    <form id="addF" class="addf"><label for="fcode">Arkadaşının kariyer linkini yapıştır</label><div class="addrow"><input id="fcode" placeholder="https://…/futbol/#k=…" autocomplete="off"><button class="btn primary" type="submit">Aç</button></div><small class="err" id="ferr" hidden></small></form>
+    <form id="addF" class="addf"><label for="fcode">Arkadaşının kariyer linkini yapıştır</label><div class="addrow"><input id="fcode" placeholder="https://…/nusi/#k=…" autocomplete="off"><button class="btn primary" type="submit">Aç</button></div><small class="err" id="ferr" hidden></small></form>
     <button class="btn" id="home">Ana ekrana dön</button>
     ${a.length>1?'<button class="btn link danger" id="delAll">Tüm arşivi sil</button>':''}
   </section>`;

@@ -1,19 +1,19 @@
 # Futbol Kariyer Yolu: proje notları
 
 17 yaşından 38 yaşına futbol kariyeri simülasyonu. Tek dosyalık web uygulaması (PWA), Türkçe.
-Yayın adresi: https://aciftci175-coder.github.io/index.html/futbol/ (GitHub Pages, `claude/football-career-mode-game-2ce7cc` dalı, kök klasör).
+Yayın adresi: https://aciftci175-coder.github.io/index.html/nusi/ (GitHub Pages, `claude/football-career-mode-game-2ce7cc` dalı, kök klasör).
 
 ## Klasörler
-- `futbol/`: yayınlanan sürüm (derlenmiş, ~1,7 MB). **Elle düzenleme.** Parçaları: `index.html`, `sw.js`, `manifest.webmanifest`, `version.json`, ikonlar, `og.jpg`.
+- `nusi/`: yayınlanan sürüm (derlenmiş, ~1,7 MB). **Elle düzenleme.** Parçaları: `index.html`, `sw.js`, `manifest.webmanifest`, `version.json`, ikonlar, `og.jpg`.
 - `kaynak/`: düzenlenecek kaynak.
   - `oyun.html`: oyunun tamamı (HTML + CSS + JS, ~500 KB, içinde kapak resmi gömülü).
   - `logos.json`: kulüp logoları (base64). `trophies.json`: kupa çizimleri (base64).
-  - `build.py`: kaynağı derleyip `futbol/index.html`, `sw.js`, `version.json` ve kökteki `futbol-kariyer.html` dosyalarını üretir.
-- `index.html` (kök): `futbol/` adresine yönlendirir. `index.html.txt`: eski, ilgisiz borsa sayfası (dokunma).
+  - `build.py`: kaynağı derleyip `nusi/index.html`, `sw.js`, `version.json` ve kökteki `futbol-kariyer.html` dosyalarını üretir.
+- `futbol/index.html`: eski adres, `nusi/` adresine yönlendirir (`#k=` paylaşım linklerini korur). `index.html` (kök): `nusi/` adresine yönlendirir. `index.html.txt`: eski, ilgisiz borsa sayfası (dokunma).
 
 ## Çalışma düzeni
 1. `kaynak/oyun.html` dosyasını düzenle. Dosya büyük: **tamamını okuma**, `grep -n "function adı"` ile ilgili kısmı bul.
-2. `python3 kaynak/build.py` çalıştır.
+2. `python3 kaynak/build.py` çalıştır (çıktı `nusi/` klasörüne).
 3. Commit ve push. Yayından sonra uygulama `version.json` ile kendini günceller (kullanıcı uygulamayı kapatıp açar).
 4. Test: Playwright kurulu ortamda `file:///…/futbol-kariyer.html` açılıp kariyer baştan sona oynatılabilir. Ekran görüntüsü pahalıdır, gerekmedikçe alma.
 
@@ -30,6 +30,7 @@ Yayın adresi: https://aciftci175-coder.github.io/index.html/futbol/ (GitHub Pag
 - **Radyo (arka plan müziği):** Sağ üstteki ♪ düğmesi. 4 istasyon (Derbi FM hip-hop, Tribün Dans elektronik, İndie Stadyum, Gece Vardiyası lo-fi), müzik tarayıcıda Web Audio ile üretilir (`RADIO` bloğu, `oyun.html` sonu): ses dosyası yok, telif yok, çevrimdışı çalışır. FIFA şarkıları **kullanılmaz** (lisanslı; geliştirme ortamından dış siteye erişim de yok). Varsayılan kapalı; açık bırakılırsa bir sonraki ilk dokunuşta devam eder. Anons/seslendirme kararı geçerli, sadece müzik eklendi.
 - **Rastgele oyuncu adı:** Başlangıç ekranındaki ad alanı her açılışta otomatik doldurulur (`randName()`, `NAME_POOLS`/`NAT_POOL`, `oyun.html`). Uyruğa göre ~25 isim havuzu (Türk, İspanyol, Brezilyalı, Japon, Arap, Afrikalı vb.); %80 seçili uyruğun, %20 rastgele başka havuzdan. Uyruk değişince isim yenilenir; kullanıcı kendi adını yazdıysa dokunulmaz.
 - **Kulüp başına ödül sayısı:** Kariyer sonu ekranında her bireysel ödülün ve kupanın altında kulüp rozeti + "Kulüp ×sayı" gösterilir (`clubCnt()`, `renderEnd`). Sadece **birden fazla kulüpte** kazanılan ödüllerde sayı yazılır; tek kulüpte yalnızca rozet görünür. Sayı `trophies[].club` alanından gelir; milli takım ödülleri (kulüp değil) hariçtir.
+- **Paylaşım linki adı "nusi":** Yayın klasörü `futbol/` yerine `nusi/` (link: `.../index.html/nusi/`, `SHARE_BASE` ve `build.py` buna göre). Oyunun adı ve paylaşım önizleme başlığı "Futbol Kariyer Yolu" olarak kaldı. Kayıtlar alan adına bağlı (`localStorage`), klasör adı değişince kaybolmaz. Eski `/futbol/` linkleri yönlendirilir.
 - Antrenman odağı kaldırıldı. Sezonlar transfer dönemine kadar otomatik oynanır.
 - Ana ekranda üst başlık satırı (`.top`) gizli.
 - Transfer ekranı tek ekrana sığar (kaydırma yok); sığmazsa yazılar küçülür (`body.tight`).

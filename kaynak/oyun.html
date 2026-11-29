@@ -388,6 +388,7 @@ body.home .credit{color:#c9d6cf;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .cl{display:flex;align-items:center;gap:6px}
 .crests{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .crests.big{gap:8px;margin-top:4px}
+.crests.cc{gap:6px 12px}.cc1{display:inline-flex;align-items:center;gap:5px;font:600 12.5px var(--cond);letter-spacing:.05em;text-transform:uppercase;color:var(--chalk)}.cct{font:600 13px var(--cond);letter-spacing:.05em;text-transform:uppercase;color:var(--chalk)}.cct em{font-style:normal;font-weight:800;color:var(--amber);margin-left:2px}
 #radiobtn{position:fixed;top:10px;right:10px;z-index:70;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(16,37,27,.88);backdrop-filter:blur(6px);color:var(--muted);font:700 18px/1 var(--body);cursor:pointer;display:grid;place-items:center;padding:0}
 #radiobtn.on{color:var(--ink);background:var(--amber);border-color:var(--amber)}
 #radiopanel{position:fixed;top:56px;right:10px;z-index:70;width:min(300px,calc(100vw - 20px));background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
@@ -1321,14 +1322,16 @@ function renderEnd(arch,archId,mode){
   const pts=bdo.length*10+wc*9+ucl*4+T.filter(x=>x.cat==='natc').length*4+T.filter(x=>x.cat==='league').length*1.5+tt.goals/40;
   const HOF_KEY='futbol-kariyer-yolu.hof';
   const legacy=pts>=70?'Tüm zamanların en iyisi':pts>=40?'Futbol efsanesi':pts>=20?'Dünya yıldızı':pts>=9?'Kulüp efsanesi':'Saygın bir profesyonel';
-  const rows=g=>Object.keys(g).map(k=>{const cl=[...new Set(g[k].map(x=>x.club).filter(c=>c&&teamExists(c)))];return `<div class="row">${tbadge(trophyKind(k,g[k][0].cat),g[k].length,k)}<div><strong>${NATCUPS.has(k)?flag(Q.nat)+' ':''}${esc(k)}</strong><small>${g[k].map(x=>x.year).join(', ')}</small>${cl.length?`<span class="crests">${cl.map(c=>crest(c,22)).join('')}</span>`:''}</div></div>`}).join('');
+  const clubCnt=list=>{const m=new Map();list.forEach(x=>{if(x.club&&teamExists(x.club))m.set(x.club,(m.get(x.club)||0)+1)});
+    return m.size?`<span class="crests cc">${[...m].map(([c,n])=>`<span class="cc1">${crest(c,22)}<span class="cct">${esc(c)} <em>×${n}</em></span></span>`).join('')}</span>`:''};
+  const rows=g=>Object.keys(g).map(k=>{return `<div class="row">${tbadge(trophyKind(k,g[k][0].cat),g[k].length,k)}<div><strong>${NATCUPS.has(k)?flag(Q.nat)+' ':''}${esc(k)}</strong><small>${g[k].map(x=>x.year).join(', ')}</small>${clubCnt(g[k])}</div></div>`}).join('');
   const clubs=[...new Set(Q.seasons.map(s=>s.club))];
   const wcs=T.filter(x=>x.cat==='wc');
   const wcRuns=Q.seasons.filter(s=>s.tourn&&s.tourn.wc);
   const ORD=['ŞAMPİYON','Finalde kaybetti','Yarı finalde elendi','Çeyrek finalde elendi','Son 16 turunda elendi','Son 32 turunda elendi','Grupta elendi','Elemelerde kaldı'];
   const bestWc=wcRuns.slice().sort((a,b)=>ORD.indexOf(a.tourn.txt)-ORD.indexOf(b.tourn.txt))[0];
-  const irow=(title,list,empty,extra,noYears)=>{const cl=[...new Set(list.map(x=>x.club).filter(c=>c&&teamExists(c)))];
-    return `<div class="row${list.length?'':' none'}">${tbadge(trophyKind('',(list[0]||{}).cat||kindHint(title)),list.length)}<div><strong>${title}</strong>${list.length&&noYears?'':`<small>${list.length?list.map(x=>x.year).join(', '):esc(empty)}</small>`}${extra||''}${cl.length?`<span class="crests">${cl.map(c=>crest(c,22)).join('')}</span>`:''}</div></div>`};
+  const irow=(title,list,empty,extra,noYears)=>{
+    return `<div class="row${list.length?'':' none'}">${tbadge(trophyKind('',(list[0]||{}).cat||kindHint(title)),list.length)}<div><strong>${title}</strong>${list.length&&noYears?'':`<small>${list.length?list.map(x=>x.year).join(', '):esc(empty)}</small>`}${extra||''}${clubCnt(list)}</div></div>`};
   const wcList=wcRuns.length?`<small class="runs">${wcRuns.map(s=>s.endY+': '+(s.tourn.won?'Şampiyon':s.tourn.txt)).join(' · ')}</small>`:'';
   $('#app').innerHTML=`<section class="col">
     <div class="endhero">

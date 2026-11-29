@@ -389,12 +389,6 @@ body.home .credit{color:#c9d6cf;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .lgprev small{color:var(--muted)}
 .btn.big{padding:16px;font-size:18px}
 .col.credit{margin:4px auto 0}
-.vcard{display:grid;gap:12px}
-.vhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.vhead h2{font-size:24px}
-.vrow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
-.vrow .btn{padding:12px 18px;white-space:nowrap}
-body.home .vcard select{background:rgba(8,22,15,.72)}
 .season.big{border-color:var(--gold);background:linear-gradient(180deg,var(--goldbg),var(--surface) 75%)}
 .moment{font-family:var(--display);font-weight:900;font-size:clamp(26px,6vw,38px);text-transform:uppercase;color:var(--gold);line-height:1;margin-bottom:10px;animation:pop .5s ease-out both}
 @keyframes pop{from{transform:scale(.9)}to{transform:none}}
@@ -867,49 +861,13 @@ function renderCeremony(){
     <p class="cer-sub">${flag(P.nat)} Kariyerinin son maçına ${esc(club)} formasıyla çıktı${yrs>1?` (${yrs} sezon)`:''}. ${P.seasons.length} sezon, ${num(tt.apps)} maç, ${num(tt.goals)} gol.</p>
     <button class="btn primary big" id="toEnd">Kariyer özetini gör →</button>
   </section>`;
-  $('#toEnd').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.cer-confetti').forEach(c=>c.remove());P.ceremonyDone=1;save();renderEnd();window.scrollTo(0,0)};
+  $('#toEnd').onclick=()=>{document.querySelectorAll('.cer-confetti').forEach(c=>c.remove());P.ceremonyDone=1;save();renderEnd();window.scrollTo(0,0)};
   window.scrollTo(0,0);
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!calm){const cv=document.createElement('canvas');cv.className='confetti cer-confetti';cv.setAttribute('aria-hidden','true');cv.style.zIndex='60';document.body.appendChild(cv);confetti(cv);setTimeout(()=>cv.remove(),6000)}
-  setTimeout(()=>{if(!$('#toEnd'))return;speakSeq([["Sayın seyirciler...",.92,1],[P.seasons.length+" unutulmaz sezonun ardından, "+P.name+" kramponlarını asıyor.",.94,1],["Her şey için teşekkürler, efsane!",.92,1.05]])},calm?300:1400);
 }
 let CEL_Q=[],CEL_ON=false;
 function queueBallonDor(seasons){seasons.forEach(s=>{if(s.bdo===1&&!s.cel){s.cel=1;CEL_Q.push(s)}});save();if(!CEL_ON)nextCelebration()}
-let VOICES=[];
-function loadVoices(){try{VOICES=speechSynthesis.getVoices()||[]}catch(e){}}
-try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
-const VKEY='fky.voice',RKEY='fky.rate';
-function getPref(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
-function setPref(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function bestTurkishVoice(){loadVoices();
-  const pref=getPref(VKEY,'auto');if(pref!=='auto'&&pref!=='off'){const f=VOICES.find(v=>v.voiceURI===pref||v.name===pref);if(f)return f}
-  const tr=VOICES.filter(v=>/^tr([-_]|$)/i.test(v.lang));if(!tr.length)return null;
-  const score=v=>(/premium|enhanced|gelişmiş|natural|neural|online|siri/i.test(v.name)?50:0)+(/Yelda|Cem|Emel|Ahmet|Google/i.test(v.name)?10:0)+(v.localService?2:0);
-  return tr.sort((a,b)=>score(b)-score(a))[0]}
-function bestEnglishVoice(){loadVoices();
-  const en=VOICES.filter(v=>/^en[-_](GB|US|AU|IE)/i.test(v.lang)||/^en$/i.test(v.lang));if(!en.length)return null;
-  const score=v=>{const n=v.name;let sc=0;
-    if(/premium|enhanced|natural|neural|online/i.test(n))sc+=50;
-    if(/Daniel|Arthur|Oliver|Serena|Kate|Samantha|Aaron|Evan|Nathan|Tom|Alex|Ava|Zoe|Allison|Google UK English Male|Google US English|Ryan|Guy|Christopher|Sonia/i.test(n))sc+=20;
-    if(/en[-_]GB/i.test(v.lang))sc+=8;if(v.localService)sc+=3;
-    if(/compact|eloquence|novelty|bad news|bubbles|cellos|zarvox|whisper|bells|boing|jester|organ|superstar|trinoids|albert|fred|junior|ralph|rocko|grandma|grandpa|shelley|sandy|flo|reed/i.test(n))sc-=100;
-    return sc};
-  return en.sort((a,b)=>score(b)-score(a))[0]}
-function englishSpelling(name){
-  const m={'ç':'ch','Ç':'Ch','ş':'sh','Ş':'Sh','ğ':'','Ğ':'','ı':'i','I':'I','İ':'I','ö':'o','Ö':'O','ü':'oo','Ü':'Oo','â':'a','î':'i','û':'u'};
-  return name.split(/\s+/).map(w=>{let x=w.replace(/c/g,'j').replace(/C/g,'J');
-    x=x.replace(/[çÇşŞğĞıİöÖüÜâîû]/g,ch=>m[ch]);return x}).join(' ')}
-function speakSeq(parts,done){let ss;try{ss=window.speechSynthesis}catch(e){}
-  if(!ss||getPref(VKEY,'auto')==='off'){let d=0;parts.forEach(p=>{d+=900;p[3]&&setTimeout(p[3],d)});setTimeout(()=>done&&done(),d+300);return}
-  try{ss.cancel()}catch(e){}const v=bestTurkishVoice();let i=0;
-  const next=()=>{if(i>=parts.length){done&&done();return}const [t,rate,pitch,onstart]=parts[i++];
-    const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:'tr-TR';if(v)u.voice=v;u.rate=Math.max(.5,Math.min(1.4,(rate||.95)*(+getPref(RKEY,'1')||1)));u.pitch=pitch||1;
-    let fired=false;const fire=()=>{if(!fired){fired=true;onstart&&onstart()}};
-    u.onstart=fire;let ended=false;const end=()=>{if(!ended){ended=true;fire();setTimeout(next,250)}};u.onend=end;u.onerror=end;
-    setTimeout(fire,600);setTimeout(end,Math.max(2500,t.length*110));try{ss.speak(u)}catch(e){end()}};
-  next()}
-function speak(parts){try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const v=bestEnglishVoice();
-  parts.forEach(([t,rate,pitch])=>{const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:'en-GB';if(v)u.voice=v;u.rate=rate||.95;u.pitch=pitch||1;u.volume=1;ss.speak(u)})}catch(e){}}
 function nextCelebration(){
   const s=CEL_Q.shift();if(!s){CEL_ON=false;return}CEL_ON=true;
   const img=TROPHY_IMG[TMAP["Ballon d'Or"]];
@@ -922,8 +880,8 @@ function nextCelebration(){
   document.body.appendChild(ov);
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!calm)confetti(ov.querySelector('canvas'));
-  setTimeout(()=>{if(!ov.isConnected)return;speakSeq([[`${s.endY-1} - ${s.endY} sezonunun, Balon Dor kazananı...`,.92,1],[P.name+'!',.88,1.05,()=>{ov.classList.add('reveal')}]])},calm?300:1500);
-  ov.querySelector('#bdoOk').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}ov.remove();nextCelebration()};
+  setTimeout(()=>{if(ov.isConnected)ov.classList.add('reveal')},calm?300:1500);
+  ov.querySelector('#bdoOk').onclick=()=>{ov.remove();nextCelebration()};
 }
 function confetti(cv){const ctx=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);
   const W=cv.width=innerWidth*dpr,H=cv.height=innerHeight*dpr;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';
@@ -1007,26 +965,6 @@ function archiveAdd(Q,pts,legacy,friend){try{const a=JSON.parse(localStorage.get
 function archiveDel(id){try{if(String(id).startsWith('old')){const h=JSON.parse(localStorage.getItem(OLDHOF)||'[]');h.splice(+String(id).slice(3),1);localStorage.setItem(OLDHOF,JSON.stringify(h))}
   else{const a=JSON.parse(localStorage.getItem(ARCH)||'[]').filter(x=>x.id!==id);localStorage.setItem(ARCH,JSON.stringify(a))}}catch(e){}}
 const FOLDER='<svg class="folder" viewBox="0 0 64 52" width="52" height="42" aria-hidden="true"><path d="M2 8a4 4 0 0 1 4-4h16l6 6h30a4 4 0 0 1 4 4v4H2z" fill="#c9972f"/><path d="M2 16h60v30a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="#f0b445"/><rect x="10" y="24" width="26" height="4" rx="2" fill="#1b1305" opacity=".35"/></svg>';
-function voiceCardHtml(){return `<section class="col card vcard" id="vcard">
-    <div class="vhead"><h2>Anons sesi</h2><small class="note">Ballon d'Or ve veda anonslarında kullanılır.</small></div>
-    <label for="vsel">Ses<select id="vsel"></select></label>
-    <div class="vrow"><label for="vrate">Konuşma hızı<select id="vrate"><option value="0.85">Yavaş</option><option value="1">Normal</option><option value="1.15">Hızlı</option></select></label>
-      <button type="button" class="btn" id="vtest">▶ Dinle</button></div>
-    <small class="note" id="vnote"></small></section>`}
-function fillVoiceCard(){const sel=$('#vsel');if(!sel)return;loadVoices();
-  const tr=VOICES.filter(v=>/^tr([-_]|$)/i.test(v.lang)),oth=VOICES.filter(v=>!/^tr([-_]|$)/i.test(v.lang));
-  const pref=getPref(VKEY,'auto'),opt=v=>`<option value="${esc(v.voiceURI||v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`;
-  sel.innerHTML=`<option value="auto">Otomatik (en iyi Türkçe ses)</option>`+(tr.length?`<optgroup label="Türkçe sesler">${tr.map(opt).join('')}</optgroup>`:'')+
-    `<option value="off">Sessiz (anons yok)</option>`+(oth.length?`<optgroup label="Diğer diller (Türkçe isimleri yanlış okur)">${oth.map(opt).join('')}</optgroup>`:'');
-  sel.value=[...sel.options].some(o=>o.value===pref)?pref:'auto';
-  const note=$('#vnote');if(note){const cur=bestTurkishVoice();
-    note.textContent=sel.value==='off'?'Anonslar sessiz; sadece konfeti ve görsel kutlama olur.':tr.length?(sel.value==='auto'&&cur?'Seçilen ses: '+cur.name+'.':'Telefonda '+tr.length+' Türkçe ses bulundu.'):'Telefonda Türkçe ses bulunamadı. Ayarlar → Erişilebilirlik → Seslendirilen İçerik → Sesler → Türkçe bölümünden indir.'}}
-function initVoiceCard(){if(!$('#vsel'))return;fillVoiceCard();$('#vrate').value=getPref(RKEY,'1');
-  try{speechSynthesis.onvoiceschanged=()=>{loadVoices();fillVoiceCard()}}catch(e){}
-  $('#vsel').onchange=e=>{setPref(VKEY,e.target.value);fillVoiceCard()};
-  $('#vrate').onchange=e=>setPref(RKEY,e.target.value);
-  $('#vtest').onclick=()=>{const n=($('#pname')&&$('#pname').value.trim())||'Kerem Aydın';
-    speakSeq([['2037 - 2038 sezonunun,',.9,1.06],['Balon Dor kazananı...',.88,1.08],[n+'!',.86,1.12]])}}
 function hofHtml(){const a=archiveRead();if(!a.length)return '';
   const best=a.slice().sort((x,y)=>y.pts-x.pts)[0].sum;
   return `<button class="col card folderbtn" id="openArch">${FOLDER}<span style="min-width:0"><strong>Kariyer arşivim</strong><small>${a.length} kariyer · en iyisi: ${esc(best.name)} (${esc(best.legacy)})</small></span><span class="chev" aria-hidden="true">›</span></button>`}
@@ -1127,7 +1065,6 @@ function renderStart(){
     </form>
   </section>
   ${hofHtml()}
-  ${voiceCardHtml()}
   <p class="col credit">Kapak illüstrasyonu sanatçısına aittir. Kulüp logoları: football-logos (luukhopman). Kupa çizimleri: Football Trophy Silhouettes, Amr Batheeb (@__iMory), CC BY-NC 4.0. Kulüp, kupa ve lig adları sahiplerine aittir; bu oyun resmi değildir.</p>`;
   let pos='ST';
   document.querySelectorAll('[data-pos]').forEach(b=>b.onclick=()=>{pos=b.dataset.pos;document.querySelectorAll('[data-pos]').forEach(x=>x.setAttribute('aria-checked',x===b))});
@@ -1140,7 +1077,6 @@ function renderStart(){
   };
   $('#f').onsubmit=e=>{e.preventDefault();start()};
   if($('#openArch'))$('#openArch').onclick=()=>renderArchive();
-  initVoiceCard();
   let ac=null;try{ac=sessionStorage.getItem('fky.autocont');sessionStorage.removeItem('fky.autocont')}catch(e){}
   if(ac&&live){P=saved.P;OFFERS=saved.OFFERS;renderGame()}
   if($('#cont'))$('#cont').onclick=()=>{P=saved.P;OFFERS=saved.OFFERS;renderGame();window.scrollTo(0,0)};
@@ -1352,7 +1288,7 @@ if(!window.LOGOS_INLINE)fetch('logos.json').then(r=>r.ok?r.json():{}).then(d=>{L
 <script>
 /* Uygulama güncelleme: her açılışta ve uygulamaya dönüldüğünde yeni sürümü kontrol et */
 (function(){
-  var BUILD='20261129102647',busy=false;
+  var BUILD='20261129102819',busy=false;
   function reloadNow(){if(busy)return;busy=true;try{sessionStorage.setItem('fky.autocont','1')}catch(e){}location.reload()}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){

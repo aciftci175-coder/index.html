@@ -215,9 +215,9 @@ td.n,th.n{text-align:right}
 .case{position:relative;width:min(100%,380px);aspect-ratio:3/3.9;border-radius:16px;border:6px solid #3b2a12;background:radial-gradient(ellipse at 50% 18%,#2a3b31 0%,#0e1c15 60%,#08110c 100%);box-shadow:inset 0 0 40px rgba(0,0,0,.7),0 14px 40px rgba(0,0,0,.5);overflow:hidden}
 .case::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,0) 70%,rgba(255,255,255,.05) 100%);pointer-events:none}
 .spot{position:absolute;left:50%;top:-30%;width:120%;height:90%;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 30%,rgba(255,240,200,.28),rgba(255,240,200,0) 60%)}
-.jersey{position:absolute;left:50%;top:5%;width:52%;transform:translateX(-50%);filter:drop-shadow(0 8px 14px rgba(0,0,0,.6));animation:jin .9s ease-out both}
-.boots{position:absolute;left:50%;bottom:11%;width:70%;transform:translateX(-50%);overflow:visible}
-.bootL,.bootR{transform-box:view-box;transform-origin:100px 8px;animation:swing 3.2s ease-in-out infinite}
+.jersey{position:absolute;left:50%;top:4%;width:46%;transform:translateX(-50%);filter:drop-shadow(0 8px 14px rgba(0,0,0,.6));animation:jin .9s ease-out both}
+.boots{position:absolute;left:50%;bottom:11%;width:84%;transform:translateX(-50%);overflow:visible}
+.bootL,.bootR{transform-box:view-box;transform-origin:150px 8px;animation:swing 3.2s ease-in-out infinite}
 .bootR{animation-delay:-1.6s}
 @keyframes swing{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-3deg)}}
 @keyframes jin{from{opacity:0;transform:translateX(-50%) translateY(-12px) scale(.96)}to{opacity:1;transform:translateX(-50%)}}
@@ -804,19 +804,42 @@ function jerseySvg(club,name,no){
     <defs><clipPath id="jcl"><path d="${shirt}"/></clipPath><linearGradient id="jsh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>
     <g clip-path="url(#jcl)"><rect width="200" height="262" fill="${c1}"/>${pat}<rect width="200" height="262" fill="url(#jsh)"/></g>
     <path d="${shirt}" fill="none" stroke="${c2}" stroke-width="4"/><path d="M70 6Q100 26 130 6" fill="none" stroke="${c2}" stroke-width="7"/>
-    <text x="100" y="72" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="800" font-size="${surname.length>9?17:22}" letter-spacing="2" fill="${tc}" stroke="${v?'#000':'none'}" stroke-opacity=".35" stroke-width="${v?1:0}" paint-order="stroke">${esc(surname)}</text>
-    <text x="100" y="190" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="900" font-size="112" fill="${tc}" stroke="${v?'#000':'none'}" stroke-opacity=".35" stroke-width="${v?2:0}" paint-order="stroke">${SHIRT_NO[P.pos]||10}</text>
+    <text x="100" y="72" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="800" font-size="${surname.length>9?17:22}" letter-spacing="2" fill="${tc}" stroke="${v?shade(c1,-.35):'none'}" stroke-width="${v?3:0}" stroke-linejoin="round" paint-order="stroke">${esc(surname)}</text>
+    <text x="100" y="190" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="900" font-size="112" fill="${tc}" stroke="${v?shade(c1,-.35):'none'}" stroke-width="${v?7:0}" stroke-linejoin="round" paint-order="stroke">${SHIRT_NO[P.pos]||10}</text>
   </svg>`}
-function bootsSvg(club){const [c1,c2]=clubColors(club);
-  const boot=`<path d="M6 26c0-6 4-10 10-10h16c3 0 5 2 6 5l4 10c14 2 30 5 38 9 6 3 8 8 6 12-1 3-4 5-8 5H10c-3 0-5-2-5-5z" fill="#15171c"/>
-    <path d="M38 31c14 2 30 5 38 9 6 3 8 8 6 12" fill="none" stroke="${c1}" stroke-width="4"/>
-    <path d="M16 20l4 14M22 19l4 14M28 18l4 14M34 20l3 10" stroke="#f2f2f2" stroke-width="2.2"/>
-    <path d="M10 48h74" stroke="${c2}" stroke-width="2.5"/>
-    ${[14,28,46,62,76].map(x=>`<rect x="${x-3}" y="57" width="6" height="7" rx="2" fill="#cfcfcf"/>`).join('')}`;
-  return `<svg class="boots" viewBox="0 0 200 120" aria-label="Kramponlar">
-    <path d="M100 4L58 42M100 4l42 38" stroke="#e8e8e8" stroke-width="2.4" fill="none"/><circle cx="100" cy="4" r="4" fill="#9aa7a0"/>
-    <g class="bootL"><g transform="translate(14 38)">${boot}</g></g>
-    <g class="bootR"><g transform="translate(186 44) scale(-1 1)">${boot}</g></g></svg>`}
+function bootSvgOne(id,c1,c2){
+  // yandan görünüş, burun sağda; 240x112 koordinat
+  const upper='M20 44C18 32 26 24 38 23L74 22C82 22 88 27 92 34C112 36 142 41 168 49C194 57 214 65 224 74C231 81 228 91 217 92L30 92C22 92 17 87 17 80Z';
+  return `<defs>
+    <linearGradient id="${id}u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c1,.35)}"/><stop offset=".45" stop-color="${c1}"/><stop offset="1" stop-color="${shade(c1,-.45)}"/></linearGradient>
+    <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d44"/><stop offset="1" stop-color="#111318"/></linearGradient>
+    <linearGradient id="${id}st" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c2}" stop-opacity=".95"/><stop offset="1" stop-color="${shade(c2,-.25)}"/></linearGradient>
+    <radialGradient id="${id}h" cx=".55" cy=".2" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <clipPath id="${id}c"><path d="${upper}"/></clipPath></defs>
+  ${[30,52,74,126,152,178,202].map((x,k)=>`<path d="M${x-6} 99h12l-2 10h-8z" fill="url(#${id}s)" stroke="#05070a" stroke-width=".8"/><path d="M${x-3} 101h6" stroke="#6b707a" stroke-width="1"/>`).join('')}
+  <path d="M14 86C14 84 16 83 18 83H220C228 83 231 92 224 97C218 101 210 102 200 102H26C18 102 13 96 14 86Z" fill="url(#${id}s)"/>
+  <path d="M20 90H222" stroke="#5c616b" stroke-width="1.2"/>
+  <path d="${upper}" fill="url(#${id}u)" stroke="${shade(c1,-.6)}" stroke-width="1.4"/>
+  <g clip-path="url(#${id}c)">
+    <path d="M17 52C30 48 40 46 52 48L52 92H17Z" fill="${shade(c1,-.25)}" opacity=".85"/>
+    <path d="M40 86C70 70 110 58 160 54C150 62 120 74 92 86Z" fill="url(#${id}st)"/>
+    <ellipse cx="150" cy="40" rx="90" ry="22" fill="url(#${id}h)"/>
+    <path d="M22 84H222" stroke="${shade(c1,.5)}" stroke-width=".9" stroke-dasharray="3 3" opacity=".7"/>
+  </g>
+  <path d="M24 26C36 17 62 16 80 25C70 30 50 31 30 31Z" fill="#0b0d10"/>
+  <path d="M24 26C36 17 62 16 80 25" fill="none" stroke="${shade(c1,.4)}" stroke-width="2.4"/>
+  <path d="M80 25C92 26 100 31 104 37L150 47C140 50 112 46 96 44Z" fill="${shade(c1,-.15)}" stroke="${shade(c1,-.55)}" stroke-width="1"/>
+  ${[0,1,2,3,4].map(k=>{const x=94+k*12,y=33+k*3;return `<path d="M${x} ${y}l9 5M${x+9} ${y}l-9 5" stroke="#f4f4f4" stroke-width="2.2" stroke-linecap="round"/><circle cx="${x}" cy="${y+6}" r="1.2" fill="#0b0d10"/><circle cx="${x+9}" cy="${y+1}" r="1.2" fill="#0b0d10"/>`}).join('')}
+  <path d="M18 46C17 38 20 31 26 28" fill="none" stroke="${shade(c1,.55)}" stroke-width="1.6" opacity=".8"/>`}
+function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;
+  const f=x=>Math.round(amt>=0?x+(255-x)*amt:x*(1+amt));r=f(r);g=f(g);b=f(b);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+function bootsSvg(club){let [c1,c2]=clubColors(club);if(lum(c1)>.85&&lum(c2)>.85)c2='#1b1e24';
+  return `<svg class="boots" viewBox="0 0 300 140" aria-label="Kramponlar">
+    <path d="M150 8C146 20 136 34 124 50M150 8C156 22 166 36 178 54" stroke="#f2f2f2" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <circle cx="150" cy="8" r="5" fill="#b8c2bc"/><circle cx="150" cy="8" r="2" fill="#6f7a74"/>
+    <g class="bootL"><g transform="translate(146 34) rotate(-10) scale(-.58 .58)">${bootSvgOne('bl',c1,c2)}</g></g>
+    <g class="bootR"><g transform="translate(154 40) rotate(10) scale(.58)">${bootSvgOne('br',c1,c2)}</g></g>
+  </svg>`}
 function renderCeremony(){
   setHome(false);closeSheet();
   const club=P.seasons[P.seasons.length-1].club,tt=totals();

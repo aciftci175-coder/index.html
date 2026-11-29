@@ -213,16 +213,18 @@ td.n,th.n{text-align:right}
 .ceremony h1{font-size:clamp(40px,10vw,68px);line-height:.95}
 .ceremony h1 em{font-style:normal;color:var(--amber);font-size:.62em}
 .cer-sub{margin:0;color:var(--muted);max-width:40ch}
-.case{position:relative;width:min(100%,380px);aspect-ratio:3/3.9;border-radius:16px;border:6px solid #3b2a12;background:radial-gradient(ellipse at 50% 18%,#2a3b31 0%,#0e1c15 60%,#08110c 100%);box-shadow:inset 0 0 40px rgba(0,0,0,.7),0 14px 40px rgba(0,0,0,.5);overflow:hidden}
+.case{position:relative;width:min(100%,400px);aspect-ratio:3/4.35;border-radius:16px;border:6px solid #3b2a12;background:radial-gradient(ellipse at 50% 16%,#2a3b31 0%,#0e1c15 60%,#08110c 100%);box-shadow:inset 0 0 40px rgba(0,0,0,.7),0 14px 40px rgba(0,0,0,.5);overflow:hidden}
 .case::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,0) 70%,rgba(255,255,255,.05) 100%);pointer-events:none}
 .spot{position:absolute;left:50%;top:-30%;width:120%;height:90%;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 30%,rgba(255,240,200,.28),rgba(255,240,200,0) 60%)}
-.jersey{position:absolute;left:50%;top:4%;width:46%;transform:translateX(-50%);filter:drop-shadow(0 8px 14px rgba(0,0,0,.6));animation:jin .9s ease-out both}
-.boots{position:absolute;left:50%;bottom:11%;width:84%;transform:translateX(-50%);overflow:visible}
-.bootL,.bootR{transform-box:view-box;transform-origin:150px 8px;animation:swing 3.2s ease-in-out infinite}
-.bootR{animation-delay:-1.6s}
-@keyframes swing{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-3deg)}}
+.jersey{position:absolute;left:50%;top:2.5%;width:50%;transform:translateX(-50%);filter:drop-shadow(0 8px 14px rgba(0,0,0,.6));animation:jin .9s ease-out both}
+.boots{position:absolute;left:50%;bottom:14%;width:86%;transform:translateX(-50%);overflow:visible;animation:jin .9s .15s ease-out both}
+
+
+
 @keyframes jin{from{opacity:0;transform:translateX(-50%) translateY(-12px) scale(.96)}to{opacity:1;transform:translateX(-50%)}}
-.plaque{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:6px;background:linear-gradient(180deg,#e8c468,#a86f12);color:#1b1305;font:800 13px var(--cond);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.plaque{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:7px;background:linear-gradient(180deg,#e8c468,#a86f12);color:#1b1305;text-transform:uppercase;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.5);text-align:left}
+.plaque b{display:block;font:800 13px var(--cond);letter-spacing:.08em}
+.plaque small{display:block;font:700 11px var(--cond);letter-spacing:.12em;opacity:.8}
 .bdo-ov{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,rgba(70,52,14,.97),rgba(5,10,7,.98) 70%);padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));animation:fadein .4s ease-out both}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 .confetti{position:fixed;inset:0;pointer-events:none}
@@ -799,52 +801,112 @@ function journeyHtml(Q){const st=[];Q.seasons.forEach(s=>{const c=st[st.length-1
 /* ================= veda töreni ve Ballon d'Or kutlaması ================= */
 const SHIRT_NO={ST:9,KAN:7,OOS:10,MO:8,STP:4,KL:1};
 function clubColors(n){return COLORS[n]||FALLBACK[hashS(n)%FALLBACK.length]}
-function jerseySvg(club,name,no){
-  const [c1,c2]=clubColors(club),v=hashS(club)%3;
-  const tc=Math.abs(lum(c1)-lum(c2))>.3?c2:(lum(c1)>.5?'#111111':'#ffffff');
-  const shirt='M70 6Q100 26 130 6L192 34 172 96 152 86V250H48V86L28 96 8 34Z';
-  const pat=v===2?[62,96,130].map(x=>`<rect x="${x}" y="0" width="16" height="260" fill="${c2}" opacity=".9"/>`).join(''):v===1?`<rect x="100" y="0" width="100" height="260" fill="${c2}" opacity=".85"/>`:'';
-  const surname=(name.trim().split(/\s+/).pop()||name).toLocaleUpperCase('tr-TR').slice(0,12);
-  return `<svg class="jersey" viewBox="0 0 200 262" aria-label="${esc(club)} forması">
-    <defs><clipPath id="jcl"><path d="${shirt}"/></clipPath><linearGradient id="jsh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>
-    <g clip-path="url(#jcl)"><rect width="200" height="262" fill="${c1}"/>${pat}<rect width="200" height="262" fill="url(#jsh)"/></g>
-    <path d="${shirt}" fill="none" stroke="${c2}" stroke-width="4"/><path d="M70 6Q100 26 130 6" fill="none" stroke="${c2}" stroke-width="7"/>
-    <text x="100" y="72" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="800" font-size="${surname.length>9?17:22}" letter-spacing="2" fill="${tc}" stroke="${v?shade(c1,-.35):'none'}" stroke-width="${v?3:0}" stroke-linejoin="round" paint-order="stroke">${esc(surname)}</text>
-    <text x="100" y="190" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="900" font-size="112" fill="${tc}" stroke="${v?shade(c1,-.35):'none'}" stroke-width="${v?7:0}" stroke-linejoin="round" paint-order="stroke">${SHIRT_NO[P.pos]||10}</text>
-  </svg>`}
-function bootSvgOne(id,c1,c2){
-  // yandan görünüş, burun sağda; 240x112 koordinat
-  const upper='M20 44C18 32 26 24 38 23L74 22C82 22 88 27 92 34C112 36 142 41 168 49C194 57 214 65 224 74C231 81 228 91 217 92L30 92C22 92 17 87 17 80Z';
-  return `<defs>
-    <linearGradient id="${id}u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c1,.35)}"/><stop offset=".45" stop-color="${c1}"/><stop offset="1" stop-color="${shade(c1,-.45)}"/></linearGradient>
-    <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d44"/><stop offset="1" stop-color="#111318"/></linearGradient>
-    <linearGradient id="${id}st" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c2}" stop-opacity=".95"/><stop offset="1" stop-color="${shade(c2,-.25)}"/></linearGradient>
-    <radialGradient id="${id}h" cx=".55" cy=".2" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-    <clipPath id="${id}c"><path d="${upper}"/></clipPath></defs>
-  ${[30,52,74,126,152,178,202].map((x,k)=>`<path d="M${x-6} 99h12l-2 10h-8z" fill="url(#${id}s)" stroke="#05070a" stroke-width=".8"/><path d="M${x-3} 101h6" stroke="#6b707a" stroke-width="1"/>`).join('')}
-  <path d="M14 86C14 84 16 83 18 83H220C228 83 231 92 224 97C218 101 210 102 200 102H26C18 102 13 96 14 86Z" fill="url(#${id}s)"/>
-  <path d="M20 90H222" stroke="#5c616b" stroke-width="1.2"/>
-  <path d="${upper}" fill="url(#${id}u)" stroke="${shade(c1,-.6)}" stroke-width="1.4"/>
-  <g clip-path="url(#${id}c)">
-    <path d="M17 52C30 48 40 46 52 48L52 92H17Z" fill="${shade(c1,-.25)}" opacity=".85"/>
-    <path d="M40 86C70 70 110 58 160 54C150 62 120 74 92 86Z" fill="url(#${id}st)"/>
-    <ellipse cx="150" cy="40" rx="90" ry="22" fill="url(#${id}h)"/>
-    <path d="M22 84H222" stroke="${shade(c1,.5)}" stroke-width=".9" stroke-dasharray="3 3" opacity=".7"/>
-  </g>
-  <path d="M24 26C36 17 62 16 80 25C70 30 50 31 30 31Z" fill="#0b0d10"/>
-  <path d="M24 26C36 17 62 16 80 25" fill="none" stroke="${shade(c1,.4)}" stroke-width="2.4"/>
-  <path d="M80 25C92 26 100 31 104 37L150 47C140 50 112 46 96 44Z" fill="${shade(c1,-.15)}" stroke="${shade(c1,-.55)}" stroke-width="1"/>
-  ${[0,1,2,3,4].map(k=>{const x=94+k*12,y=33+k*3;return `<path d="M${x} ${y}l9 5M${x+9} ${y}l-9 5" stroke="#f4f4f4" stroke-width="2.2" stroke-linecap="round"/><circle cx="${x}" cy="${y+6}" r="1.2" fill="#0b0d10"/><circle cx="${x+9}" cy="${y+1}" r="1.2" fill="#0b0d10"/>`}).join('')}
-  <path d="M18 46C17 38 20 31 26 28" fill="none" stroke="${shade(c1,.55)}" stroke-width="1.6" opacity=".8"/>`}
 function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;
   const f=x=>Math.round(amt>=0?x+(255-x)*amt:x*(1+amt));r=f(r);g=f(g);b=f(b);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
-function bootsSvg(club){let [c1,c2]=clubColors(club);if(lum(c1)>.85&&lum(c2)>.85)c2='#1b1e24';
-  return `<svg class="boots" viewBox="0 0 300 140" aria-label="Kramponlar">
-    <path d="M150 8C146 20 136 34 124 50M150 8C156 22 166 36 178 54" stroke="#f2f2f2" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <circle cx="150" cy="8" r="5" fill="#b8c2bc"/><circle cx="150" cy="8" r="2" fill="#6f7a74"/>
-    <g class="bootL"><g transform="translate(146 34) rotate(-10) scale(-.58 .58)">${bootSvgOne('bl',c1,c2)}</g></g>
-    <g class="bootR"><g transform="translate(154 40) rotate(10) scale(.58)">${bootSvgOne('br',c1,c2)}</g></g>
+function bootPro(id,c1,c2){
+  const dark='#0b0f0d';
+  let stripe=dark;if(lum(c1)<.25)stripe=lum(c2)>.5?c2:'#d9dee2';
+  const acc=lum(c2)>.35&&Math.abs(lum(c1)-lum(c2))>.25?c2:'#e8ef3a';
+  const U='M12 152C14 138 34 124 70 114C104 105 128 99 152 93C190 85 226 78 256 74C272 72 286 70 298 72C308 74 316 80 326 86C336 84 350 76 360 66C366 60 374 59 379 63C388 74 392 102 392 128C392 146 388 158 382 164L372 168C300 170 160 168 60 166C34 165 14 162 12 152Z';
+  const SOLE='M10 160C40 172 70 178 100 184C140 190 190 192 214 190C228 188 236 172 252 170C270 170 280 188 300 192C330 196 366 194 388 184C394 178 394 166 388 160L372 168C300 170 160 168 60 166C34 165 14 164 10 160Z';
+  const studs=[[44,176,212? 0:0]];
+  const S=(x,y0,y1,w)=>`<path d="M${x-w} ${y0}L${x+w} ${y0}L${x+w*.62} ${y1}L${x-w*.62} ${y1}Z" fill="#eef1f5" stroke="#aab2bd" stroke-width="1"/><path d="M${x-w*.62} ${y1-5}L${x+w*.62} ${y1-5}L${x+w*.6} ${y1}L${x-w*.6} ${y1}Z" fill="${acc}"/>`;
+  return `<defs>
+    <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c1,.5)}"/><stop offset=".42" stop-color="${c1}"/><stop offset="1" stop-color="${shade(c1,-.4)}"/></linearGradient>
+    <linearGradient id="${id}p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#dfe6f6"/><stop offset=".7" stop-color="#f4eefb"/><stop offset="1" stop-color="#d7f0ea"/></linearGradient>
+    <linearGradient id="${id}h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(c2,.1)}"/><stop offset="1" stop-color="${shade(c2,-.35)}"/></linearGradient>
+    <pattern id="${id}m" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><rect width="1.4" height="9" fill="${acc}" opacity=".38"/></pattern>
+    <clipPath id="${id}c"><path d="${U}"/></clipPath>
+    <filter id="${id}f" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+  <ellipse cx="200" cy="214" rx="186" ry="7" fill="#000" opacity=".4" filter="url(#${id}f)"/>
+  ${S(46,172,198,10)}${S(86,180,205,10)}${S(128,187,211,10.5)}${S(168,190,212,10.5)}
+  ${S(282,186,212,10)}${S(322,192,212,10)}${S(362,190,212,10)}
+  <path d="${SOLE}" fill="url(#${id}p)" stroke="#a9b4c4" stroke-width="1.4"/>
+  <path d="M20 164C70 176 150 184 214 184" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>
+  <path d="${U}" fill="url(#${id}b)"/>
+  <g clip-path="url(#${id}c)">
+    <rect x="0" y="90" width="150" height="90" fill="url(#${id}m)"/>
+    ${[0,36,72].map(o=>`<polygon points="${92+o},176 ${120+o},176 ${238+o},66 ${210+o},66" fill="${stripe}"/><polygon points="${86+o},176 ${90+o},176 ${208+o},66 ${204+o},66" fill="${acc}" opacity=".9"/>`).join('')}
+    <path d="M326 86C336 84 350 76 360 66C366 60 374 59 379 63C388 74 392 102 392 128C392 146 388 158 382 164L338 167C346 140 340 110 326 86Z" fill="url(#${id}h)"/>
+    <path d="M298 72C308 74 316 80 326 86L328 104C318 98 306 94 294 92C298 84 299 78 298 72Z" fill="${shade(c1,-.62)}" opacity=".78"/>
+    <path d="M24 138C62 118 104 106 148 98" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".38"/>
+    <path d="M180 92C220 84 250 80 290 78" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".28"/>
+  </g>
+  ${[0,1,2,3,4].map(k=>{const x=146+k*26,y=93-k*4.6;return `<path d="M${x} ${y}c3-10 17-10 15-1" fill="none" stroke="${shade(c1,.62)}" stroke-width="3.2" stroke-linecap="round"/><path d="M${x+5} ${y+1}l10 15" stroke="${shade(c1,.5)}" stroke-width="3" stroke-linecap="round"/><circle cx="${x+15}" cy="${y+16}" r="2.1" fill="${dark}"/>`}).join('')}
+  <path d="M362 68C368 56 380 55 386 62L388 74C380 70 372 72 366 78Z" fill="#fff" stroke="${acc}" stroke-width="1.6"/>
+  <path d="${U}" fill="none" stroke="${shade(c1,-.62)}" stroke-width="1.6" stroke-linejoin="round"/>`}
+/* ================= güncel kesim formalar: her kulübün imza tasarımı ================= */
+const KITS={
+'Galatasaray':['halves','a90432','fdb912','fdb912','crew'],'Fenerbahçe':['stripes','fdd116','163962','163962','v'],'Beşiktaş':['stripes','111111','ffffff','ffffff','crew'],
+'Trabzonspor':['halves','7b1c3a','4ea5dd','4ea5dd','v'],'Başakşehir':['solid','f26522','1a3a6b','1a3a6b','polo'],'Samsunspor':['solid','e30a17','ffffff','ffffff','v'],'Göztepe':['hoops','ffd200','e30613','e30613','crew'],
+'Liverpool':['solid','c8102e','ffffff','00b2a9','v'],'Arsenal':['sleeves','ef0107','ffffff','ffffff','polo'],'Manchester City':['solid','6cabdd','1c2c5b','1c2c5b','crew'],'Chelsea':['solid','034694','ffffff','ffffff','v'],
+'Newcastle United':['stripes','111111','ffffff','ffffff','crew'],'Aston Villa':['sleeves','670e36','95bfe5','95bfe5','crew'],'Manchester United':['solid','da291c','fbe122','111111','polo'],'Tottenham Hotspur':['solid','ffffff','132257','132257','crew'],
+'Brighton':['stripes','0057b8','ffffff','ffffff','v'],'Crystal Palace':['stripes','1b458f','c4122e','c4122e','crew'],'Nottingham Forest':['solid','dd0000','ffffff','ffffff','v'],'Bournemouth':['stripes','da291c','111111','111111','crew'],
+'Brentford':['stripes','e30613','ffffff','ffffff','crew'],'West Ham United':['sleeves','7a263a','1bb1e7','1bb1e7','crew'],'Fulham':['solid','ffffff','111111','111111','crew'],'Everton':['solid','003399','ffffff','ffffff','v'],
+'Wolverhampton':['solid','fdb913','111111','111111','v'],'Leeds United':['solid','ffffff','1d428a','ffd200','crew'],'Sunderland':['stripes','eb172b','ffffff','ffffff','crew'],'Burnley':['sleeves','6c1d45','99d6ea','99d6ea','v'],
+'Real Madrid':['solid','ffffff','febe10','00529f','v'],'Barcelona':['stripes','a50044','004d98','edbb00','v'],'Atlético Madrid':['stripes','cb3524','ffffff','272e61','crew'],'Athletic Bilbao':['stripes','ee2523','ffffff','111111','crew'],
+'Villarreal':['solid','ffe667','005187','005187','v'],'Real Betis':['stripes','00954c','ffffff','ffffff','crew'],'Real Sociedad':['stripes','0067b1','ffffff','ffffff','crew'],'Girona':['solid','cd2534','ffffff','ffd200','v'],
+'Sevilla':['solid','ffffff','d71920','d71920','crew'],'Valencia':['solid','ffffff','111111','ee3524','v'],'Celta Vigo':['solid','8ac3ee','d71920','ffffff','crew'],
+'Inter':['stripes','0068a8','111111','ffd200','crew'],'Napoli':['solid','12a0d7','ffffff','ffffff','v'],'Milan':['stripes','fb090b','111111','111111','crew'],'Juventus':['stripes','ffffff','111111','111111','crew'],
+'Atalanta':['stripes','1e71b8','111111','111111','crew'],'Roma':['solid','8e1f2f','f0bc42','f0bc42','crew'],'Lazio':['solid','87d8f7','ffffff','ffffff','v'],'Bologna':['stripes','a21c26','1a2f48','1a2f48','crew'],
+'Fiorentina':['solid','482e92','ffffff','ffffff','v'],'Torino':['solid','8a1e03','ffffff','ffffff','crew'],
+'Bayern Münih':['solid','dc052d','0066b2','ffffff','v'],'Bayer Leverkusen':['solid','e32221','111111','111111','crew'],'Borussia Dortmund':['solid','fde100','111111','111111','polo'],'RB Leipzig':['solid','ffffff','dd0741','dd0741','crew'],
+'Stuttgart':['hband','ffffff','e32219','e32219','v'],'Eintracht Frankfurt':['solid','111111','e1000f','e1000f','crew'],'Wolfsburg':['solid','65b32e','ffffff','ffffff','v'],'Mönchengladbach':['solid','ffffff','00a651','00a651','crew'],
+'Paris Saint-Germain':['band','004170','da291c','ffffff','crew'],'Marseille':['solid','ffffff','2faee0','2faee0','crew'],'Monaco':['diag','e51b22','ffffff','ffffff','crew'],'Lille':['solid','e01e13','20325f','20325f','crew'],
+'Lyon':['band','ffffff','1a1d8c','e30613','crew'],'Nice':['stripes','c8102e','111111','111111','crew'],'Lens':['stripes','ffe500','e30613','e30613','crew'],
+'Ajax':['band','ffffff','d2122e','d2122e','crew'],'PSV':['stripes','ed1c24','ffffff','ffffff','crew'],'Feyenoord':['halves','e30613','ffffff','111111','crew'],'Benfica':['solid','e30613','ffffff','ffffff','v'],
+'Porto':['stripes','003a8f','ffffff','ffffff','crew'],'Sporting CP':['hoops','008057','ffffff','ffffff','crew'],'Celtic':['hoops','018749','ffffff','ffffff','crew'],'Rangers':['solid','1b458f','ffffff','e30613','v'],'Club Brugge':['stripes','0076c0','111111','111111','crew'],
+'Boca Juniors':['hband','003da5','ffd200','ffd200','v'],'River Plate':['sash','ffffff','e30613','e30613','crew'],'Flamengo':['hoops','e30613','111111','111111','crew'],'Palmeiras':['solid','006437','ffffff','ffffff','v'],
+'Corinthians':['solid','ffffff','111111','111111','crew'],'Santos':['solid','ffffff','111111','111111','crew'],'São Paulo':['hoops','ffffff','e30613','111111','crew'],'Fluminense':['stripes','8b1538','00843d','ffffff','crew'],
+'Inter Miami':['solid','f7b5cd','231f20','231f20','v'],'Al-Hilal':['solid','0050a0','ffffff','ffffff','v'],'Al-Nassr':['solid','ffd200','003da5','003da5','v'],'Al-Ittihad':['stripes','ffd200','111111','111111','crew'],'Al-Ahli':['solid','00843d','ffffff','ffffff','crew']};
+function autoKit(club){let [c1,c2]=clubColors(club);if(lum(c1)>.9&&lum(c2)>.9)c2='#1b1e24';const h=hashS(club);
+  const t=['solid','solid','solid','solid','stripes','stripes','halves','hoops','sleeves','band'][h%10];return [t,c1,c2,c2,['v','crew','polo'][(h>>3)%3]]}
+function hexOf(c){return c[0]==='#'?c:'#'+c}
+function crestInline(club,x,y,w){const h=Math.round(w*1.3);
+  if(LOGOS[club])return `<image href="${LOGOS[club]}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;
+  return crest(club,w).replace(/<svg class="crest" width="[^"]*" height="[^"]*"/,`<svg x="${x}" y="${y}" width="${w}" height="${h}"`)}
+function jerseySvg(club){
+  const k=KITS[club]||autoKit(club);const type=k[0],c1=hexOf(k[1]);let c2=hexOf(k[2]),tr=hexOf(k[3]);const collar=k[4];
+  if(Math.abs(lum(c1)-lum(tr))<.18)tr=lum(c1)>.5?'#15191d':'#ffffff';
+  const TORSO='M72 6Q100 24 128 6L153 88V236Q100 246 47 236V88Z',SL='M72 6L10 38 26 100 47 90Z',SR='M128 6L190 38 174 100 153 90Z',ALL=TORSO+SL+SR;
+  const id='k'+(crestId++);
+  let pat='';
+  if(type==='stripes'){for(let i=0;i<14;i++){if(i%2)pat+=`<rect x="${6+i*14.4}" y="0" width="14.4" height="250" fill="${c2}"/>`}}
+  else if(type==='halves')pat=`<rect x="100" y="0" width="100" height="250" fill="${c2}"/>`;
+  else if(type==='hoops'){for(let i=0;i<8;i++){if(i%2)pat+=`<rect x="0" y="${i*30}" width="200" height="30" fill="${c2}"/>`}}
+  else if(type==='sash')pat=`<polygon points="54,24 94,10 166,208 126,222" fill="${c2}"/>`;
+  else if(type==='band')pat=`<rect x="86" y="0" width="28" height="250" fill="${c2}"/>`;
+  else if(type==='hband')pat=`<rect x="40" y="100" width="120" height="34" fill="${c2}"/>`;
+  else if(type==='diag')pat=`<polygon points="200,34 200,250 0,250 0,210" fill="${c2}"/>`;
+  const sleeveFill=type==='sleeves'?c2:null;
+  const collarSvg=collar==='crew'?`<path d="M72 6Q100 30 128 6Z" fill="${shade(c1,-.55)}"/><path d="M72 6Q100 30 128 6" fill="none" stroke="${tr}" stroke-width="6" stroke-linecap="round"/>`
+    :collar==='v'?`<path d="M72 6L100 34 128 6Z" fill="${shade(c1,-.55)}"/><path d="M72 6L100 34 128 6" fill="none" stroke="${tr}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`
+    :`<path d="M72 6L100 30 128 6Z" fill="${shade(c1,-.55)}"/><path d="M70 4L98 12 100 34 82 20Z M130 4L102 12 100 34 118 20Z" fill="${tr}" stroke="${shade(tr,-.3)}" stroke-width=".8"/><path d="M100 34V52" stroke="${shade(c1,-.3)}" stroke-width="2"/>`;
+  return `<svg class="jersey" viewBox="0 -26 200 282" aria-label="${esc(club)} forması">
+    <defs><clipPath id="${id}t"><path d="${TORSO}"/></clipPath><clipPath id="${id}a"><path d="${ALL}"/></clipPath>
+      <linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".34"/><stop offset=".28" stop-color="#fff" stop-opacity=".06"/><stop offset=".62" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>
+      <linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
+      <pattern id="${id}w" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="1.4" height="5" fill="#fff" opacity=".07"/></pattern></defs>
+    <path d="M100 -4V-14a7 7 0 1 1 7 7" fill="none" stroke="#b8935a" stroke-width="3.2" stroke-linecap="round"/><path d="M52 14L100 -4 148 14" fill="none" stroke="#b8935a" stroke-width="4.4" stroke-linecap="round"/>
+    <g clip-path="url(#${id}a)"><rect width="200" height="250" fill="${c1}"/>${pat}</g>
+    ${sleeveFill?`<g clip-path="url(#${id}a)"><path d="${SL}" fill="${c2}"/><path d="${SR}" fill="${c2}"/></g>`:''}
+    <g clip-path="url(#${id}a)"><rect width="200" height="250" fill="url(#${id}s)"/><rect width="200" height="250" fill="url(#${id}v)"/><rect width="200" height="250" fill="url(#${id}w)"/>
+      <path d="M72 6L47 90M128 6L153 90" stroke="#000" stroke-opacity=".22" stroke-width="1.6" fill="none"/>
+      <path d="M60 18L22 42M140 18L178 42" stroke="${tr}" stroke-opacity=".8" stroke-width="3.2" fill="none"/>
+      <path d="M47 90V236M153 90V236" stroke="#000" stroke-opacity=".18" stroke-width="1.4" fill="none"/></g>
+    <path d="M10 38L26 100M190 38L174 100" stroke="${tr}" stroke-width="7" stroke-linecap="round"/>
+    <path d="M47 236Q100 246 153 236" fill="none" stroke="${tr}" stroke-width="6" stroke-linecap="round"/>
+    ${collarSvg}
+    ${crestInline(club,112,36,22)}
+    <path d="${ALL}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.2" stroke-linejoin="round"/>
   </svg>`}
+function bootsSvg(club){let [c1,c2]=clubColors(club);const k=KITS[club];if(k){c1=hexOf(k[1]);c2=hexOf(k[2])}
+  if(lum(c1)>.9)c1='#f1f3f6';
+  const c2b=Math.abs(lum(c1)-lum(c2))<.2?(lum(c1)>.5?'#101418':'#ffffff'):c2;
+  return `<svg class="boots" viewBox="0 0 470 330" aria-label="Kramponlar">
+    <g opacity=".92" transform="translate(96 10) scale(.8)"><g transform="translate(0 0)">${bootPro('bb',shade(c1,-.18),c2b)}</g></g>
+    <g transform="translate(0 74) scale(.95)">${bootPro('bf',c1,c2b)}</g>
+    <rect x="0" y="302" width="470" height="3" rx="1.5" fill="#cfe1ff" opacity=".35"/></svg>`}
 function renderCeremony(){
   setHome(false);closeSheet();
   const club=P.seasons[P.seasons.length-1].club,tt=totals();
@@ -853,9 +915,9 @@ function renderCeremony(){
     <div class="eyebrow">Veda · ${P.seasons[P.seasons.length-1].label} · 38 yaş</div>
     <div class="case">
       <div class="spot" aria-hidden="true"></div>
-      ${jerseySvg(club,P.name,SHIRT_NO[P.pos])}
+      ${jerseySvg(club)}
       ${bootsSvg(club)}
-      <div class="plaque">${crest(club,28)}<span>${esc(club)}</span></div>
+      <div class="plaque">${crest(club,30)}<div><b>${esc(club)}</b><small>${esc((P.name.trim().split(/\s+/).pop()||P.name).toLocaleUpperCase('tr-TR'))} · ${SHIRT_NO[P.pos]||10}</small></div></div>
     </div>
     <h1>${esc(P.name)}<br><em>kramponlarını astı.</em></h1>
     <p class="cer-sub">${flag(P.nat)} Kariyerinin son maçına ${esc(club)} formasıyla çıktı${yrs>1?` (${yrs} sezon)`:''}. ${P.seasons.length} sezon, ${num(tt.apps)} maç, ${num(tt.goals)} gol.</p>
@@ -1288,7 +1350,7 @@ if(!window.LOGOS_INLINE)fetch('logos.json').then(r=>r.ok?r.json():{}).then(d=>{L
 <script>
 /* Uygulama güncelleme: her açılışta ve uygulamaya dönüldüğünde yeni sürümü kontrol et */
 (function(){
-  var BUILD='20261129102819',busy=false;
+  var BUILD='20261129103548',busy=false;
   function reloadNow(){if(busy)return;busy=true;try{sessionStorage.setItem('fky.autocont','1')}catch(e){}location.reload()}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){

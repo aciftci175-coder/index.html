@@ -864,13 +864,17 @@ function renderCeremony(){
   window.scrollTo(0,0);
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!calm){const cv=document.createElement('canvas');cv.className='confetti cer-confetti';cv.setAttribute('aria-hidden','true');cv.style.zIndex='60';document.body.appendChild(cv);confetti(cv);setTimeout(()=>cv.remove(),6000)}
-  setTimeout(()=>{if(!$('#toEnd'))return;speakSeq([["Ladies and gentlemen...",.9,1],["after "+P.seasons.length+" unforgettable seasons, "+englishSpelling(P.name)+" hangs up the boots.",.92,1],["Thank you, legend!",.9,1.05]])},calm?300:1400);
+  setTimeout(()=>{if(!$('#toEnd'))return;speakSeq([["Sayın seyirciler...",.92,1],[P.seasons.length+" unutulmaz sezonun ardından, "+P.name+" kramponlarını asıyor.",.94,1],["Her şey için teşekkürler, efsane!",.92,1.05]])},calm?300:1400);
 }
 let CEL_Q=[],CEL_ON=false;
 function queueBallonDor(seasons){seasons.forEach(s=>{if(s.bdo===1&&!s.cel){s.cel=1;CEL_Q.push(s)}});save();if(!CEL_ON)nextCelebration()}
 let VOICES=[];
 function loadVoices(){try{VOICES=speechSynthesis.getVoices()||[]}catch(e){}}
 try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
+function bestTurkishVoice(){loadVoices();
+  const tr=VOICES.filter(v=>/^tr([-_]|$)/i.test(v.lang));if(!tr.length)return null;
+  const score=v=>(/premium|enhanced|gelişmiş|natural|neural|online|siri/i.test(v.name)?50:0)+(/Yelda|Cem|Emel|Ahmet|Google/i.test(v.name)?10:0)+(v.localService?2:0);
+  return tr.sort((a,b)=>score(b)-score(a))[0]}
 function bestEnglishVoice(){loadVoices();
   const en=VOICES.filter(v=>/^en[-_](GB|US|AU|IE)/i.test(v.lang)||/^en$/i.test(v.lang));if(!en.length)return null;
   const score=v=>{const n=v.name;let sc=0;
@@ -886,9 +890,9 @@ function englishSpelling(name){
     x=x.replace(/[çÇşŞğĞıİöÖüÜâîû]/g,ch=>m[ch]);return x}).join(' ')}
 function speakSeq(parts,done){let ss;try{ss=window.speechSynthesis}catch(e){}
   if(!ss){parts.forEach(p=>p[3]&&p[3]());done&&done();return}
-  try{ss.cancel()}catch(e){}const v=bestEnglishVoice();let i=0;
+  try{ss.cancel()}catch(e){}const v=bestTurkishVoice();let i=0;
   const next=()=>{if(i>=parts.length){done&&done();return}const [t,rate,pitch,onstart]=parts[i++];
-    const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:'en-GB';if(v)u.voice=v;u.rate=rate||.95;u.pitch=pitch||1;
+    const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:'tr-TR';if(v)u.voice=v;u.rate=rate||.95;u.pitch=pitch||1;
     let fired=false;const fire=()=>{if(!fired){fired=true;onstart&&onstart()}};
     u.onstart=fire;let ended=false;const end=()=>{if(!ended){ended=true;fire();setTimeout(next,250)}};u.onend=end;u.onerror=end;
     setTimeout(fire,600);setTimeout(end,Math.max(2500,t.length*110));try{ss.speak(u)}catch(e){end()}};
@@ -907,7 +911,7 @@ function nextCelebration(){
   document.body.appendChild(ov);
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!calm)confetti(ov.querySelector('canvas'));
-  setTimeout(()=>{if(!ov.isConnected)return;speakSeq([["The Ballon d'Or, goes to...",.92,1],[englishSpelling(P.name)+'!',.88,1.05,()=>{ov.classList.add('reveal')}]])},calm?300:1500);
+  setTimeout(()=>{if(!ov.isConnected)return;speakSeq([[`${s.endY-1} - ${s.endY} sezonunun, Balon Dor kazananı...`,.92,1],[P.name+'!',.88,1.05,()=>{ov.classList.add('reveal')}]])},calm?300:1500);
   ov.querySelector('#bdoOk').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}ov.remove();nextCelebration()};
 }
 function confetti(cv){const ctx=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);

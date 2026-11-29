@@ -36,6 +36,7 @@ Sorulacak tek şey, bir engel varsa o engeldir. Gerisini kendin kararlaştır ve
    - `/yt-chapters`: senaryodan bölümler, kurallara uygun.
    - `/yt-seo`: açıklama ve en fazla 15 etiket.
    - `/yt-shorts`: senaryodan üç Short.
+   - `/yt-render`: üç Short'u `shorts/shorts.json`'a dök ve `studio/render_short.py` ile MP4 üret.
 7. **Üretim notu.** Çekim listesi, gösterilecek ekran ya da B-roll, süre tahmini, kaç çekim.
    Kaydedilen transkript gelirse `/yt-edit` ile kesim listesi çıkar.
 8. **Teslim.** Her şeyi `studio/jobs/<id>/brief.md` içine yaz. Sohbette önce 5 satırlık özet ve seçilen
@@ -43,7 +44,7 @@ Sorulacak tek şey, bir engel varsa o engeldir. Gerisini kendin kararlaştır ve
 
 ## Sınırlar, açıkça söyle
 
-- Hazır video dosyası üretilmez. Teslim, çekime hazır pakettir: senaryo, görsel plan, metinler.
+- Uzun video üretilmez. Teslim, çekime hazır pakettir: senaryo, görsel plan, metinler. Yalnızca Shorts için metin kartlı dikey MP4 üretilir (sessiz ya da kullanıcının sesiyle).
 - Hiçbir şey yayınlanmaz. Yükleyen kullanıcıdır.
 - Hook puanı sezgiseldir, sonucu garanti etmez.
 

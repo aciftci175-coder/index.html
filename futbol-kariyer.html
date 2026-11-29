@@ -860,8 +860,11 @@ function renderCeremony(){
     <p class="cer-sub">${flag(P.nat)} Kariyerinin son maçına ${esc(club)} formasıyla çıktı${yrs>1?` (${yrs} sezon)`:''}. ${P.seasons.length} sezon, ${num(tt.apps)} maç, ${num(tt.goals)} gol.</p>
     <button class="btn primary big" id="toEnd">Kariyer özetini gör →</button>
   </section>`;
-  $('#toEnd').onclick=()=>{P.ceremonyDone=1;save();renderEnd();window.scrollTo(0,0)};
+  $('#toEnd').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.cer-confetti').forEach(c=>c.remove());P.ceremonyDone=1;save();renderEnd();window.scrollTo(0,0)};
   window.scrollTo(0,0);
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!calm){const cv=document.createElement('canvas');cv.className='confetti cer-confetti';cv.setAttribute('aria-hidden','true');cv.style.zIndex='60';document.body.appendChild(cv);confetti(cv);setTimeout(()=>cv.remove(),6000)}
+  setTimeout(()=>{if(!$('#toEnd'))return;speakSeq([["Ladies and gentlemen...",.9,1],["after "+P.seasons.length+" unforgettable seasons, "+englishSpelling(P.name)+" hangs up the boots.",.92,1],["Thank you, legend!",.9,1.05]])},calm?300:1400);
 }
 let CEL_Q=[],CEL_ON=false;
 function queueBallonDor(seasons){seasons.forEach(s=>{if(s.bdo===1&&!s.cel){s.cel=1;CEL_Q.push(s)}});save();if(!CEL_ON)nextCelebration()}
@@ -881,6 +884,15 @@ function englishSpelling(name){
   const m={'ç':'ch','Ç':'Ch','ş':'sh','Ş':'Sh','ğ':'','Ğ':'','ı':'i','I':'I','İ':'I','ö':'o','Ö':'O','ü':'oo','Ü':'Oo','â':'a','î':'i','û':'u'};
   return name.split(/\s+/).map(w=>{let x=w.replace(/c/g,'j').replace(/C/g,'J');
     x=x.replace(/[çÇşŞğĞıİöÖüÜâîû]/g,ch=>m[ch]);return x}).join(' ')}
+function speakSeq(parts,done){let ss;try{ss=window.speechSynthesis}catch(e){}
+  if(!ss){parts.forEach(p=>p[3]&&p[3]());done&&done();return}
+  try{ss.cancel()}catch(e){}const v=bestEnglishVoice();let i=0;
+  const next=()=>{if(i>=parts.length){done&&done();return}const [t,rate,pitch,onstart]=parts[i++];
+    const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:'en-GB';if(v)u.voice=v;u.rate=rate||.95;u.pitch=pitch||1;
+    let fired=false;const fire=()=>{if(!fired){fired=true;onstart&&onstart()}};
+    u.onstart=fire;let ended=false;const end=()=>{if(!ended){ended=true;fire();setTimeout(next,250)}};u.onend=end;u.onerror=end;
+    setTimeout(fire,600);setTimeout(end,Math.max(2500,t.length*110));try{ss.speak(u)}catch(e){end()}};
+  next()}
 function speak(parts){try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const v=bestEnglishVoice();
   parts.forEach(([t,rate,pitch])=>{const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:'en-GB';if(v)u.voice=v;u.rate=rate||.95;u.pitch=pitch||1;u.volume=1;ss.speak(u)})}catch(e){}}
 function nextCelebration(){
@@ -893,8 +905,9 @@ function nextCelebration(){
     <div class="bdo-stats"><div><b>${s.goals}</b><span>Gol</span></div><div><b>${s.assists}</b><span>Asist</span></div></div>
     <button class="btn primary" id="bdoOk">Devam</button></div>`;
   document.body.appendChild(ov);
-  speak([["The Ballon d'Or, goes to...",.92,1],[englishSpelling(P.name)+'!',.88,1.05]]);
-  setTimeout(()=>{ov.classList.add('reveal');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)confetti(ov.querySelector('canvas'))},1700);
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!calm)confetti(ov.querySelector('canvas'));
+  setTimeout(()=>{if(!ov.isConnected)return;speakSeq([["The Ballon d'Or, goes to...",.92,1],[englishSpelling(P.name)+'!',.88,1.05,()=>{ov.classList.add('reveal')}]])},calm?300:1500);
   ov.querySelector('#bdoOk').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}ov.remove();nextCelebration()};
 }
 function confetti(cv){const ctx=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);

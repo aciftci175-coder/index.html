@@ -209,6 +209,33 @@ td.n,th.n{text-align:right}
 .feetile span{display:block;font:600 11px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .feetile b{font-family:var(--display);font-weight:900;font-size:34px;color:var(--amber);line-height:1;font-variant-numeric:tabular-nums}
 .feetile small{color:var(--muted);font-size:12.5px;max-width:28ch}
+.ceremony{display:grid;gap:14px;text-align:center;justify-items:center;padding-top:6px}
+.ceremony h1{font-size:clamp(40px,10vw,68px);line-height:.95}
+.ceremony h1 em{font-style:normal;color:var(--amber);font-size:.62em}
+.cer-sub{margin:0;color:var(--muted);max-width:40ch}
+.case{position:relative;width:min(100%,380px);aspect-ratio:3/3.9;border-radius:16px;border:6px solid #3b2a12;background:radial-gradient(ellipse at 50% 18%,#2a3b31 0%,#0e1c15 60%,#08110c 100%);box-shadow:inset 0 0 40px rgba(0,0,0,.7),0 14px 40px rgba(0,0,0,.5);overflow:hidden}
+.case::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,0) 70%,rgba(255,255,255,.05) 100%);pointer-events:none}
+.spot{position:absolute;left:50%;top:-30%;width:120%;height:90%;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 30%,rgba(255,240,200,.28),rgba(255,240,200,0) 60%)}
+.jersey{position:absolute;left:50%;top:5%;width:52%;transform:translateX(-50%);filter:drop-shadow(0 8px 14px rgba(0,0,0,.6));animation:jin .9s ease-out both}
+.boots{position:absolute;left:50%;bottom:11%;width:70%;transform:translateX(-50%);overflow:visible}
+.bootL,.bootR{transform-box:view-box;transform-origin:100px 8px;animation:swing 3.2s ease-in-out infinite}
+.bootR{animation-delay:-1.6s}
+@keyframes swing{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-3deg)}}
+@keyframes jin{from{opacity:0;transform:translateX(-50%) translateY(-12px) scale(.96)}to{opacity:1;transform:translateX(-50%)}}
+.plaque{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:6px;background:linear-gradient(180deg,#e8c468,#a86f12);color:#1b1305;font:800 13px var(--cond);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.bdo-ov{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,rgba(70,52,14,.97),rgba(5,10,7,.98) 70%);padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));animation:fadein .4s ease-out both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.confetti{position:fixed;inset:0;pointer-events:none}
+.bdo-in{position:relative;display:grid;justify-items:center;gap:12px;text-align:center;max-width:520px}
+.bdo-year{font:700 14px var(--cond);letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.bdo-trophy{height:clamp(160px,32vh,260px);width:auto;filter:drop-shadow(0 0 30px rgba(240,180,69,.65));animation:tpop 1.2s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes tpop{from{transform:scale(.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+.bdo-goes{font-family:var(--display);font-weight:800;font-size:clamp(22px,5.5vw,34px);color:var(--chalk);letter-spacing:.04em;opacity:0;animation:fadein .6s .5s ease-out forwards}
+.bdo-name{font-family:var(--display);font-weight:900;font-size:clamp(44px,12vw,84px);line-height:.95;color:var(--amber);text-transform:uppercase;opacity:0;transform:scale(.7);transition:opacity .5s,transform .6s cubic-bezier(.2,1.5,.4,1);text-shadow:0 0 30px rgba(240,180,69,.5)}
+.bdo-club{display:flex;align-items:center;gap:8px;color:var(--muted);opacity:0;transition:opacity .6s .4s}
+.bdo-in .btn{opacity:0;transition:opacity .5s .9s;min-width:200px}
+.bdo-ov.reveal .bdo-name{opacity:1;transform:none}
+.bdo-ov.reveal .bdo-club,.bdo-ov.reveal .bdo-in .btn{opacity:1}
 .tbadge{position:relative;flex:none;width:56px;height:56px;border-radius:14px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .timg{display:block;object-fit:contain;width:auto}
 .chip .timg{margin:-4px 0 -4px -6px}
@@ -376,7 +403,7 @@ body.home .credit{color:#c9d6cf;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .cl{display:flex;align-items:center;gap:6px}
 .crests{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .crests.big{gap:8px;margin-top:4px}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.bdo-goes{opacity:1}}
 </style>
 
 <div class="wrap">
@@ -765,6 +792,81 @@ function tbadge(kind,count,lgName){return `<span class="tbadge" style="backgroun
 function chipHtml(x,nat){const k=trophyKind(x);return `<span class="chip">${trophyIcon(k,18,x)}${NATCUPS.has(x)||k==='wcball'?flag(nat)+' ':''}${esc(x)}</span>`}
 function journeyHtml(Q){const st=[];Q.seasons.forEach(s=>{const c=st[st.length-1];if(c&&c.club===s.club){c.to=s.endY;c.n++}else st.push({club:s.club,from:s.endY-1,to:s.endY,n:1})});
   return `<div class="journey">${st.map((c,i)=>`${i?'<span class="jarrow" aria-hidden="true">→</span>':''}<span class="jstop">${crest(c.club,32)}<small>${String(c.from).slice(2)}–${String(c.to).slice(2)}</small></span>`).join('')}</div>`}
+/* ================= veda töreni ve Ballon d'Or kutlaması ================= */
+const SHIRT_NO={ST:9,KAN:7,OOS:10,MO:8,STP:4,KL:1};
+function clubColors(n){return COLORS[n]||FALLBACK[hashS(n)%FALLBACK.length]}
+function jerseySvg(club,name,no){
+  const [c1,c2]=clubColors(club),v=hashS(club)%3;
+  const tc=Math.abs(lum(c1)-lum(c2))>.3?c2:(lum(c1)>.5?'#111111':'#ffffff');
+  const shirt='M70 6Q100 26 130 6L192 34 172 96 152 86V250H48V86L28 96 8 34Z';
+  const pat=v===2?[62,96,130].map(x=>`<rect x="${x}" y="0" width="16" height="260" fill="${c2}" opacity=".9"/>`).join(''):v===1?`<rect x="100" y="0" width="100" height="260" fill="${c2}" opacity=".85"/>`:'';
+  const surname=(name.trim().split(/\s+/).pop()||name).toLocaleUpperCase('tr-TR').slice(0,12);
+  return `<svg class="jersey" viewBox="0 0 200 262" aria-label="${esc(club)} forması">
+    <defs><clipPath id="jcl"><path d="${shirt}"/></clipPath><linearGradient id="jsh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>
+    <g clip-path="url(#jcl)"><rect width="200" height="262" fill="${c1}"/>${pat}<rect width="200" height="262" fill="url(#jsh)"/></g>
+    <path d="${shirt}" fill="none" stroke="${c2}" stroke-width="4"/><path d="M70 6Q100 26 130 6" fill="none" stroke="${c2}" stroke-width="7"/>
+    <text x="100" y="72" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="800" font-size="${surname.length>9?17:22}" letter-spacing="2" fill="${tc}" stroke="${v?'#000':'none'}" stroke-opacity=".35" stroke-width="${v?1:0}" paint-order="stroke">${esc(surname)}</text>
+    <text x="100" y="190" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="900" font-size="112" fill="${tc}" stroke="${v?'#000':'none'}" stroke-opacity=".35" stroke-width="${v?2:0}" paint-order="stroke">${SHIRT_NO[P.pos]||10}</text>
+  </svg>`}
+function bootsSvg(club){const [c1,c2]=clubColors(club);
+  const boot=`<path d="M6 26c0-6 4-10 10-10h16c3 0 5 2 6 5l4 10c14 2 30 5 38 9 6 3 8 8 6 12-1 3-4 5-8 5H10c-3 0-5-2-5-5z" fill="#15171c"/>
+    <path d="M38 31c14 2 30 5 38 9 6 3 8 8 6 12" fill="none" stroke="${c1}" stroke-width="4"/>
+    <path d="M16 20l4 14M22 19l4 14M28 18l4 14M34 20l3 10" stroke="#f2f2f2" stroke-width="2.2"/>
+    <path d="M10 48h74" stroke="${c2}" stroke-width="2.5"/>
+    ${[14,28,46,62,76].map(x=>`<rect x="${x-3}" y="57" width="6" height="7" rx="2" fill="#cfcfcf"/>`).join('')}`;
+  return `<svg class="boots" viewBox="0 0 200 120" aria-label="Kramponlar">
+    <path d="M100 4L58 42M100 4l42 38" stroke="#e8e8e8" stroke-width="2.4" fill="none"/><circle cx="100" cy="4" r="4" fill="#9aa7a0"/>
+    <g class="bootL"><g transform="translate(14 38)">${boot}</g></g>
+    <g class="bootR"><g transform="translate(186 44) scale(-1 1)">${boot}</g></g></svg>`}
+function renderCeremony(){
+  setHome(false);closeSheet();
+  const club=P.seasons[P.seasons.length-1].club,tt=totals();
+  const yrs=(()=>{let k=0;for(let i=P.seasons.length-1;i>=0&&P.seasons[i].club===club;i--)k++;return k})();
+  $('#app').innerHTML=`<section class="col ceremony">
+    <div class="eyebrow">Veda · ${P.seasons[P.seasons.length-1].label} · 38 yaş</div>
+    <div class="case">
+      <div class="spot" aria-hidden="true"></div>
+      ${jerseySvg(club,P.name,SHIRT_NO[P.pos])}
+      ${bootsSvg(club)}
+      <div class="plaque">${crest(club,28)}<span>${esc(club)}</span></div>
+    </div>
+    <h1>${esc(P.name)}<br><em>kramponlarını astı.</em></h1>
+    <p class="cer-sub">${flag(P.nat)} Kariyerinin son maçına ${esc(club)} formasıyla çıktı${yrs>1?` (${yrs} sezon)`:''}. ${P.seasons.length} sezon, ${num(tt.apps)} maç, ${num(tt.goals)} gol.</p>
+    <button class="btn primary big" id="toEnd">Kariyer özetini gör →</button>
+  </section>`;
+  $('#toEnd').onclick=()=>{P.ceremonyDone=1;save();renderEnd();window.scrollTo(0,0)};
+  window.scrollTo(0,0);
+}
+let CEL_Q=[],CEL_ON=false;
+function queueBallonDor(seasons){seasons.forEach(s=>{if(s.bdo===1&&!s.cel){s.cel=1;CEL_Q.push(s)}});save();if(!CEL_ON)nextCelebration()}
+function speak(parts){try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();
+  parts.forEach(([t,lang,rate])=>{const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=rate||1;u.pitch=1;const v=ss.getVoices().find(x=>x.lang&&x.lang.toLowerCase().startsWith(lang.slice(0,2)));if(v)u.voice=v;ss.speak(u)})}catch(e){}}
+function nextCelebration(){
+  const s=CEL_Q.shift();if(!s){CEL_ON=false;return}CEL_ON=true;
+  const img=TROPHY_IMG[TMAP["Ballon d'Or"]];
+  const ov=document.createElement('div');ov.className='bdo-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',"Ballon d'Or");
+  ov.innerHTML=`<canvas class="confetti" aria-hidden="true"></canvas><div class="bdo-in">
+    <div class="bdo-year">Ballon d'Or ${s.endY}</div>
+    ${img?`<img class="bdo-trophy" src="${img}" alt="Ballon d'Or">`:trophyIcon('bdo',140)}
+    <div class="bdo-goes">The Ballon d'Or goes to…</div>
+    <div class="bdo-name">${flag(P.nat)} ${esc(P.name)}</div>
+    <div class="bdo-club">${crest(s.club,26)}<span>${esc(s.club)} · ${s.goals} gol · ${s.assists} asist</span></div>
+    <button class="btn primary" id="bdoOk">Devam</button></div>`;
+  document.body.appendChild(ov);
+  speak([["The Ballon d'Or goes to",'en-US',.92],[P.name,'tr-TR',.9]]);
+  setTimeout(()=>{ov.classList.add('reveal');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)confetti(ov.querySelector('canvas'))},1700);
+  ov.querySelector('#bdoOk').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}ov.remove();nextCelebration()};
+}
+function confetti(cv){const ctx=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);
+  const W=cv.width=innerWidth*dpr,H=cv.height=innerHeight*dpr;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';
+  const cols=['#f0b445','#fff1b8','#ffffff','#e8c468','#52c48d','#e3664f','#7fb3e0'];
+  const ps=[];const burst=(x,y,n)=>{for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=(4+Math.random()*9)*dpr;ps.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-6*dpr,w:(5+Math.random()*7)*dpr,h:(3+Math.random()*5)*dpr,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length],life:0})}};
+  burst(W*.2,H*.35,120);burst(W*.8,H*.35,120);setTimeout(()=>burst(W*.5,H*.25,160),450);setTimeout(()=>{burst(W*.15,H*.6,90);burst(W*.85,H*.6,90)},900);
+  let t0=performance.now();(function f(t){ctx.clearRect(0,0,W,H);
+    ps.forEach(p=>{p.vy+=.22*dpr;p.vx*=.99;p.vy*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life++;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.globalAlpha=Math.max(0,1-p.life/260);ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()});
+    if(t-t0<5200&&cv.isConnected)requestAnimationFrame(f);else ctx.clearRect(0,0,W,H)})(t0);
+}
 /* ================= ekranlar ================= */
 const LEGENDS=[
   {n:'PELÉ',no:10,base:'#ffd400',stripe:null,txt:'#0a8f3c',trim:'#0a8f3c'},
@@ -1050,7 +1152,7 @@ function renderGame(){
   };
   if(OFFERS)renderOffers();
 }
-function autoPlay(){LASTN=P.seasons.length;do{playSeason()}while(!OFFERS&&!P.done);renderGame()}
+function autoPlay(){const from=P.seasons.length;LASTN=from;do{playSeason()}while(!OFFERS&&!P.done);renderGame();queueBallonDor(P.seasons.slice(from))}
 function closeSheet(){document.querySelectorAll('.overlay,.sheet').forEach(o=>o.remove());document.body.style.paddingBottom='';document.body.classList.remove('tight','tighter','sheet-open')}
 function renderOffers(){
   closeSheet();
@@ -1086,6 +1188,7 @@ let ov=null;
 /* ================= kariyer sonu ================= */
 function renderEnd(arch,archId,mode){
   setHome(false);
+  if(!arch&&P&&P.done&&!P.ceremonyDone)return renderCeremony();
   const Q=arch||P,live=!arch;mode=mode||(live?'live':'own');
   const tt=totals(Q),T=Q.trophies;
   const group=list=>{const g={};list.forEach(x=>{(g[x.name]=g[x.name]||[]).push(x)});return g};
@@ -1159,7 +1262,7 @@ if(!window.LOGOS_INLINE)fetch('logos.json').then(r=>r.ok?r.json():{}).then(d=>{L
 <script>
 /* Uygulama güncelleme: her açılışta ve uygulamaya dönüldüğünde yeni sürümü kontrol et */
 (function(){
-  var BUILD='20261126152114',busy=false;
+  var BUILD='20261129094654',busy=false;
   function reloadNow(){if(busy)return;busy=true;try{sessionStorage.setItem('fky.autocont','1')}catch(e){}location.reload()}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){

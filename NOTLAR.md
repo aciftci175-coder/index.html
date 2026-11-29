@@ -26,6 +26,7 @@ Yayın adresi: https://aciftci175-coder.github.io/index.html/futbol/ (GitHub Pag
 
 ## Kararlar (geri alınanlar dahil)
 - **Anons/seslendirme tamamen kaldırıldı.** Ballon d'Or kutlaması ve veda ekranı sessiz: konfeti + görsel. Tekrar eklenmesin.
+- **Maaş:** Her transfer teklifinde kulübün yıllık maaşı (`o.sal`, `salaryFor()`) bonservisin altında gösterilir; güç, kulüp/lig gücü, performans ve yaşa bağlıdır (Suudi/Katar/BAE ×1,6). `P.moves[].sal` olarak saklanır; kulüp özetinde şu anki maaş, kariyer sonunda "En yüksek maaş" kutusu görünür. Eski kayıtlarda maaş yoktur.
 - Antrenman odağı kaldırıldı. Sezonlar transfer dönemine kadar otomatik oynanır.
 - Ana ekranda üst başlık satırı (`.top`) gizli.
 - Transfer ekranı tek ekrana sığar (kaydırma yok); sığmazsa yazılar küçülür (`body.tight`).

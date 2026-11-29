@@ -1108,6 +1108,41 @@ function setHome(on){let bg=document.getElementById('homebg');
   if(on&&!bg){document.body.insertAdjacentHTML('afterbegin',`<div id="homebg" aria-hidden="true"><img class="hb1" src="${POSTER}" alt=""><img class="hb2" src="${POSTER}" alt=""></div>`)}
   document.body.classList.toggle('home',!!on)}
 function shelfImgs(){return ['FIFA Dünya Kupası',"Ballon d'Or",'UEFA Şampiyonlar Ligi','Avrupa Şampiyonası (EURO)','Trendyol Süper Lig','Premier League'].map(n=>TROPHY_IMG[TMAP[n]]?`<img src="${TROPHY_IMG[TMAP[n]]}" alt="${esc(n)}" title="${esc(n)}">`:'').join('')}
+/* ================= rastgele oyuncu adı: uyruğa göre isim havuzları ================= */
+const NAME_POOLS={
+  tr:['Kerem,Arda,Emre,Burak,Can,Mert,Yusuf,Berkay,Ozan,Enes,Barış,Efe,Kaan,Eren','Aydın,Yılmaz,Demir,Kaya,Çelik,Şahin,Öztürk,Arslan,Koç,Aksoy,Polat,Güneş,Acar,Tekin'],
+  es:['Alejandro,Diego,Pablo,Javier,Sergio,Álvaro,Hugo,Iván,Marcos,Adrián,Raúl,Mateo,Dani,Nacho','García,Fernández,López,Martínez,Sánchez,Romero,Navarro,Ortega,Molina,Vega,Castillo,Herrera,Ramos,Cano'],
+  la:['Matías,Santiago,Nicolás,Facundo,Joaquín,Lucas,Emiliano,Thiago,Julián,Franco,Camilo,Rodrigo,Maximiliano,Ezequiel','Fernández,Rojas,Acosta,Benítez,Cabrera,Giménez,Sosa,Ríos,Peralta,Medina,Quintero,Paredes,Valdés,Ibarra'],
+  pt:['Rafael,Thiago,Gabriel,Bruno,Vinícius,João,Tiago,Diogo,Rodrigo,Leandro,Caio,Felipe,Rúben,Gonçalo','Silva,Santos,Oliveira,Souza,Pereira,Costa,Ferreira,Almeida,Ribeiro,Carvalho,Moreira,Teixeira,Barbosa,Machado'],
+  fr:['Hugo,Lucas,Théo,Antoine,Maxime,Kylian,Nathan,Romain,Baptiste,Clément,Mathis,Enzo,Yanis,Rayan','Martin,Bernard,Dubois,Moreau,Laurent,Lefebvre,Girard,Fontaine,Mercier,Roux,Perrin,Benoît,Lambert,Duval'],
+  en:['Jack,Harry,Oliver,Callum,Jordan,Marcus,Connor,Declan,Liam,Mason,Tyler,Ryan,Ben,Luke','Walker,Hughes,Bennett,Foster,Reed,Carter,Hayes,Morgan,Cooper,Mitchell,Brooks,Ellis,Harper,Wood'],
+  de:['Lukas,Jonas,Felix,Leon,Moritz,Niklas,Tim,Florian,Jan,Maximilian,Kai,Paul,Tobias,Marvin','Müller,Schneider,Fischer,Weber,Becker,Hoffmann,Wagner,Keller,Richter,Brandt,Koch,Vogel,Lang,Bauer'],
+  nl:['Daan,Sem,Luuk,Joost,Bram,Stijn,Ruben,Thijs,Jesse,Niels,Mees,Teun,Gijs,Lars','de Jong,van Dijk,Bakker,Visser,Smit,Meijer,de Boer,Mulder,Bos,Vos,Peters,Hendriks,Dekker,Kuipers'],
+  it:['Marco,Luca,Matteo,Federico,Andrea,Lorenzo,Davide,Simone,Alessio,Gianluca,Riccardo,Nicolò,Stefano,Fabio','Rossi,Ferrari,Esposito,Bianchi,Romano,Colombo,Ricci,Marino,Greco,Conti,Gallo,Costa,Fontana,Barbieri'],
+  be:['Thomas,Kevin,Jérémy,Yannick,Wout,Arne,Lucas,Dries,Axel,Thibaut,Simon,Senne,Brent,Timothy','Peeters,Janssens,Maes,Jacobs,Willems,Claes,Goossens,Wouters,De Smet,Mertens,Dupont,Lemaire,Hermans,Declerq'],
+  bk:['Luka,Marko,Ivan,Nikola,Stefan,Filip,Dario,Mateo,Ante,Vedran,Dušan,Miloš,Armin,Edin','Horvat,Kovačević,Petrović,Jovanović,Babić,Marić,Perić,Savić,Nikolić,Hadžić,Begić,Tomić,Radić,Lukić'],
+  al:['Arben,Besnik,Ermal,Granit,Lorik,Valon,Dren,Blerim,Fatos,Kujtim,Endrit,Liridon,Arlind,Besar','Hoxha,Krasniqi,Berisha,Shehu,Gashi,Bajrami,Rama,Hasani,Morina,Dervishi,Kelmendi,Zeqiri,Aliu,Basha'],
+  nd:['Magnus,Mikkel,Emil,Oskar,Henrik,Anders,Sander,Viktor,Erik,Rasmus,Jonas,Axel,Kasper,Lars','Andersen,Nielsen,Hansen,Johansen,Larsen,Lindqvist,Eriksson,Svensson,Haugen,Berg,Dahl,Holm,Strand,Sørensen'],
+  ee:['Jakub,Piotr,Tomasz,Marek,Dominik,Kacper,Ondřej,Vladimír,Andriy,Oleksandr,Péter,Gábor,Bence,Dávid','Kowalski,Nowak,Zieliński,Novák,Dvořák,Svoboda,Shevchenko,Kovalenko,Bondarenko,Nagy,Szabó,Tóth,Horváth,Kovács'],
+  gr:['Giorgos,Nikos,Dimitris,Kostas,Panagiotis,Vasilis,Christos,Thanasis,Stavros,Manolis,Lefteris,Aris,Sotiris,Petros','Papadopoulos,Georgiou,Nikolaidis,Karagiannis,Dimitriou,Vlachos,Makris,Antoniou,Pappas,Alexiou,Mavros,Stergiou,Laskaris,Theodoridis'],
+  kv:['Giorgi,Levan,Nika,Luka,Davit,Irakli,Tornike,Giga,Rustam,Elvin,Farid,Orkhan,Murad,Elnur','Kvaratskhelia,Beridze,Gelashvili,Lomidze,Chikovani,Mamedov,Aliyev,Hasanov,Guliyev,Huseynov,Ismayilov,Rzayev,Javadov,Tsiklauri'],
+  ar:['Youssef,Ayoub,Hakim,Karim,Walid,Sofiane,Riyad,Amine,Zakaria,Bilal,Omar,Tarek,Anis,Mahmoud','Benali,Amrani,Mansouri,Haddad,Bouzid,Saidi,El Idrissi,Cherif,Belkacem,Mahrez,Salah,Ziani,Fassi,Naceri'],
+  gf:['Faisal,Abdullah,Salem,Nasser,Khalid,Saud,Mansour,Hamad,Turki,Yazan,Meshal,Fahad,Rashid,Hassan','Al-Dawsari,Al-Qahtani,Al-Shehri,Al-Harbi,Al-Ghamdi,Al-Thani,Al-Mutairi,Al-Zahrani,Al-Otaibi,Al-Sulaiti,Al-Rawi,Al-Hajri,Al-Marri,Al-Subaie'],
+  af:['Kwame,Sadio,Idrissa,Moussa,Emeka,Chidi,Yaya,Kofi,Ibrahima,Cheikh,Seydou,Kelechi,Wilfried,Ousmane','Diallo,Mensah,Okafor,Traoré,Koné,Ndiaye,Adeyemi,Sarr,Boateng,Osei,Diop,Kouyaté,Bamba,Eze'],
+  jp:['Haruto,Ren,Kaito,Sota,Yuto,Takumi,Daichi,Riku,Kenta,Shota,Ryota,Hiroki,Yuki,Taiga','Tanaka,Sato,Suzuki,Takahashi,Watanabe,Ito,Yamamoto,Nakamura,Kobayashi,Kato,Mori,Endo,Minamino,Kubo'],
+  kr:['Min-jae,Hyun-woo,Seung-ho,Ji-sung,Jun-seo,Dong-hyun,Tae-hoon,Woo-jin,Sung-min,Jae-hyun,Kang-in,Hee-chan,Ji-hoon,Yong-woo','Kim,Lee,Park,Choi,Jung,Kang,Cho,Yoon,Jang,Lim,Han,Oh,Seo,Shin'],
+  ir:['Mehdi,Sardar,Alireza,Saman,Ehsan,Reza,Omid,Karim,Amir,Majid,Saeid,Milad,Payam,Shahab','Taremi,Azmoun,Jahanbakhsh,Beiranvand,Hosseini,Rezaei,Ghorbani,Karimi,Moradi,Ahmadi,Rahimi,Safavi,Nouri,Zarei'],
+  us:['Tyler,Christian,Weston,Giovanni,Brenden,Josh,Cole,Reyna,Jesse,Zack,Tanner,Matt,Haji,Ricardo','Pulisic,McKennie,Adams,Turner,Dest,Morris,Johnson,Wright,Palmer,Brooks,Richards,Carter,Reyes,Hernandez'],
+  mx:['Santiago,Hirving,Edson,Uriel,Raúl,Orbelín,Luis,César,Jesús,Carlos,Diego,Johan,Roberto,Alexis','Giménez,Lozano,Álvarez,Antuna,Jiménez,Pineda,Chávez,Montes,Vásquez,Araujo,Gallardo,Reyes,Corona,Sánchez']
+};
+const NAT_POOL={'Türkiye':'tr','İspanya':'es','Arjantin':'la','Uruguay':'la','Şili':'la','Peru':'la','Paraguay':'la','Ekvador':'la','Kolombiya':'la','Meksika':'mx','Brezilya':'pt','Portekiz':'pt','Fransa':'fr','İngiltere':'en','İskoçya':'en','Galler':'en','Avustralya':'en','Kanada':'en','ABD':'us','Almanya':'de','Avusturya':'de','İsviçre':'de','Hollanda':'nl','İtalya':'it','Belçika':'be','Hırvatistan':'bk','Sırbistan':'bk','Bosna-Hersek':'bk','Arnavutluk':'al','Kosova':'al','Danimarka':'nd','Norveç':'nd','İsveç':'nd','Polonya':'ee','Çekya':'ee','Ukrayna':'ee','Macaristan':'ee','Yunanistan':'gr','Gürcistan':'kv','Azerbaycan':'kv','Fas':'ar','Cezayir':'ar','Mısır':'ar','Suudi Arabistan':'gf','Katar':'gf','Senegal':'af','Fildişi Sahili':'af','Nijerya':'af','Gana':'af','Japonya':'jp','Güney Kore':'kr','İran':'ir'};
+function randName(nat){
+  const keys=Object.keys(NAME_POOLS),own=NAT_POOL[nat]||'en';
+  const k=Math.random()<.8?own:keys[Math.floor(Math.random()*keys.length)];
+  const [f,l]=NAME_POOLS[k].map(x=>x.split(','));
+  const pk=a=>a[Math.floor(Math.random()*a.length)];
+  return (pk(f)+' '+pk(l)).slice(0,28);
+}
 function renderStart(){
   if(typeof closeSheet==='function')closeSheet();
   const saved=load(),live=saved&&!saved.P.done?saved.P:null;
@@ -1135,7 +1170,7 @@ function renderStart(){
     <div class="nhead"><h2>Yeni kariyer</h2>${live?'<small class="note">Yeni kariyer, devam edeni siler.</small>':''}</div>
     <form id="f" class="nform">
       <div class="frow2">
-        <label for="pname">Ad soyad<input id="pname" value="Kerem Aydın" maxlength="28" autocomplete="off"></label>
+        <label for="pname">Ad soyad<input id="pname" value="${esc(randName('Türkiye'))}" maxlength="28" autocomplete="off"></label>
         <label for="pnat">Uyruk<span class="selwrap"><span class="selflag" id="natflag">${flag('Türkiye')}</span><select id="pnat">${nats}</select></span></label>
       </div>
       <fieldset class="posf"><legend>Mevki</legend>
@@ -1150,7 +1185,8 @@ function renderStart(){
   <p class="col credit">Kapak illüstrasyonu sanatçısına aittir. Kulüp logoları: football-logos (luukhopman). Kupa çizimleri: Football Trophy Silhouettes, Amr Batheeb (@__iMory), CC BY-NC 4.0. Kulüp, kupa ve lig adları sahiplerine aittir; bu oyun resmi değildir.</p>`;
   let pos='ST';
   document.querySelectorAll('[data-pos]').forEach(b=>b.onclick=()=>{pos=b.dataset.pos;document.querySelectorAll('[data-pos]').forEach(x=>x.setAttribute('aria-checked',x===b))});
-  $('#pnat').onchange=e=>{$('#natflag').innerHTML=flag(e.target.value)};
+  let typed=false;$('#pname').addEventListener('input',()=>{typed=true});
+  $('#pnat').onchange=e=>{$('#natflag').innerHTML=flag(e.target.value);if(!typed)$('#pname').value=randName(e.target.value)};
   $('#plg').onchange=e=>{$('#lgprev').innerHTML=leaguePreview(e.target.value)};
   const start=()=>{
     if(live){clearSave()}

@@ -1,0 +1,40 @@
+# Futbol Kariyer Yolu: proje notları
+
+17 yaşından 38 yaşına futbol kariyeri simülasyonu. Tek dosyalık web uygulaması (PWA), Türkçe.
+Yayın adresi: https://aciftci175-coder.github.io/index.html/futbol/ (GitHub Pages, `claude/football-career-mode-game-2ce7cc` dalı, kök klasör).
+
+## Klasörler
+- `futbol/`: yayınlanan sürüm (derlenmiş, ~1,7 MB). **Elle düzenleme.** Parçaları: `index.html`, `sw.js`, `manifest.webmanifest`, `version.json`, ikonlar, `og.jpg`.
+- `kaynak/`: düzenlenecek kaynak.
+  - `oyun.html`: oyunun tamamı (HTML + CSS + JS, ~500 KB, içinde kapak resmi gömülü).
+  - `logos.json`: kulüp logoları (base64). `trophies.json`: kupa çizimleri (base64).
+  - `build.py`: kaynağı derleyip `futbol/index.html`, `sw.js`, `version.json` ve kökteki `futbol-kariyer.html` dosyalarını üretir.
+- `index.html` (kök): `futbol/` adresine yönlendirir. `index.html.txt`: eski, ilgisiz borsa sayfası (dokunma).
+
+## Çalışma düzeni
+1. `kaynak/oyun.html` dosyasını düzenle. Dosya büyük: **tamamını okuma**, `grep -n "function adı"` ile ilgili kısmı bul.
+2. `python3 kaynak/build.py` çalıştır.
+3. Commit ve push. Yayından sonra uygulama `version.json` ile kendini günceller (kullanıcı uygulamayı kapatıp açar).
+4. Test: Playwright kurulu ortamda `file:///…/futbol-kariyer.html` açılıp kariyer baştan sona oynatılabilir. Ekran görüntüsü pahalıdır, gerekmedikçe alma.
+
+## Oyunun yapısı (oyun.html)
+- `LEAGUES`/`L(...)`: 58 lig, ~427 kulüp (güç, yetiştirme potansiyeli). `KITS`: ~90 kulübün forma deseni. `COLORS`: kulüp renkleri.
+- `playSeason()`: sezon simülasyonu (lig, kupa, kıta, milli takım, Ballon d'Or, yeni ödüller). Zorluk burada ve `makeOffers()` içinde.
+- Akış: ilk kulüp seç → her **2 sezonda bir** transfer dönemi (toplam 10, `P.windows`, `P.lastMoveAt`) → 38 yaşında veda vitrini (`renderCeremony`) → emeklilik özeti (`renderEnd`).
+- Kayıt: `localStorage` (`futbol-kariyer-yolu.v1`, arşiv `…archive`). Kariyer paylaşımı: sıkıştırılmış kariyer link içinde (`#k=…`).
+- Ekranlar: `renderStart`, `renderGame`, `renderOffers`, `renderEnd`, `renderArchive`.
+
+## Kararlar (geri alınanlar dahil)
+- **Anons/seslendirme tamamen kaldırıldı.** Ballon d'Or kutlaması ve veda ekranı sessiz: konfeti + görsel. Tekrar eklenmesin.
+- Antrenman odağı kaldırıldı. Sezonlar transfer dönemine kadar otomatik oynanır.
+- Ana ekranda üst başlık satırı (`.top`) gizli.
+- Transfer ekranı tek ekrana sığar (kaydırma yok); sığmazsa yazılar küçülür (`body.tight`).
+- Kulüp logoları: yaklaşık 260 Avrupa kulübü gerçek logo (luukhopman/football-logos), geri kalanı kulüp renginde çizilmiş arma.
+- Kupa çizimleri: Football Trophy Silhouettes (Amr Batheeb, CC BY-NC 4.0, **ticari kullanım yasak**), renklendirilmiş. Kaynak satırı ana ekranın altında.
+- Kapak resmi sanatçının eseri; kişisel kullanım. Oyun ticari/herkese açık olacaksa logo, kapak ve kupa çizimleri değiştirilmeli.
+- Forma ve krampon: vektör çizim, gerçek marka/sponsor yok. Forma önden görünür; soyad ve numara altın plakada.
+- Ortak sunucu (arkadaşların kariyerlerini görme) **kurulmadı**; planlanan Supabase tasarımı (grup kodu, silme anahtarı) yapılmadı. Şimdilik kariyerler link ile paylaşılıyor.
+
+## Bilinen sınırlar
+- Her telefon kendi kayıtlarını tutar; ikonu silmek kayıtları siler.
+- Wikimedia/Wikipedia ve birçok site bu geliştirme ortamından engelli.

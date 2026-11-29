@@ -1,0 +1,52 @@
+import re,time,json
+import os
+S=os.path.dirname(os.path.abspath(__file__))+'/'
+src=open(S+'oyun.html').read(); logos=open(S+'logos.json').read(); troph=open(S+'trophies.json').read()
+D=os.path.abspath(S+'../futbol')+'/'
+old=open(D+'index.html').read()
+head=old[:old.index('<script>window.LOGOS_INLINE=')]
+BUILD=time.strftime('%Y%m%d%H%M%S')
+tail=f'''
+<script>
+/* Uygulama güncelleme: her açılışta ve uygulamaya dönüldüğünde yeni sürümü kontrol et */
+(function(){{
+  var BUILD='{BUILD}',busy=false;
+  function reloadNow(){{if(busy)return;busy=true;try{{sessionStorage.setItem('fky.autocont','1')}}catch(e){{}}location.reload()}}
+  function check(){{
+    fetch('version.json?t='+Date.now(),{{cache:'no-store'}}).then(function(r){{return r.ok?r.json():null}}).then(function(v){{
+      if(v&&v.build&&v.build!==BUILD){{
+        try{{if(sessionStorage.getItem('fky.reloadedFor')===v.build)return;sessionStorage.setItem('fky.reloadedFor',v.build)}}catch(e){{}}
+        if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){{if(g)g.update()}});
+        caches&&caches.keys&&caches.keys().then(function(ks){{return Promise.all(ks.map(function(k){{return caches.delete(k)}}))}}).then(reloadNow,reloadNow);
+      }}
+    }}).catch(function(){{}});
+  }}
+  if('serviceWorker' in navigator){{
+    window.addEventListener('load',function(){{navigator.serviceWorker.register('sw.js',{{updateViaCache:'none'}}).catch(function(){{}})}});
+  }}
+  window.addEventListener('load',check);
+  document.addEventListener('visibilitychange',function(){{if(document.visibilityState==='visible')check()}});
+}})();
+</script>
+</body>
+</html>
+'''
+open(D+'index.html','w').write(head+'<script>window.LOGOS_INLINE='+logos+';window.TROPHIES_INLINE='+troph+';</script>\n'+src+tail)
+open(D+'version.json','w').write(json.dumps({'build':BUILD}))
+h2=head.replace('<link rel="manifest" href="manifest.webmanifest">\n','').replace('href="icon-192.png"','href="futbol/icon-192.png"').replace('href="apple-touch-icon.png"','href="futbol/apple-touch-icon.png"')
+open(os.path.abspath(S+'../futbol-kariyer.html'),'w').write(h2+'<script>window.LOGOS_INLINE='+logos+';window.TROPHIES_INLINE='+troph+';</script>\n'+src+'\n</body>\n</html>\n')
+open(D+'sw.js','w').write(f'''// Futbol Kariyer Yolu: çevrimdışı çalışma. Sürüm {BUILD}
+const CACHE='kariyer-yolu-{BUILD}';
+const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
+self.addEventListener('install',e=>{{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{{cache:'reload'}})))).then(()=>self.skipWaiting()))}});
+self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))}});
+// Önce ağ (tarayıcı önbelleğini atlayarak güncel sürüm), ağ yoksa uygulama önbelleği
+self.addEventListener('fetch',e=>{{
+  const req=e.request;if(req.method!=='GET')return;
+  const url=new URL(req.url);if(url.origin!==location.origin)return;
+  if(url.pathname.endsWith('version.json'))return;
+  e.respondWith(fetch(req,{{cache:'no-store'}}).then(r=>{{if(r.ok){{const c=r.clone();caches.open(CACHE).then(x=>x.put(req,c))}}return r}})
+    .catch(()=>caches.match(req,{{ignoreSearch:true}}).then(m=>m||caches.match('index.html'))));
+}});
+''')
+print('build',BUILD)

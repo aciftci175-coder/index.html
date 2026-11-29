@@ -860,11 +860,11 @@ function renderCeremony(){
     <p class="cer-sub">${flag(P.nat)} Kariyerinin son maçına ${esc(club)} formasıyla çıktı${yrs>1?` (${yrs} sezon)`:''}. ${P.seasons.length} sezon, ${num(tt.apps)} maç, ${num(tt.goals)} gol.</p>
     <button class="btn primary big" id="toEnd">Kariyer özetini gör →</button>
   </section>`;
-  $('#toEnd').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.cer-confetti').forEach(c=>c.remove());P.ceremonyDone=1;save();renderEnd();window.scrollTo(0,0)};
+  $('#toEnd').onclick=()=>{try{speechSynthesis.cancel();ACTX&&ACTX.suspend().then(()=>ACTX.resume())}catch(e){}document.querySelectorAll('.cer-confetti').forEach(c=>c.remove());P.ceremonyDone=1;save();renderEnd();window.scrollTo(0,0)};
   window.scrollTo(0,0);
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!calm){const cv=document.createElement('canvas');cv.className='confetti cer-confetti';cv.setAttribute('aria-hidden','true');cv.style.zIndex='60';document.body.appendChild(cv);confetti(cv);setTimeout(()=>cv.remove(),6000)}
-  setTimeout(()=>{if(!$('#toEnd'))return;speakSeq([["Sayın seyirciler...",.92,1],[P.seasons.length+" unutulmaz sezonun ardından, "+P.name+" kramponlarını asıyor.",.94,1],["Her şey için teşekkürler, efsane!",.92,1.05]])},calm?300:1400);
+  crowdCheer(2.5,.14);if(!calm){const cv=document.createElement('canvas');cv.className='confetti cer-confetti';cv.setAttribute('aria-hidden','true');cv.style.zIndex='60';document.body.appendChild(cv);confetti(cv);setTimeout(()=>cv.remove(),6000)}
+  setTimeout(()=>{if(!$('#toEnd'))return;speakSeq([["Sevgili futbolseverler...",.88,1.05],[P.seasons.length+" unutulmaz sezonun ardından,",.9,1.04],[P.name+",",.86,1.08],["kramponlarını asıyor.",.88,1.04],["Her şey için teşekkürler, efsane!",.88,1.1,()=>crowdCheer(4,.24)]])},calm?300:1400);
 }
 let CEL_Q=[],CEL_ON=false;
 function queueBallonDor(seasons){seasons.forEach(s=>{if(s.bdo===1&&!s.cel){s.cel=1;CEL_Q.push(s)}});save();if(!CEL_ON)nextCelebration()}
@@ -873,7 +873,7 @@ function loadVoices(){try{VOICES=speechSynthesis.getVoices()||[]}catch(e){}}
 try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
 function bestTurkishVoice(){loadVoices();
   const tr=VOICES.filter(v=>/^tr([-_]|$)/i.test(v.lang));if(!tr.length)return null;
-  const score=v=>(/premium|enhanced|gelişmiş|natural|neural|online|siri/i.test(v.name)?50:0)+(/Yelda|Cem|Emel|Ahmet|Google/i.test(v.name)?10:0)+(v.localService?2:0);
+  const score=v=>(/siri/i.test(v.name)?70:0)+(/premium|enhanced|gelişmiş|natural|neural|online/i.test(v.name)?50:0)+(/Yelda|Cem|Emel|Ahmet|Microsoft/i.test(v.name)?10:0)+(/Google/i.test(v.name)?6:0)+(v.localService?2:0);
   return tr.sort((a,b)=>score(b)-score(a))[0]}
 function bestEnglishVoice(){loadVoices();
   const en=VOICES.filter(v=>/^en[-_](GB|US|AU|IE)/i.test(v.lang)||/^en$/i.test(v.lang));if(!en.length)return null;
@@ -888,11 +888,27 @@ function englishSpelling(name){
   const m={'ç':'ch','Ç':'Ch','ş':'sh','Ş':'Sh','ğ':'','Ğ':'','ı':'i','I':'I','İ':'I','ö':'o','Ö':'O','ü':'oo','Ü':'Oo','â':'a','î':'i','û':'u'};
   return name.split(/\s+/).map(w=>{let x=w.replace(/c/g,'j').replace(/C/g,'J');
     x=x.replace(/[çÇşŞğĞıİöÖüÜâîû]/g,ch=>m[ch]);return x}).join(' ')}
+let ACTX=null;
+function actx(){try{if(!ACTX){const C=window.AudioContext||window.webkitAudioContext;if(C)ACTX=new C()}if(ACTX&&ACTX.state==='suspended')ACTX.resume()}catch(e){}return ACTX}
+document.addEventListener('click',()=>actx(),{capture:true});
+function noiseBuf(c,sec){const b=c.createBuffer(1,c.sampleRate*sec,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+function drumroll(sec){const c=actx();if(!c)return;const t0=c.currentTime,buf=noiseBuf(c,.08);let t=0,gap=.11;
+  while(t<sec){const s=c.createBufferSource();s.buffer=buf;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=180+Math.random()*60;f.Q.value=.9;
+    const g=c.createGain();const v=.18+.5*(t/sec);g.gain.setValueAtTime(0,t0+t);g.gain.linearRampToValueAtTime(v,t0+t+.004);g.gain.exponentialRampToValueAtTime(.001,t0+t+.07);
+    s.connect(f);f.connect(g);g.connect(c.destination);s.start(t0+t);t+=gap;gap=Math.max(.035,gap*.93)}
+  const o=c.createOscillator(),og=c.createGain();o.type='sine';o.frequency.setValueAtTime(70,t0+sec);o.frequency.exponentialRampToValueAtTime(40,t0+sec+.5);
+  og.gain.setValueAtTime(.7,t0+sec);og.gain.exponentialRampToValueAtTime(.001,t0+sec+.6);o.connect(og);og.connect(c.destination);o.start(t0+sec);o.stop(t0+sec+.65)}
+function crowdCheer(sec,vol){const c=actx();if(!c)return;const t0=c.currentTime,s=c.createBufferSource();s.buffer=noiseBuf(c,sec);
+  const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.Q.value=.5;const f2=c.createBiquadFilter();f2.type='lowshelf';f2.frequency.value=300;f2.gain.value=6;
+  const g=c.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol||.22,t0+.6);g.gain.setValueAtTime(vol||.22,t0+sec*.6);g.gain.linearRampToValueAtTime(0,t0+sec);
+  s.connect(f);f.connect(f2);f2.connect(g);g.connect(c.destination);s.start(t0);
+  const cb=noiseBuf(c,.03);for(let i=0;i<sec*28;i++){const at=t0+.3+Math.random()*(sec-.6),cs=c.createBufferSource();cs.buffer=cb;const hf=c.createBiquadFilter();hf.type='highpass';hf.frequency.value=1200+Math.random()*1500;
+    const cg=c.createGain();cg.gain.setValueAtTime(.06+Math.random()*.08,at);cg.gain.exponentialRampToValueAtTime(.001,at+.03);cs.connect(hf);hf.connect(cg);cg.connect(c.destination);cs.start(at)}}
 function speakSeq(parts,done){let ss;try{ss=window.speechSynthesis}catch(e){}
   if(!ss){parts.forEach(p=>p[3]&&p[3]());done&&done();return}
   try{ss.cancel()}catch(e){}const v=bestTurkishVoice();let i=0;
   const next=()=>{if(i>=parts.length){done&&done();return}const [t,rate,pitch,onstart]=parts[i++];
-    const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:'tr-TR';if(v)u.voice=v;u.rate=rate||.95;u.pitch=pitch||1;
+    const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:'tr-TR';if(v)u.voice=v;u.rate=Math.min(1,(rate||.95))*.94;u.pitch=Math.min(1.25,(pitch||1)*1.06);
     let fired=false;const fire=()=>{if(!fired){fired=true;onstart&&onstart()}};
     u.onstart=fire;let ended=false;const end=()=>{if(!ended){ended=true;fire();setTimeout(next,250)}};u.onend=end;u.onerror=end;
     setTimeout(fire,600);setTimeout(end,Math.max(2500,t.length*110));try{ss.speak(u)}catch(e){end()}};
@@ -910,8 +926,8 @@ function nextCelebration(){
     <button class="btn primary" id="bdoOk">Devam</button></div>`;
   document.body.appendChild(ov);
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!calm)confetti(ov.querySelector('canvas'));
-  setTimeout(()=>{if(!ov.isConnected)return;speakSeq([[`${s.endY-1} - ${s.endY} sezonunun, Balon Dor kazananı...`,.92,1],[P.name+'!',.88,1.05,()=>{ov.classList.add('reveal')}]])},calm?300:1500);
+  if(!calm)confetti(ov.querySelector('canvas'));crowdCheer(2.2,.16);
+  setTimeout(()=>{if(!ov.isConnected)return;speakSeq([[`Ve...`,.85,1.08],[`${s.endY-1} - ${s.endY} sezonunun,`,.9,1.06],[`Balon Dor kazananı...`,.88,1.08,()=>drumroll(1.6)],[P.name+'!',.86,1.12,()=>{ov.classList.add('reveal');crowdCheer(4,.26)}]])},calm?300:1600);
   ov.querySelector('#bdoOk').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}ov.remove();nextCelebration()};
 }
 function confetti(cv){const ctx=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);

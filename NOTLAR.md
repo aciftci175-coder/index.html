@@ -27,6 +27,7 @@ Yayın adresi: https://aciftci175-coder.github.io/index.html/futbol/ (GitHub Pag
 ## Kararlar (geri alınanlar dahil)
 - **Anons/seslendirme tamamen kaldırıldı.** Ballon d'Or kutlaması ve veda ekranı sessiz: konfeti + görsel. Tekrar eklenmesin.
 - **Maaş:** Her transfer teklifinde kulübün yıllık maaşı (`o.sal`, `salaryFor()`) bonservisin altında gösterilir; güç, kulüp/lig gücü, performans ve yaşa bağlıdır (Suudi/Katar/BAE ×1,6). `P.moves[].sal` olarak saklanır; kulüp özetinde şu anki maaş, kariyer sonunda "En yüksek maaş" kutusu görünür. Eski kayıtlarda maaş yoktur.
+- **Radyo (arka plan müziği):** Sağ üstteki ♪ düğmesi. 4 istasyon (Derbi FM hip-hop, Tribün Dans elektronik, İndie Stadyum, Gece Vardiyası lo-fi), müzik tarayıcıda Web Audio ile üretilir (`RADIO` bloğu, `oyun.html` sonu): ses dosyası yok, telif yok, çevrimdışı çalışır. FIFA şarkıları **kullanılmaz** (lisanslı; geliştirme ortamından dış siteye erişim de yok). Varsayılan kapalı; açık bırakılırsa bir sonraki ilk dokunuşta devam eder. Anons/seslendirme kararı geçerli, sadece müzik eklendi.
 - Antrenman odağı kaldırıldı. Sezonlar transfer dönemine kadar otomatik oynanır.
 - Ana ekranda üst başlık satırı (`.top`) gizli.
 - Transfer ekranı tek ekrana sığar (kaydırma yok); sığmazsa yazılar küçülür (`body.tight`).

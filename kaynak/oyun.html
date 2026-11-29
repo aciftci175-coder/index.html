@@ -184,6 +184,7 @@ td.n,th.n{text-align:right}
 .feetile{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--amber);border-radius:12px;padding:12px 16px;margin-top:-6px}
 .feetile span{display:block;font:600 11px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .feetile b{font-family:var(--display);font-weight:900;font-size:34px;color:var(--amber);line-height:1;font-variant-numeric:tabular-nums}
+.feeby{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;font:600 12.5px var(--cond);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}.feeby em{font-style:normal;color:var(--amber);font-weight:800}
 .feetile small{color:var(--muted);font-size:12.5px;max-width:28ch}
 .ceremony{display:grid;gap:14px;text-align:center;justify-items:center;padding-top:6px}
 .ceremony h1{font-size:clamp(40px,10vw,68px);line-height:.95}
@@ -263,6 +264,7 @@ td.n,th.n{text-align:right}
 .o2txt .o2name{font-size:21px;margin:0}
 .o2txt .meta{font-size:13.5px}
 .offer2 .o2fee{font-size:30px;margin:0}
+.staysal{display:block;font:600 11.5px var(--cond);letter-spacing:.06em;color:var(--muted);margin-top:2px;text-transform:none}
 .o2r{display:grid;justify-items:end;gap:1px;flex:none}
 .o2sal{font:600 11.5px var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 .stint{padding:14px 16px}
@@ -592,10 +594,16 @@ function newCareer(name,nat,pos){
 }
 const teamExists=n=>LEAGUES.some(l=>l.teams.some(t=>t.n===n));
 function perfF(){const r=P.seasons.slice(-2);if(!r.length)return 1;return clamp(1+(r.reduce((a,s)=>a+s.avg,0)/r.length-7)*.25,.8,1.3)}
-function salaryFor(t,l){
+function salTarget(t,l){
   const base=.35*Math.pow(mv(P.ovr,26),.95),cm=clamp(.7+(t.p-60)/50,.7,1.4);
-  let w=Math.max(.1,base)*cm*(.7+.3*l.coef)*perfF()*(P.age>=33?.85:1)*rnd(.93,1.07);
+  let w=Math.max(.1,base)*cm*(.7+.3*l.coef)*perfF()*(P.age>=33?.85:1);
   if(['SAU','QAT','UAE'].includes(l.id))w*=1.6;
+  return w;
+}
+function salaryFor(t,l){
+  let w=salTarget(t,l)*rnd(.93,1.07);
+  const cur=P.team?teamOf(P.team.n,P.team.lg):null;
+  if(P.wage&&cur)w=Math.max(w,P.wage*clamp(.85+(t.p-cur.p)/40,.8,1.5));
   return w;
 }
 function mkOffer(t,tag,start){
@@ -730,8 +738,12 @@ function playSeason(){
   if(prevT.c===0&&caps>0)miles.push('Milli takımda ilk maç');
   if(captain)miles.push('Takım kaptanı oldun');
   if(tBefore===0&&P.trophies.some(x=>!INDV.has(x.cat)))miles.push('İlk kupan');
-  P.seasons.push({label:Y+'/'+String(endY).slice(2),endY,age,club:t.n,lg:l.id,lgName:l.n,before,after:P.ovr,apps,goals,assists,cs,avg,rank,size:l.teams.length,lgGoals,focus,
+  const sal=P.wage||(P.moves[P.moves.length-1]||{}).sal||.2;
+  P.seasons.push({label:Y+'/'+String(endY).slice(2),endY,age,club:t.n,sal,lg:l.id,lgName:l.n,before,after:P.ovr,apps,goals,assists,cs,avg,rank,size:l.teams.length,lgGoals,focus,
     cup:{n:l.cup,txt:cup.txt,won:cup.won},euro,cwc,caps,ngoals,tourn,bdo,boot,injured,trophies,miles,value:mv(P.ovr,age+1)});
+  // seneye maaş: performans, kupa ve gelişime göre ayarlanır (aynı kulüpte kalınca da)
+  const ch=clamp(1+(avg-7)*.15+(rank===1?.05:0)+(trophies.length?.03:0)+(P.ovr-before)*.015,.88,1.35)*(age>=33?.94:1);
+  const tg=salTarget(t,l);P.wage=clamp(sal*ch,.8*tg,1.5*tg);P.seasons[P.seasons.length-1].salChg=Math.round((ch-1)*100);
   P.age++;
   if(P.age>38){P.done=true;OFFERS=null}
   else if((P.windows||0)<10&&P.seasons.length-P.lastMoveAt>=2){OFFERS=makeOffers();P.windows=(P.windows||0)+1}
@@ -1030,14 +1042,14 @@ function hofHtml(){const a=archiveRead();if(!a.length)return '';
   return `<button class="col card folderbtn" id="openArch">${FOLDER}<span style="min-width:0"><strong>Kariyer arşivim</strong><small>${a.length} kariyer · en iyisi: ${esc(best.name)} (${esc(best.legacy)})</small></span><span class="chev" aria-hidden="true">›</span></button>`}
 const SHARE_BASE='https://aciftci175-coder.github.io/index.html/nusi/';
 function packObj(Q){return{v:1,n:Q.name,c:Q.nat,p:Q.pos,k:Q.captains||[],
-  s:Q.seasons.map(s=>[s.endY,s.club,s.lg,s.apps,s.goals,s.assists,s.cs,s.bdo||0,s.lgGoals==null?null:s.lgGoals,s.tourn?[s.tourn.n,s.tourn.txt,s.tourn.won?1:0,s.tourn.wc?1:0]:0,Math.round(s.after),s.age]),
+  s:Q.seasons.map(s=>[s.endY,s.club,s.lg,s.apps,s.goals,s.assists,s.cs,s.bdo||0,s.lgGoals==null?null:s.lgGoals,s.tourn?[s.tourn.n,s.tourn.txt,s.tourn.won?1:0,s.tourn.wc?1:0]:0,Math.round(s.after),s.age,s.sal==null?null:Math.round(s.sal*1000)/1000]),
   t:Q.trophies.map(x=>[x.cat,x.name,x.year,x.club,x.g==null?null:x.g,x.lg||null])}}
 function unpackObj(o){
   if(!o||o.v!==1||!Array.isArray(o.s)||!Array.isArray(o.t)||!o.s.length)throw new Error('bad');
   const str=x=>String(x==null?'':x).slice(0,60),n=x=>Number(x)||0;
   return{name:str(o.n)||'İsimsiz',nat:NAT[o.c]?o.c:'Türkiye',pos:POS[o.p]?o.p:'ST',captains:(o.k||[]).slice(0,30).map(str),
     seasons:o.s.slice(0,30).map(a=>({endY:n(a[0]),label:(n(a[0])-1)+'/'+String(n(a[0])).slice(2),club:str(a[1]),lg:str(a[2]),apps:n(a[3]),goals:n(a[4]),assists:n(a[5]),cs:n(a[6]),bdo:n(a[7])||null,lgGoals:a[8]==null?null:n(a[8]),
-      tourn:a[9]?{n:str(a[9][0]),txt:str(a[9][1]),won:!!a[9][2],wc:!!a[9][3]}:null,after:n(a[10]),before:n(a[10]),age:n(a[11]),trophies:[],avg:7})),
+      tourn:a[9]?{n:str(a[9][0]),txt:str(a[9][1]),won:!!a[9][2],wc:!!a[9][3]}:null,after:n(a[10]),before:n(a[10]),age:n(a[11]),sal:a[12]==null?undefined:n(a[12]),trophies:[],avg:7})),
     trophies:o.t.slice(0,300).map(a=>({cat:str(a[0]),name:str(a[1]),year:n(a[2]),club:str(a[3]),g:a[4]==null?undefined:n(a[4]),lg:a[5]?str(a[5]):undefined}))}}
 function b64u(bytes){let s='';for(let i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function fromB64u(str){const b=atob(str.replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
@@ -1227,14 +1239,14 @@ function stintHtml(def){
   const sum=k=>ss.reduce((a,x)=>a+x[k],0),av=ss.reduce((a,x)=>a+x.avg,0)/Math.max(1,ss.length),trs=ss.flatMap(x=>x.trophies);
   return `<section class="col">
     <div class="card stint">
-      <div class="stop">${crest(club,44)}<div style="min-width:0"><h2>${esc(club)}'de ${stintLen>ss.length?'son ':''}${ss.length} sezon</h2><div class="eyebrow">${flag(P.nat)} ${P.age} yaş · güç ${Math.round(P.ovr)} · değer ${eur(mv(P.ovr,P.age))}${(()=>{const m=P.moves[P.moves.length-1];return m&&m.sal?' · maaş '+eur(m.sal)+'/yıl':''})()}</div></div></div>
+      <div class="stop">${crest(club,44)}<div style="min-width:0"><h2>${esc(club)}'de ${stintLen>ss.length?'son ':''}${ss.length} sezon</h2><div class="eyebrow">${flag(P.nat)} ${P.age} yaş · güç ${Math.round(P.ovr)} · değer ${eur(mv(P.ovr,P.age))}${(()=>{const w=P.wage||(P.moves[P.moves.length-1]||{}).sal;return w?' · maaş '+eur(w)+'/yıl':''})()}</div></div></div>
       <div class="tiles">
         <div class="tile"><b>${sum('apps')}</b><span>Maç</span></div>
         <div class="tile"><b>${def?sum('cs'):sum('goals')}</b><span>${def?'Gol yemeden':'Gol'}</span></div>
         <div class="tile"><b>${def?sum('goals'):sum('assists')}</b><span>${def?'Gol':'Asist'}</span></div>
         <div class="tile"><b>${av.toFixed(1).replace('.',',')}</b><span>Ort. puan</span></div>
       </div>
-      <div class="srows">${ss.map(x=>{const h=bigMoment(x);return `<div class="srow"><b>${x.label}</b><div style="min-width:0">${h?`<div class="smom">${esc(h)}</div>`:''}<span>${x.apps} maç · ${def?x.cs+' gol yemeden':x.goals+' gol · '+x.assists+' asist'} · ${x.rank===1?'<span class="won">lig şampiyonu</span>':'lig '+x.rank+'.'}${x.bdo&&x.bdo<=10?" · BdO "+x.bdo+'.':''}${x.injured?' · sakatlık':''}</span><div class="cdet">${compactDetail(x)}</div></div></div>`}).join('')}</div>
+      <div class="srows">${ss.map(x=>{const h=bigMoment(x);return `<div class="srow"><b>${x.label}</b><div style="min-width:0">${h?`<div class="smom">${esc(h)}</div>`:''}<span>${x.apps} maç · ${def?x.cs+' gol yemeden':x.goals+' gol · '+x.assists+' asist'} · ${x.rank===1?'<span class="won">lig şampiyonu</span>':'lig '+x.rank+'.'}${x.bdo&&x.bdo<=10?" · BdO "+x.bdo+'.':''}${x.injured?' · sakatlık':''}${x.sal?' · maaş '+eur(x.sal):''}</span><div class="cdet">${compactDetail(x)}</div></div></div>`}).join('')}${(()=>{const a=ss.reduce((q,x)=>q+(x.sal||0),0),all=P.seasons.reduce((q,x)=>q+(x.sal||0),0);return all?`<div class="srow"><b>Maaş</b><div style="min-width:0"><span>Bu kulüpte ${eur(a)} · kariyer toplamı <strong>${eur(all)}</strong></span></div></div>`:''})()}</div>
       ${trs.length||ss.some(x=>(x.miles||[]).length)?`<div class="chips">${trs.map(x=>chipHtml(x,P.nat)).join('')}${ss.flatMap(x=>x.miles||[]).map(x=>`<span class="chip g">${x==='Takım kaptanı oldun'?trophyIcon('captain',18):''}${esc(x)}</span>`).join('')}</div>`:'<p class="note" style="margin:8px 0 0">Bu kulüpte kupa kazanamadın.</p>'}
     </div>
   </section>`}
@@ -1288,7 +1300,7 @@ function renderOffers(){
       ${crest(o.n,46)}<span class="o2txt"><span class="o2name">${esc(o.n)}</span><span class="meta">${esc(LG[o.lg].n)}</span></span>
       <span class="o2r"><span class="o2fee">${eur(o.fee)}</span><span class="o2sal">maaş ${eur(o.sal)}/yıl</span></span>
     </button>`).join('')}</div>
-    ${first?'':`<button class="btn" id="stay">${esc(P.team.n)} kulübünde kal</button>`}
+    ${first?'':`<button class="btn" id="stay">${esc(P.team.n)} kulübünde kal${P.wage?`<small class="staysal">Gelecek sezon maaşın ${eur(P.wage)}/yıl</small>`:''}</button>`}
   </div>`;
   document.body.appendChild(sh);
   const fit=()=>{sh.style.minHeight='';const st=document.querySelector('.stint');document.body.classList.remove('tight','tighter');
@@ -1301,7 +1313,7 @@ function renderOffers(){
   ov=sh;
   sh.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
     const o=OFFERS[+b.dataset.pick];
-    P.moves.push({y:Y,from:P.team?P.team.n:null,to:o.n,fee:o.fee,sal:o.sal,start:o.start});
+    P.moves.push({y:Y,from:P.team?P.team.n:null,to:o.n,fee:o.fee,sal:o.sal,start:o.start});P.wage=o.sal;
     P.team={n:o.n,lg:o.lg};P.lastMoveAt=P.seasons.length;OFFERS=null;save();closeSheet();autoPlay();window.scrollTo(0,0);
   });
   if(sh.querySelector('#stay'))sh.querySelector('#stay').onclick=()=>{P.lastMoveAt=P.seasons.length;OFFERS=null;save();closeSheet();autoPlay();window.scrollTo(0,0)};
@@ -1349,8 +1361,9 @@ function renderEnd(arch,archId,mode){
     </div>
     ${(()=>{const mv2=(Q.moves||[]).filter(m=>!m.start);if(!mv2.length)return '';const tot=mv2.reduce((x,m)=>x+(m.fee||0),0),top=mv2.slice().sort((x,y)=>y.fee-x.fee)[0];
       return `<div class="feetile"><div><span>Toplam bonservis bedeli</span><b>${eur(tot)}</b></div><small>${mv2.length} transfer · en pahalısı: ${esc(top.to)} ${eur(top.fee)} (${top.y})</small></div>`})()}
-    ${(()=>{const ms=(Q.moves||[]).filter(m=>m.sal);if(!ms.length)return '';const top=ms.slice().sort((x,y)=>y.sal-x.sal)[0];
-      return `<div class="feetile"><div><span>En yüksek maaş</span><b>${eur(top.sal)}<small style="font-size:14px"> /yıl</small></b></div><small>${esc(top.to)} (${top.y}) · ${ms.length} kulüp maaşı: ${ms.map(m=>eur(m.sal)).join(' → ')}</small></div>`})()}
+    ${(()=>{const ss=Q.seasons.filter(x=>x.sal);if(!ss.length)return '';const tot=ss.reduce((q,x)=>q+x.sal,0),top=ss.slice().sort((x,y)=>y.sal-x.sal)[0];
+      const by=[];ss.forEach(x=>{const c=by.find(z=>z.c===x.club);if(c)c.v+=x.sal;else by.push({c:x.club,v:x.sal})});by.sort((x,y)=>y.v-x.v);
+      return `<div class="feetile"><div><span>Toplam kazanılan maaş</span><b>${eur(tot)}</b></div><small>${ss.length} sezon · en yüksek yıllık maaş: ${eur(top.sal)} (${esc(top.club)}, ${top.endY})</small><div class="feeby">${by.map(z=>`<span>${esc(z.c)} <em>${eur(z.v)}</em></span>`).join('')}</div></div>`})()}
     <h2 class="sh">Bireysel başarılar</h2>
     <div class="cab">
       ${irow("Ballon d'Or",bdo,best?'Kazanılmadı · en iyi sıran: '+best+'.':'Aday olmadın')}

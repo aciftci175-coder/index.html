@@ -1347,6 +1347,7 @@ function renderEnd(arch,archId,mode){
   const HOF_KEY='futbol-kariyer-yolu.hof';
   const legacy=pts>=70?'Tüm zamanların en iyisi':pts>=40?'Futbol efsanesi':pts>=20?'Dünya yıldızı':pts>=9?'Kulüp efsanesi':'Saygın bir profesyonel';
   const clubCnt=list=>{const m=new Map();list.forEach(x=>{if(x.club&&teamExists(x.club))m.set(x.club,(m.get(x.club)||0)+1)});
+    if(m.size===1)return `<span class="crests">${[...m].map(([c])=>crest(c,22)).join('')}</span>`;
     return m.size?`<span class="crests cc">${[...m].map(([c,n])=>`<span class="cc1">${crest(c,22)}<span class="cct">${esc(c)} <em>×${n}</em></span></span>`).join('')}</span>`:''};
   const rows=g=>Object.keys(g).map(k=>{return `<div class="row">${tbadge(trophyKind(k,g[k][0].cat),g[k].length,k)}<div><strong>${NATCUPS.has(k)?flag(Q.nat)+' ':''}${esc(k)}</strong><small>${g[k].map(x=>x.year).join(', ')}</small>${clubCnt(g[k])}</div></div>`}).join('');
   const clubs=[...new Set(Q.seasons.map(s=>s.club))];
@@ -1680,7 +1681,7 @@ if(!window.LOGOS_INLINE)fetch('logos.json').then(r=>r.ok?r.json():{}).then(d=>{L
 <script>
 /* Uygulama güncelleme: her açılışta ve uygulamaya dönüldüğünde yeni sürümü kontrol et */
 (function(){
-  var BUILD='20261129204842',busy=false;
+  var BUILD='20261129205016',busy=false;
   function reloadNow(){if(busy)return;busy=true;try{sessionStorage.setItem('fky.autocont','1')}catch(e){}location.reload()}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){

@@ -1,0 +1,14 @@
+{
+  "source": "Kanal adı - Video adı (https://youtu.be/XXXXXXXXXXX)",
+  "shorts": [
+    {
+      "id": "short1",
+      "theme": {"bg": "#101820", "fg": "#FFFFFF", "accent": "#FFD23F"},
+      "scenes": [
+        {"text": "Yeni ilk satır (hook)", "caption": "ekran yazısı"},
+        {"text": "Dönüş / kanıt satırı"},
+        {"text": "Döngü satırı: ilk satırı cevaplar", "caption": "devamı uzun videoda"}
+      ]
+    }
+  ]
+}

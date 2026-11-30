@@ -11,6 +11,11 @@ description: >-
 Son aşama. `/yt-shorts` ve `/yt-remake` Shorts'ları yazar; bu beceri onları `studio/render_short.py`
 ile 1080x1920 MP4'e çevirir. Hiçbir şey yayınlanmaz.
 
+## İki mod
+
+- **Kesit (varsayılan, Short = videodan kesit):** `studio/clip_short.py` + `shorts/clips.json`. Kullanıcı video dosyasını verirse gerçek kesit üretir. Dosya yoksa üretilmedi de, dosya iste.
+- **Metin kartı (yalnızca kullanıcı isterse, ya da video yoksa yedek):** aşağıdaki akış.
+
 ## Ne üretir, ne üretmez
 
 - Üretir: metin kartlı dikey video (büyük ana satır, küçük alt yazı, son kartta kaynak kredisi),

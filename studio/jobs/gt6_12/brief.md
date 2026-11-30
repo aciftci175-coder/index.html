@@ -92,11 +92,13 @@ Hangi soygun daha zordu? Yorumda yaz.
 ```
 Etiketler (≤15): GTA, GTA 6 Türkçe, Türkçe dublaj, sessiz soygun, gizlilik, oyun anlatımı, challenge, köpek, polis kaçışı, tek kurşun, oyun rehberi, gameplay, sandbox, görev, Türkçe oyun
 
-### Shorts (3) — `shorts/shorts.json`, render edildi
-1. **Sessiz soygun:** "Bu oyunda tek kurşun sıkmadan soygun yapılır mı?" → "Kural: ateş yok." → "Sonuç videoda."
-2. **Köpek:** "Saldıran bir köpeği mamayla durdurabilir miyiz?" → "Bunu bir soygunun ortasında denedim." → "Ne oldu? Uzun videoda."
-3. **Polis arama:** "Kıyafet ve araba rengi değişince arama biter mi?" → "Test ediyorum." → "Cevap videoda."
-Hepsi soru kalıbında: sonucu bilmediğim için kesin iddia yok.
+### Shorts (3) — kaynak videodan kesit, `shorts/clips.json`
+Kesitler `yt-shorts` kuralıyla seçildi: 20–55 sn, kendi başına anlaşılır, sonunda bir cümle var. Zaman kodları kaynak videonun (https://youtu.be/2Oz9u1L8bGo), yapıştırılan transkriptten.
+1. **11:50–12:37 (47 sn) sessiz giriş:** "Aslında hiç kimseye çatışmadan da girebiliriz" ... "çatışmadan sakin, gizli bir şekilde soygun." Yeni ilk satır: "Çatışmadan da soygun yapılır mı?"
+2. **19:05–19:45 (40 sn) köpek:** korkuyla başlıyor, "Saldırmasın diye mama veriyorum. Tamam." ile bitiyor. Yeni ilk satır: "Saldıran köpeği mamayla durdurduk".
+3. **45:33–46:04 (31 sn) yarış yenilgisi:** "yorumlarda taktik verin" ... "Atmadı. Atmadı. Hey, bekleyin." Yeni ilk satır: "Yarışı kaybettim, taktik verin".
+Düzen: 16:9 oyun karesi ortada, arkada bulanık kopyası (dikey 9:16), ilk 2,5 sn üstte hook yazısı, orijinal ses.
+**Önemli:** Bu kesitler başkasının videosudur. Videonun sahibi sensen ya da izin aldıysan yayınla; değilse kendi kaydınla aynı sahneleri çek ve `clips.json` zamanlarını kendi videona göre değiştir.
 
 ## 5. Üretim notu
 - **Çekim listesi:** oyun ekranı (1080p), mikrofon sesi, kısa kendi yüzün istenirse açılışta (isteğe bağlı).
@@ -105,7 +107,7 @@ Hepsi soru kalıbında: sonucu bilmediğim için kesin iddia yok.
 - Kaynaktan klip alınmaz, kendi oyun kaydını kullan.
 
 ## 6. Render
-`python3 studio/render_short.py studio/jobs/gt6_12` → `shorts/out/short1.mp4`, `short2.mp4`, `short3.mp4` (sessiz, metin kartlı).
+`python3 studio/clip_short.py studio/jobs/gt6_12 /yol/video.mp4` → `shorts/out/short1.mp4`, `short2.mp4`, `short3.mp4`. **Video dosyası gerekli, henüz yok, bu yüzden Shorts henüz üretilmedi.**
 
 ## [KULLANICI EKLE] listesi
 - Gerçekte oynadığın soygunların sonuçları (yakalandın mı, köpek ne yaptı).

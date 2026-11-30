@@ -1,0 +1,8 @@
+{
+  "layout": "blur",
+  "clips": [
+    {"id": "short1", "start": "11:50", "end": "12:37", "hook": "Çatışmadan da soygun yapılır mı?"},
+    {"id": "short2", "start": "19:05", "end": "19:45", "hook": "Saldıran köpeği mamayla durdurduk"},
+    {"id": "short3", "start": "45:33", "end": "46:04", "hook": "Yarışı kaybettim, taktik verin"}
+  ]
+}

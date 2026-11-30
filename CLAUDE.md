@@ -19,7 +19,7 @@ Başlamadan önce **`NOTLAR.md` dosyasını oku**: klasör yapısı, çalışma 
 
 ## Korunacak kurallar
 - Oyun **internetsiz de açılıp oynanır** (servis çalışanı, önce önbellek). `sw.js` mantığını bozma, dışarıdan indirilen yeni kaynak ekleme. Her değişiklikten sonra çevrimdışı açılışı dene.
-- Anons/seslendirme **eklenmez**. Radyo varsayılan kapalı, lisanslı müzik yok, ses dosyası yok (Web Audio ile üretilir).
+- Spiker anonsu ve seyirci sesi var (`SES`, NOTLAR.md'ye bak); 🔊 ile kapatılır. Radyo varsayılan kapalı, lisanslı müzik yok, ses dosyası yok (Web Audio ve tarayıcı konuşma sentezi).
 - Kariyer 17-38 yaş, transfer her 2 sezonda bir (toplam 10 pencere). Bu akışı sormadan değiştirme.
 - Kupa çizimleri ve kapak kişisel kullanım içindir (bkz. `NOTLAR.md`).
 - Mobil öncelikli: 390 px genişlikte test et.

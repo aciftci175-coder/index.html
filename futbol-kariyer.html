@@ -1270,7 +1270,7 @@ const SES=(()=>{
   const AW={wc:[9,'Dünya Kupası'],cwc:[7,'Kulüpler Dünya Kupası'],cont:[7,null],natc:[6,null],league:[5,'Lig şampiyonluğu'],cup:[4,null],boot:[3,'Gol krallığı'],yashin:[3,'Yashin Ödülü'],gboy:[3,'Golden Boy'],wcball:[4,'Dünya Kupası Altın Top']};
   function awards(list){
     if(!on||!list||!list.length)return;
-    const top=list.filter(t=>AW[t.cat]).sort((a,b)=>AW[b.cat][0]-AW[a.cat][0]).slice(0,3);if(!top.length)return;
+    const seen={},top=list.filter(t=>{const k=t.cat+'|'+t.name;return AW[t.cat]&&!seen[k]&&(seen[k]=1)}).sort((a,b)=>AW[b.cat][0]-AW[a.cat][0]).slice(0,3);if(!top.length)return;
     const sn=(String(P&&P.name||'').trim().split(/\s+/).pop())||'Oyuncu';
     setTimeout(()=>{crowd('cheer');top.forEach((t,i)=>{
       const nm=t.cat==='wc'?'dünya şampiyonu':t.cat==='league'?String(t.name)+' şampiyonu':t.cat==='boot'||t.cat==='yashin'||t.cat==='gboy'||t.cat==='wcball'?String(t.name).split(' · ')[0]:String(t.name)+' şampiyonu';

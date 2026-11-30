@@ -30,6 +30,14 @@ reject one without reading the whole transcript.
 - **A loop point**: what the last line sets up so the first line answers it.
 - Vertical framing note - what gets cropped out of a 16:9 frame and whether that matters.
 
+## Studio tool
+
+Candidates come from code, not from eyeballing: `python3 studio/shorts.py studio/jobs/<id> --top 5`
+(after `studio/remake.py <link>`). It scores every 20-55 s span for a complete opening, a finished
+ending, a turn, pace and hook strength, picks non-overlapping winners and writes `shorts.json`.
+Read its picks, drop any that need earlier context, then do the "Writing each one" work below.
+Its hook score is a heuristic. The final first line is yours to write and re-score.
+
 ## The gate
 
 Nothing here publishes. This skill writes and you publish. Every output ends in a block the user

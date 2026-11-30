@@ -21,29 +21,47 @@ def ts(t):
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 def vtt_to_srt(vtt):
-    out, n = [], 0
-    for blk in re.split(r"\n\s*\n", vtt):
+    """VTT -> SRT. YouTube auto-captions roll: each cue repeats the previous line, so keep only
+    lines not already shown in the previous cue, and drop the 10ms flash cues."""
+    def sec(x):
+        p = x.split(":"); p = [float(i) for i in p]
+        return p[0] * 3600 + p[1] * 60 + p[2] if len(p) == 3 else p[0] * 60 + p[1]
+    cues, prev = [], []
+    for blk in re.split(r"\n\n+", vtt.replace("\r", "")):
         m = re.search(r"([\d:.]+)\s*-->\s*([\d:.]+)", blk)
         if not m: continue
-        text = " ".join(l for l in blk.splitlines() if "-->" not in l and l.strip() and not l.startswith(("WEBVTT", "Kind:", "Language:")))
-        text = re.sub(r"<[^>]+>", "", text).strip()
-        if not text: continue
-        n += 1
-        out.append(f"{n}\n{m.group(1).replace('.', ',')} --> {m.group(2).replace('.', ',')}\n{text}\n")
-    return "\n".join(out)
+        a, b = sec(m.group(1)), sec(m.group(2))
+        lines = [re.sub(r"<[^>]+>", "", l).strip() for l in blk.splitlines() if "-->" not in l]
+        lines = [l for l in lines if l and not l.startswith(("WEBVTT", "Kind:", "Language:"))]
+        new = [l for l in lines if l not in prev]
+        prev = lines or prev
+        if b - a < 0.1 or not new: continue
+        cues.append([a, b, " ".join(new)])
+    for i in range(len(cues) - 1):  # rolling cues overlap the next one; end each at the next start
+        cues[i][1] = min(cues[i][1], cues[i + 1][0]) if cues[i + 1][0] > cues[i][0] else cues[i][1]
+    return "\n".join(f"{i}\n{ts(a)} --> {ts(b)}\n{t}\n" for i, (a, b, t) in enumerate(cues, 1))
 
 def via_ytdlp(url, vid, langs):
+    """One language per call: YouTube answers 429 for auto-translated tracks, and one refused track
+    must not sink the others. '-orig' is the video's own spoken-language track, tried first so a
+    translation is never picked over the original."""
     if not shutil.which("yt-dlp"): return None
     d = tempfile.mkdtemp()
-    subprocess.run(["yt-dlp", "--skip-download", "--write-subs", "--write-auto-subs", "--sub-langs",
-                    ",".join(l + ".*" for l in langs), "--sub-format", "vtt", "-o", f"{d}/%(id)s", url],
-                   capture_output=True, text=True, timeout=180)
-    files = sorted(f for f in os.listdir(d) if f.endswith(".vtt"))
-    if not files: return None
-    title = ""
-    r = subprocess.run(["yt-dlp", "--skip-download", "--print", "%(title)s", url], capture_output=True, text=True)
-    if r.returncode == 0: title = r.stdout.strip()
-    return vtt_to_srt(open(os.path.join(d, files[0]), encoding="utf-8").read()), title
+    for lang in [l + "-orig" for l in langs] + list(langs):
+        for _ in range(2):
+            try:
+                subprocess.run(["yt-dlp", "--skip-download", "--write-subs", "--write-auto-subs", "--sub-langs", lang,
+                                "--sub-format", "vtt", "-o", f"{d}/%(id)s", url], capture_output=True, text=True, timeout=120)
+            except subprocess.TimeoutExpired:
+                continue
+            if os.path.exists(f"{d}/{vid}.{lang}.vtt"): break
+        f = f"{d}/{vid}.{lang}.vtt"
+        if os.path.exists(f):
+            srt = vtt_to_srt(open(f, encoding="utf-8").read())
+            if srt:
+                r = subprocess.run(["yt-dlp", "--skip-download", "--print", "%(title)s", url], capture_output=True, text=True)
+                return srt, r.stdout.strip()
+    return None
 
 def via_page(vid, langs):
     req = urllib.request.Request(f"https://www.youtube.com/watch?v={vid}&hl=en", headers=UA)

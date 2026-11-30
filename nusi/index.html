@@ -295,7 +295,8 @@ body.ev-open .card.season~.card.season{display:none}
 body.ev-open .card.season{padding:10px 14px;gap:4px}body.ev-open .card.season .moment{font-size:22px}
 body.ev-t2 .card.season .sdet{display:none}body.ev-t2 .evsheet h2{font-size:21px}body.ev-t2 .evtext{font-size:14px}body.ev-t2 .evbtn{padding:8px 12px}body.ev-t2 .evbtn small{display:none}
 body.ev-t3 .pcard{display:none}body.ev-t3 .evsheet .evrow .crest{display:none}
-.evsheet{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.sheet.evinline{position:static;margin:0;max-height:none;overflow:visible;border:1px solid var(--amber);border-radius:12px;box-shadow:none;padding:12px 14px;animation:none}
+.evinline .sheet-in{gap:8px;padding:0}body.ev-open .col{gap:0}body.ev-open .pcard{margin-bottom:8px}body.ev-open .card.season{border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}.sheet.evinline{border-top:1px solid var(--line);border-top-left-radius:0;border-top-right-radius:0;margin-top:0}
 .evsheet .evrow{display:flex;gap:12px;align-items:center}.evtext{margin:0;font-size:15.5px;line-height:1.4;color:var(--chalk)}
 .evch{display:grid;gap:8px}.evbtn{display:grid;gap:2px;text-align:left;background:var(--pitch);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--chalk);font:inherit;cursor:pointer}
 .evbtn:hover,.evbtn:focus-visible{border-color:var(--amber);outline:none}.evbtn b{font:700 17px var(--cond);text-transform:uppercase;letter-spacing:.05em}.evbtn small{color:var(--muted);font-size:12.5px}
@@ -855,20 +856,23 @@ function eventDue(){
   P.ev={id:e.id};save();return true;
 }
 function fitEv(sh){
-  const B=document.body;B.classList.add('sheet-open','ev-open');B.classList.remove('ev-t2','ev-t3');window.scrollTo(0,0);
-  const over=()=>{const c=document.querySelector('.card.season')||document.querySelector('.pcard');return !!c&&c.getBoundingClientRect().bottom+8>window.innerHeight-sh.offsetHeight};
+  const B=document.body;B.classList.add('ev-open');B.classList.remove('ev-t2','ev-t3');window.scrollTo(0,0);
+  // panel sezon özetinin hemen altında (akışın içinde) durur; ekrana sığmazsa önce ayrıntılar, sonra oyuncu kartı gizlenir
+  const over=()=>sh.getBoundingClientRect().bottom>window.innerHeight-4;
   if(over())B.classList.add('ev-t2');if(over())B.classList.add('ev-t3');
-  B.style.paddingBottom=sh.offsetHeight+'px';
 }
 function renderEvent(){
   closeSheet();const d=EVENTS.find(e=>e.id===(P.ev||{}).id);if(!d){P.ev=null;save();return}
   const c=ctxNow(),Y=2026+P.seasons.length;
   const sh=document.createElement('div');sh.className='sheet evsheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-label',d.t);
-  sh.innerHTML=`<div class="sheet-in"><div class="grab" aria-hidden="true"></div>
+  sh.innerHTML=`<div class="sheet-in">
     <div class="shtop"><h2>${esc(d.t)}</h2><span class="eyebrow">Sezon olayı · ${Y}/${String(Y+1).slice(2)}</span></div>
     <div class="evrow">${crest(P.team.n,44)}<p class="evtext">${esc(d.x(c))}</p></div>
     <div class="evch">${d.ch.map((o,i)=>`<button class="evbtn" data-ch="${i}"><b>${esc(o.l)}</b><small>${esc(o.d)}</small></button>`).join('')}</div></div>`;
-  document.body.appendChild(sh);ov=sh;fitEv(sh);window.onresize=()=>fitEv(sh);
+  sh.classList.add('evinline');
+  const anchor=document.querySelector('.card.season')||document.querySelector('.pcard');
+  if(anchor)anchor.insertAdjacentElement('afterend',sh);else document.body.appendChild(sh);
+  ov=sh;fitEv(sh);window.onresize=()=>fitEv(sh);
   sh.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{
     const o=d.ch[+b.dataset.ch],r=o.r(c);
     if(r.ovr)P.ovr=Math.min(P.pot,P.ovr+r.ovr);
@@ -882,7 +886,7 @@ function renderEvent(){
     if(r.rel>0)chips.push(['up','Forma şansı ↑']);if(r.ovr)chips.push(['up','Gelişim +'+r.ovr.toFixed(1).replace('.',',')]);
     if(r.wage)chips.push([r.wage>1?'up':'down','Maaş '+(r.wage>1?'+':'')+Math.round((r.wage-1)*100)+'%']);
     if(r.bonus)chips.push(['up','Sponsor geliri +'+Math.round(r.bonus*100)+'%']);if(r.inj)chips.push(['down','Sakatlık riski ↑']);
-    sh.querySelector('.sheet-in').innerHTML=`<div class="grab" aria-hidden="true"></div>
+    sh.querySelector('.sheet-in').innerHTML=`
       <div class="shtop"><h2>${esc(d.t)}</h2><span class="eyebrow">Kararın: ${esc(o.l)}</span></div>
       <div class="evres"><p class="evtext">${esc(r.txt)}</p><div class="evchips">${chips.map(x=>`<span class="evchip ${x[0]}">${x[1]}</span>`).join('')}</div>
       <button class="btn primary" id="evgo">Sezona devam</button></div>`;
@@ -1892,7 +1896,7 @@ if(!window.LOGOS_INLINE)fetch('logos.json').then(r=>r.ok?r.json():{}).then(d=>{L
 <script>
 /* Uygulama güncelleme: her açılışta ve uygulamaya dönüldüğünde yeni sürümü kontrol et */
 (function(){
-  var BUILD='20261130074039',busy=false;
+  var BUILD='20261130074647',busy=false;
   function reloadNow(){if(busy)return;busy=true;try{sessionStorage.setItem('fky.autocont','1')}catch(e){}location.reload()}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){

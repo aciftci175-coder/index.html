@@ -964,11 +964,11 @@ function pkText(c){
   const comp=c.name.replace(' Finali','');
   if(c.gk){
     if(c.kind==='goal')return{t:'Gol!',s:'Kaleni aştılar · '+comp+' finalini kaybettiniz',cls:'fail'};
-    if(c.kind==='save')return{t:'Kurtardın!',s:comp+' kupası senin',cls:'goal'};
-    return{t:c.kind==='post'?'Direk!':'Auta!',s:'Şans yanında · '+comp+' kupası senin',cls:'goal'};
+    if(c.kind==='save')return{t:'Kurtardın!',s:'Kupa senin',cls:'goal'};
+    return{t:c.kind==='post'?'Direk!':'Auta!',s:'Şans yanında · kupa senin',cls:'goal'};
   }
-  if(c.kind==='goal')return{t:'Goool!',s:c.won?comp+' kupasını getiren vuruş':'Attın ama '+comp+' finali yetmedi',cls:'goal'};
-  const tail=c.won?'Kaçırdın ama '+comp+' kupası sizin':comp+' finalini kaybettiniz';
+  if(c.kind==='goal')return{t:'Goool!',s:c.won?'Kupayı getiren vuruş':'Attın ama '+comp+' finali yetmedi',cls:'goal'};
+  const tail=c.won?'Kaçırdın ama kupa yine sizin':comp+' finalini kaybettiniz';
   if(c.weak)return{t:'Çok zayıf!',s:'Kaleci kolayca tuttu · '+(c.won?'takım yine de kazandı':'final kaybedildi'),cls:'fail'};
   if(c.kind==='save')return{t:'Kurtardı!',s:tail,cls:'fail'};
   if(c.kind==='post')return{t:'Direkten döndü!',s:tail,cls:'fail'};

@@ -1,0 +1,8 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Penaltı demo</title>
+<style>:root{--display:"Big Shoulders Display",Impact,sans-serif;--cond:"Barlow Condensed",system-ui,sans-serif}body{margin:0;background:#07130e;color:#e6efe8;font-family:system-ui;display:grid;place-items:center;min-height:100vh}button{font:700 18px system-ui;padding:14px 22px;border-radius:12px;border:0;background:#f0b445}</style></head>
+<body><button id="go">Penaltı demo</button><pre id="out"></pre>
+<script src="penalti.js"></script>
+<script>
+const shield=(c1,c2,t)=>`<svg viewBox="0 0 60 70" width="44" height="52"><path d="M4 4h52v34c0 16-14 24-26 28C18 62 4 54 4 38z" fill="${c1}" stroke="#fff" stroke-width="3"/><path d="M4 4h52v18H4z" fill="${c2}"/><text x="30" y="52" text-anchor="middle" font-family="Impact" font-size="20" fill="#fff">${t}</text></svg>`;
+document.getElementById('go').onclick=async()=>{const r=await PEN.play({title:'Şampiyonlar Ligi · Final',minute:88,score:[1,1],homeCrest:shield('#c8102e','#f0b445','ARS'),awayCrest:shield('#1b3b8a','#e8e8e8','RMA'),kit:['#c8102e','#fff'],skill:.7,pressure:.9,kd:.6});document.getElementById('out').textContent=JSON.stringify(r)};
+</script></body></html>

@@ -1,7 +1,7 @@
 import re,time,json
 import os
 S=os.path.dirname(os.path.abspath(__file__))+'/'
-src=open(S+'oyun.html').read(); logos=open(S+'logos.json').read(); troph=open(S+'trophies.json').read()
+src=open(S+'oyun.html').read().replace('/*PENALTI_JS*/',open(S+'penalti.js').read()); logos=open(S+'logos.json').read(); troph=open(S+'trophies.json').read()
 D=os.path.abspath(S+'../nusi')+'/'
 old=open(D+'index.html').read()
 head=old[:old.index('<script>window.LOGOS_INLINE=')]

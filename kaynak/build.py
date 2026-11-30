@@ -12,12 +12,23 @@ tail=f'''
 (function(){{
   var BUILD='{BUILD}',busy=false;
   function reloadNow(){{if(busy)return;busy=true;try{{sessionStorage.setItem('fky.autocont','1')}}catch(e){{}}location.reload()}}
+  function swUpdate(build){{
+    navigator.serviceWorker.getRegistration().then(function(g){{
+      if(!g)return;
+      var done=false;
+      function go(){{if(done)return;done=true;try{{sessionStorage.setItem('fky.reloadedFor',build)}}catch(e){{}}reloadNow()}}
+      function watch(w){{if(!w)return;if(w.state==='activated')return go();w.addEventListener('statechange',function(){{if(w.state==='activated')go()}})}}
+      g.addEventListener('updatefound',function(){{watch(g.installing)}});
+      g.update().then(function(){{watch(g.installing||g.waiting)}}).catch(function(){{}});
+    }}).catch(function(){{}});
+  }}
   function check(){{
+    if(!('serviceWorker' in navigator))return;
     fetch('version.json?t='+Date.now(),{{cache:'no-store'}}).then(function(r){{return r.ok?r.json():null}}).then(function(v){{
       if(v&&v.build&&v.build!==BUILD){{
-        try{{if(sessionStorage.getItem('fky.reloadedFor')===v.build)return;sessionStorage.setItem('fky.reloadedFor',v.build)}}catch(e){{}}
-        if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){{if(g)g.update()}});
-        caches&&caches.keys&&caches.keys().then(function(ks){{return Promise.all(ks.map(function(k){{return caches.delete(k)}}))}}).then(reloadNow,reloadNow);
+        try{{if(sessionStorage.getItem('fky.reloadedFor')===v.build)return}}catch(e){{}}
+        // önce yeni sürüm indirilip hazırlanır; internet kesilirse eski sürüm bozulmaz
+        swUpdate(v.build);
       }}
     }}).catch(function(){{}});
   }}
@@ -55,7 +66,7 @@ self.addEventListener('fetch',e=>{{
   e.respondWith(caches.open(CACHE).then(c=>c.match(req,{{ignoreSearch:true}}).then(m=>{{
     const net=fetch(req,{{cache:'no-store'}}).then(r=>{{if(r.ok)c.put(req,r.clone());return r}}).catch(()=>null);
     if(m){{e.waitUntil(net);return m}}
-    return net.then(r=>r||c.match('index.html'))}})));
+    return net.then(r=>r||c.match('index.html')).then(r=>r||new Response('<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><body style="margin:0;background:#07130e;color:#e6efe8;font:16px system-ui;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px"><div><h2>Bağlantı yok</h2><p>Oyunun ilk açılışı için internet gerekir. Bağlanınca bu sayfayı yenile.</p></div>',{{status:503,headers:{{'content-type':'text/html; charset=utf-8'}}}}))}})));
 }});
 ''')
 print('build',BUILD)

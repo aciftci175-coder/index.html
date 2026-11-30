@@ -1,5 +1,5 @@
-// Futbol Kariyer Yolu: çevrimdışı çalışma. Sürüm 20261130074647
-const CACHE='kariyer-yolu-20261130074647';
+// Futbol Kariyer Yolu: çevrimdışı çalışma. Sürüm 20261130081126
+const CACHE='kariyer-yolu-20261130081126';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 const FONTS='kariyer-fontlar';
@@ -18,5 +18,5 @@ self.addEventListener('fetch',e=>{
   e.respondWith(caches.open(CACHE).then(c=>c.match(req,{ignoreSearch:true}).then(m=>{
     const net=fetch(req,{cache:'no-store'}).then(r=>{if(r.ok)c.put(req,r.clone());return r}).catch(()=>null);
     if(m){e.waitUntil(net);return m}
-    return net.then(r=>r||c.match('index.html'))})));
+    return net.then(r=>r||c.match('index.html')).then(r=>r||new Response('<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><body style="margin:0;background:#07130e;color:#e6efe8;font:16px system-ui;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px"><div><h2>Bağlantı yok</h2><p>Oyunun ilk açılışı için internet gerekir. Bağlanınca bu sayfayı yenile.</p></div>',{status:503,headers:{'content-type':'text/html; charset=utf-8'}}))})));
 });

@@ -312,8 +312,8 @@ body.ev-t3 .pcard{display:none}body.ev-t3 .evsheet .evrow .crest{display:none}
 .clips{display:grid;gap:10px}.clip{background:#f1e9d2;color:#1b1710;border-radius:3px;padding:10px 12px;font-family:Georgia,"Times New Roman",serif;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .clip:nth-child(odd){transform:rotate(-.6deg)}.clip:nth-child(even){transform:rotate(.5deg)}
 .cmast span{font:900 15px/1 var(--display);letter-spacing:.08em;text-transform:uppercase}.clip h3{font:900 21px/1.05 var(--display);text-transform:uppercase;margin:8px 0 4px;color:#14110b}.clip p{margin:0;font-size:12.5px;line-height:1.35;color:#2e2a1f}
-.gz{position:relative;margin:10px 0 4px}
-.gz-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:0;border-radius:4px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.gz{position:relative;margin:10px 0 4px;min-width:0;max-width:100%;width:100%;overflow:hidden}
+.gz-track{display:flex;min-width:0;width:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:0;border-radius:4px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
 .gz-track::-webkit-scrollbar{display:none}
 .gz-pg{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;box-sizing:border-box;min-height:360px;background:linear-gradient(90deg,rgba(0,0,0,.14),transparent 6%,transparent 94%,rgba(0,0,0,.12)),#f1e9d2;color:#1b1710;padding:14px 16px 12px;font-family:Georgia,"Times New Roman",serif;display:flex;flex-direction:column;gap:10px}
 .gz-pg .pmast span{font-size:24px}
@@ -2568,7 +2568,7 @@ if(!window.LOGOS_INLINE)fetch('logos.json').then(r=>r.ok?r.json():{}).then(d=>{L
 <script>
 /* Uygulama güncelleme: her açılışta ve uygulamaya dönüldüğünde yeni sürümü kontrol et */
 (function(){
-  var BUILD='20261130193315',busy=false;
+  var BUILD='20261130194800',busy=false;
   function reloadNow(){if(busy)return;busy=true;try{sessionStorage.setItem('fky.autocont','1')}catch(e){}location.reload()}
   function swUpdate(build){
     navigator.serviceWorker.getRegistration().then(function(g){

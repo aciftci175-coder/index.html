@@ -740,7 +740,7 @@ function posStats(a){
   return[['Şut',n(a.goals/clamp(.17+(o-70)*.004,.12,.3))],['Gol/maç',(a.goals/ap).toFixed(2).replace('.',',')]];
 }
 /* --- dönem hedefleri: her transfer dönemi (2 sezon) 3 hedef; tutan her hedef maaşı %4 artırır --- */
-const GOAL_BONUS=.04;
+const GOAL_BONUS=.04,GOAL_PERFECT=.06;
 function goalLen(){return Math.max(1,Math.min(2,39-P.age))}
 function expSeason(t,l){const pos=POS[P.pos],avgP=avgPow(l),share=sig((P.ovr-t.p+3)/2.5),mf=.5+.5*share,
   apps=l.games*clamp(.22+.74*share,0,.97)*1.12,qual=Math.pow(P.ovr/80,3)*clamp(1+(P.ovr-avgP)/45+(t.p-avgP)/55,.6,1.22);
@@ -807,8 +807,9 @@ function newGoals(){
 function closeGoals(){
   const G=P.goals;if(!G)return;P.goals=null;
   const ss=P.seasons.slice(G.from),res=G.items.map(g=>({t:g.t,ok:goalEval(g,ss,true).ok})),n=res.filter(x=>x.ok).length;
-  if(n&&P.wage)P.wage*=1+GOAL_BONUS*n;
-  (P.goalLog=P.goalLog||[]).push({club:G.club,from:G.from,items:res,bonus:n*Math.round(GOAL_BONUS*100)});
+  const full=n===res.length&&n>0,pct=n*Math.round(GOAL_BONUS*100)+(full?Math.round(GOAL_PERFECT*100):0);
+  if(pct&&P.wage)P.wage*=1+n*GOAL_BONUS+(full?GOAL_PERFECT:0);
+  (P.goalLog=P.goalLog||[]).push({club:G.club,from:G.from,items:res,bonus:pct,full});
 }
 function goalRows(G,closed){
   const ss=P.seasons.slice(G.from);
@@ -817,12 +818,12 @@ function goalRows(G,closed){
 }
 function goalsHtml(){
   const G=P.goals;if(!G||!G.items.length||P.done)return '';
-  return `<div class="card goals"><div class="gh"><b>Dönem hedefleri</b><small>${Math.min(P.seasons.length-G.from,G.len)}/${G.len} sezon</small></div>${goalRows(G,false)}<p class="note">Tutan her hedef maaşını %${Math.round(GOAL_BONUS*100)} artırır.</p></div>`;
+  return `<div class="card goals"><div class="gh"><b>Dönem hedefleri</b><small>${Math.min(P.seasons.length-G.from,G.len)}/${G.len} sezon</small></div>${goalRows(G,false)}<p class="note">Tutan her hedef maaşını %${Math.round(GOAL_BONUS*100)} artırır; üçü de tutarsa ek %${Math.round(GOAL_PERFECT*100)}.</p></div>`;
 }
 function goalLogHtml(){
   const g=(P.goalLog||[])[P.goalLog.length-1];if(!g)return '';
   const n=g.items.filter(x=>x.ok).length;
-  return `<div class="card goals"><div class="gh"><b>Dönem hedefleri: ${n}/${g.items.length}</b><small>${n?'maaş +%'+g.bonus:'bonus yok'}</small></div>${g.items.map(x=>`<div class="goal ${x.ok?'ok':'fail'}"><i aria-hidden="true">${x.ok?'✓':'✕'}</i><span>${esc(x.t)}</span></div>`).join('')}</div>`;
+  return `<div class="card goals"><div class="gh"><b>Dönem hedefleri: ${n}/${g.items.length}</b><small>${n?(g.full?'tam puan · ':'')+'maaş +%'+g.bonus:'bonus yok'}</small></div>${g.items.map(x=>`<div class="goal ${x.ok?'ok':'fail'}"><i aria-hidden="true">${x.ok?'✓':'✕'}</i><span>${esc(x.t)}</span></div>`).join('')}</div>`;
 }
 function showGoals(cb){
   if(!P.goals)newGoals();
@@ -831,7 +832,7 @@ function showGoals(cb){
   const sh=document.createElement('div');sh.className='sheet evsheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-label','Dönem hedefleri');
   sh.innerHTML=`<div class="sheet-in"><div class="shtop"><h2>Dönem hedefleri</h2><span class="eyebrow">${esc(G.club)} · ${G.len} sezon</span></div>
     <div class="goals2">${goalRows(G,false)}</div>
-    <p class="note" style="margin:0 0 10px">Tutan her hedef maaşını %${Math.round(GOAL_BONUS*100)} artırır. Tutmazsa ceza yok.</p>
+    <p class="note" style="margin:0 0 10px">Tutan her hedef maaşını %${Math.round(GOAL_BONUS*100)} artırır; üçü de tutarsa ek %${Math.round(GOAL_PERFECT*100)}. Tutmazsa ceza yok.</p>
     <button class="btn primary" id="goalGo">Sezona başla</button></div>`;
   document.body.appendChild(sh);ov=sh;
   sh.querySelector('#goalGo').onclick=()=>{closeSheet();cb()};

@@ -1222,24 +1222,16 @@ function achHtml(Q){
   return `<h2 class="sh">Başarımlar (${got}/${L.length})</h2><div class="achs">${L.slice().sort((a,b)=>b.ok-a.ok).map(a=>`<div class="ach${a.ok?' on':''}"><span class="ai">${a.i}</span><div><strong>${esc(a.n)}</strong><small>${esc(a.d)}</small></div></div>`).join('')}</div>`;
 }
 
-/* ================= spiker ve seyirci sesleri (tarayıcıda üretilir; ses dosyası yok) ================= */
+/* ================= seyirci ve düdük sesleri (Web Audio ile üretilir; konuşma/anons yok, ses dosyası yok) ================= */
 const SES=(()=>{
-  const KEY='futbol-kariyer-yolu.ses';let on=true,ctx=null,noise=null,voice=null;
+  const KEY='futbol-kariyer-yolu.ses';let on=true,ctx=null,noise=null;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');if(v.on===false)on=false}catch(e){}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({on}))}catch(e){}};
-  const tts=()=>('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance==='function';
-  function pickVoice(){if(!tts())return;const vs=speechSynthesis.getVoices();voice=vs.find(v=>/^tr/i.test(v.lang)&&v.localService)||vs.find(v=>/^tr/i.test(v.lang))||null}
-  if(tts()){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}}
   function ac(){
     if(ctx)return ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
     ctx=new AC();noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return ctx}
   function unlock(){try{const c=ac();if(c&&c.state==='suspended')c.resume()}catch(e){}}
   document.addEventListener('pointerdown',unlock,true);document.addEventListener('keydown',unlock,true);
-  function say(text,o){
-    if(!on||!tts())return;o=o||{};
-    try{if(o.cut)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='tr-TR';if(voice)u.voice=voice;
-      u.rate=o.rate||1.02;u.pitch=o.pitch||1;u.volume=o.vol==null?1:o.vol;speechSynthesis.speak(u)}catch(e){}
-  }
   // seyirci: süzülmüş gürültü + salınım
   function layer(c,t,f,q,peak,at,hold,rel,f2){
     const src=c.createBufferSource();src.buffer=noise;src.loop=true;
@@ -1258,31 +1250,18 @@ const SES=(()=>{
     const o=c.createOscillator(),g=c.createGain(),m=c.createOscillator(),mg=c.createGain();o.type='sine';o.frequency.value=3100;m.frequency.value=38;mg.gain.value=90;m.connect(mg);mg.connect(o.frequency);
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.setValueAtTime(.12,t+.32);g.gain.exponentialRampToValueAtTime(.0001,t+.4);
     o.connect(g);g.connect(c.destination);o.start(t);m.start(t);o.stop(t+.45);m.stop(t+.45)}
-  const LINES={goal:['GOOOOL!','Gooool! Muhteşem vuruş!','Ağlarla buluştu! Gooool!'],save:['Kaleci kurtardı!','Müthiş kurtarış!','Kaleci çıkardı!'],post:['Direkten döndü!','Direk! İnanılmaz şans!'],wide:['Dışarı! Kaçırdı!','Auuut! Kaçtı!'],over:['Üstten dışarı! Kaçırdı!','Üst direğin üstünden gitti!']};
-  const pk=a=>a[Math.floor(Math.random()*a.length)];
   // penaltı vuruşu sonucu: kind=goal|save|post|wide|diğer, gkm=kaleci modu (rakip vurur)
-  function shot(kind,gkm){
-    const lines=LINES[kind]||LINES.over,good=gkm?kind!=='goal':kind==='goal';
-    if(kind==='post')crowd('gasp');else crowd(good?'cheer':'groan');
-    say(pk(lines),{cut:1,rate:kind==='goal'?.88:1.05,pitch:kind==='goal'?1.25:1,vol:1});
-  }
-  function final(won){setTimeout(()=>{if(won)crowd('cheer');say(won?'Kupa bizim! Şampiyonuz!':'Kupayı kaçırdık. Yazık oldu.',{rate:.98})},900)}
-  const AW={wc:[9,'Dünya Kupası'],cwc:[7,'Kulüpler Dünya Kupası'],cont:[7,null],natc:[6,null],league:[5,'Lig şampiyonluğu'],cup:[4,null],boot:[3,'Gol krallığı'],yashin:[3,'Yashin Ödülü'],gboy:[3,'Golden Boy'],wcball:[4,'Dünya Kupası Altın Top']};
-  function awards(list){
-    if(!on||!list||!list.length)return;
-    const seen={},top=list.filter(t=>{const k=t.cat+'|'+t.name;return AW[t.cat]&&!seen[k]&&(seen[k]=1)}).sort((a,b)=>AW[b.cat][0]-AW[a.cat][0]).slice(0,3);if(!top.length)return;
-    const sn=(String(P&&P.name||'').trim().split(/\s+/).pop())||'Oyuncu';
-    setTimeout(()=>{crowd('cheer');top.forEach((t,i)=>{
-      const nm=t.cat==='wc'?'dünya şampiyonu':t.cat==='league'?String(t.name)+' şampiyonu':t.cat==='boot'||t.cat==='yashin'||t.cat==='gboy'||t.cat==='wcball'?String(t.name).split(' · ')[0]:String(t.name)+' şampiyonu';
-      say((i?'Bir kupa daha! ':'Kupa kazanıldı! ')+nm.charAt(0).toUpperCase()+nm.slice(1)+'! Tebrikler '+sn+'!',{rate:.98,pitch:1.1})})},500);
-  }
-  function bdo(name){setTimeout(()=>{crowd('cheer');say("Ve Ballon d'Or'un sahibi... "+name+"!",{cut:1,rate:.92,pitch:1.1})},1500)}
+  function shot(kind,gkm){const good=gkm?kind!=='goal':kind==='goal';if(kind==='post')crowd('gasp');else crowd(good?'cheer':'groan')}
+  function final(won){setTimeout(()=>{if(won)crowd('cheer')},900)}
+  const AW={wc:1,cwc:1,cont:1,natc:1,league:1,cup:1,boot:1,yashin:1,gboy:1,wcball:1};
+  function awards(list){if(on&&list&&list.some(t=>AW[t.cat]))setTimeout(()=>crowd('cheer'),500)}
+  function bdo(){setTimeout(()=>crowd('cheer'),1500)}
   function mount(){
     if(document.getElementById('sesbtn'))return;
-    document.body.insertAdjacentHTML('beforeend','<button id="sesbtn" type="button" aria-label="Spiker ve seyirci sesi"></button>');
+    document.body.insertAdjacentHTML('beforeend','<button id="sesbtn" type="button" aria-label="Seyirci sesi"></button>');
     const b=document.getElementById('sesbtn'),paint=()=>{b.textContent=on?'🔊':'🔇';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')};
-    b.onclick=()=>{on=!on;save();if(!on&&tts())try{speechSynthesis.cancel()}catch(e){}paint();if(on){unlock();say('Spiker göreve hazır!',{cut:1})}};paint()}
-  return{say,crowd,whistle,shot,final,awards,bdo,mount};
+    b.onclick=()=>{on=!on;save();paint();if(on){unlock();crowd('cheer')}};paint()}
+  return{crowd,whistle,shot,final,awards,bdo,mount};
 })();
 
 /* ================= kritik an: penaltı sahnesi (animasyonlu) ================= */

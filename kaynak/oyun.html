@@ -1123,10 +1123,10 @@ function lifeNews(s){
    [a>=27,`${sn} ilk kitabını yazdı: Çok satanlar listesinde`,`Kariyerini ve zorlu günlerini anlattığı kitap kısa sürede tükendi.`],
    [a>=18,`${sn} ve ailesi tatilde görüntülendi`,`Yıldız oyuncu sezon arasında ailesiyle nefes aldı.`],
    [a>=29,`${sn} şampiyonlar gecesinde sahneye çıktı: Şarkı söyledi!`,`Takım arkadaşlarıyla verdiği konser kısa sürede videolarla yayıldı.`]
-  ].filter(x=>x[0]&&!used.includes(x[2]));
+  ].filter(x=>x[0]&&!used.includes(x[1]));
   if(!pool.length)return;
-  const it=pool[Math.floor(R()*pool.length)];used.push(it[2]);
-  add(it[2],it[3],4);
+  const it=pool[Math.floor(R()*pool.length)];used.push(it[1]);
+  add(it[1],it[2],4);
 }
 function showNews(n,cb,keep){
   if(!keep)closeSheet();

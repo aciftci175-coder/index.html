@@ -461,8 +461,6 @@ body.home .credit{color:#c9d6cf;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .crests.big{gap:8px;margin-top:4px}
 .crests.cc{gap:6px 12px}.cc1{display:inline-flex;align-items:center;gap:5px;font:600 12.5px var(--cond);letter-spacing:.05em;text-transform:uppercase;color:var(--chalk)}.cct{font:600 13px var(--cond);letter-spacing:.05em;text-transform:uppercase;color:var(--chalk)}.cct em{font-style:normal;font-weight:800;color:var(--amber);margin-left:2px}
 #radiobtn{position:fixed;top:10px;right:10px;z-index:70;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(16,37,27,.88);backdrop-filter:blur(6px);color:var(--muted);font:700 18px/1 var(--body);cursor:pointer;display:grid;place-items:center;padding:0}
-#sesbtn{position:fixed;top:10px;right:56px;z-index:70;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(16,37,27,.88);backdrop-filter:blur(6px);color:var(--muted);font:700 16px/1 var(--body);cursor:pointer;display:grid;place-items:center;padding:0}
-#sesbtn.on{color:var(--ink)}
 #radiobtn.on{color:var(--ink);background:var(--amber);border-color:var(--amber)}
 #radiopanel{position:fixed;top:56px;right:10px;z-index:70;width:min(300px,calc(100vw - 20px));background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #radiopanel[hidden]{display:none}
@@ -1222,48 +1220,6 @@ function achHtml(Q){
   return `<h2 class="sh">Başarımlar (${got}/${L.length})</h2><div class="achs">${L.slice().sort((a,b)=>b.ok-a.ok).map(a=>`<div class="ach${a.ok?' on':''}"><span class="ai">${a.i}</span><div><strong>${esc(a.n)}</strong><small>${esc(a.d)}</small></div></div>`).join('')}</div>`;
 }
 
-/* ================= seyirci ve düdük sesleri (Web Audio ile üretilir; konuşma/anons yok, ses dosyası yok) ================= */
-const SES=(()=>{
-  const KEY='futbol-kariyer-yolu.ses';let on=true,ctx=null,noise=null;
-  try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');if(v.on===false)on=false}catch(e){}
-  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({on}))}catch(e){}};
-  function ac(){
-    if(ctx)return ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
-    ctx=new AC();noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return ctx}
-  function unlock(){try{const c=ac();if(c&&c.state==='suspended')c.resume()}catch(e){}}
-  document.addEventListener('pointerdown',unlock,true);document.addEventListener('keydown',unlock,true);
-  // seyirci: süzülmüş gürültü + salınım
-  function layer(c,t,f,q,peak,at,hold,rel,f2){
-    const src=c.createBufferSource();src.buffer=noise;src.loop=true;
-    const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(f,t);if(f2)bp.frequency.exponentialRampToValueAtTime(f2,t+at+hold+rel);bp.Q.value=q;
-    const g=c.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+at);g.gain.setValueAtTime(peak,t+at+hold);g.gain.exponentialRampToValueAtTime(.0001,t+at+hold+rel);
-    const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=5+Math.random()*3;lg.gain.value=peak*.25;lfo.connect(lg);lg.connect(g.gain);
-    src.connect(bp);bp.connect(g);g.connect(c.destination);src.start(t,Math.random()*1.5);lfo.start(t);const end=t+at+hold+rel+.1;src.stop(end);lfo.stop(end)}
-  function crowd(kind){
-    if(!on)return;const c=ac();if(!c)return;if(c.state==='suspended')c.resume();const t=c.currentTime+.02;
-    if(kind==='cheer'){layer(c,t,900,.7,.34,.35,1.1,1.9);layer(c,t,1800,.9,.2,.5,.9,1.7);layer(c,t,420,.6,.26,.25,1.2,2.1)}
-    else if(kind==='groan'){layer(c,t,700,.8,.22,.2,.5,1.2,320);layer(c,t,380,.7,.2,.25,.4,1.1,200)}
-    else if(kind==='gasp'){layer(c,t,1400,1.2,.18,.08,.15,.6,600)}
-  }
-  function whistle(){
-    if(!on)return;const c=ac();if(!c)return;if(c.state==='suspended')c.resume();const t=c.currentTime+.02;
-    const o=c.createOscillator(),g=c.createGain(),m=c.createOscillator(),mg=c.createGain();o.type='sine';o.frequency.value=3100;m.frequency.value=38;mg.gain.value=90;m.connect(mg);mg.connect(o.frequency);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.setValueAtTime(.12,t+.32);g.gain.exponentialRampToValueAtTime(.0001,t+.4);
-    o.connect(g);g.connect(c.destination);o.start(t);m.start(t);o.stop(t+.45);m.stop(t+.45)}
-  // penaltı vuruşu sonucu: kind=goal|save|post|wide|diğer, gkm=kaleci modu (rakip vurur)
-  function shot(kind,gkm){const good=gkm?kind!=='goal':kind==='goal';if(kind==='post')crowd('gasp');else crowd(good?'cheer':'groan')}
-  function final(won){setTimeout(()=>{if(won)crowd('cheer')},900)}
-  const AW={wc:1,cwc:1,cont:1,natc:1,league:1,cup:1,boot:1,yashin:1,gboy:1,wcball:1};
-  function awards(list){if(on&&list&&list.some(t=>AW[t.cat]))setTimeout(()=>crowd('cheer'),500)}
-  function bdo(){setTimeout(()=>crowd('cheer'),1500)}
-  function mount(){
-    if(document.getElementById('sesbtn'))return;
-    document.body.insertAdjacentHTML('beforeend','<button id="sesbtn" type="button" aria-label="Seyirci sesi"></button>');
-    const b=document.getElementById('sesbtn'),paint=()=>{b.textContent=on?'🔊':'🔇';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')};
-    b.onclick=()=>{on=!on;save();paint();if(on){unlock();crowd('cheer')}};paint()}
-  return{crowd,whistle,shot,final,awards,bdo,mount};
-})();
-
 /* ================= kritik an: penaltı sahnesi (animasyonlu) ================= */
 const PKQ=[];
 function mkCrit(name,won,kit,label,tourn){
@@ -1628,7 +1584,7 @@ function pkRun(c,idx,total,done){
   // ---- vuruş dizisi ----
   async function seq(plan,fms){
     const {tx,ty,ds,hx,hy}=plan,sx=plan.sx,dv=pkDivePose(ds,hx,hy);
-    swayOn=false;SES.whistle();
+    swayOn=false;
     // koşu: geriden 3 adım, basma ayağı, geri savurma
     const O0=[PKO[0]-46,PKO[1]+16];
     await pkTween(root,860,k=>{
@@ -1660,7 +1616,6 @@ function pkRun(c,idx,total,done){
     await Promise.all([flight,swing]);
     const show=()=>{res.classList.add('on');fl.classList.add('on')};
     const bump=()=>{sc.classList.add('pk-shake');setTimeout(()=>sc.classList.remove('pk-shake'),420)};
-    SES.shot(c.kind,gkm);
     if(c.kind==='goal'){
       show();bump();
       await Promise.all([pkTween(root,320,k=>{setBall(tx,pkLerp(ty,ty+6,k),pkLerp(.42,.36,k),0)},pkEO),
@@ -1681,7 +1636,7 @@ function pkRun(c,idx,total,done){
     }
     hint.textContent=(gkm?'':'Güç %'+Math.round(pwr)+' · ')+(c.won?'Final kazanıldı':'Final kaybedildi');hint.style.color=c.won?'var(--gold)':'var(--loss)';
     btn.disabled=false;btn.classList.remove('hold');btn.textContent=idx+1<total?'Sıradaki kritik an':'Devam';
-    btn.onclick=finish;SES.final(c.won);
+    btn.onclick=finish;
   }
   async function shoot(){
     started=true;btn.disabled=true;
@@ -1908,7 +1863,6 @@ function nextCelebration(){
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!calm)confetti(ov.querySelector('canvas'));
   setTimeout(()=>{if(ov.isConnected)ov.classList.add('reveal')},calm?300:1500);
-  SES.bdo(P.name);
   ov.querySelector('#bdoOk').onclick=()=>{ov.remove();nextCelebration()};
 }
 function confetti(cv){const ctx=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);
@@ -2251,7 +2205,7 @@ function renderGame(){
   };
   if(OFFERS)renderOffers();else if(P.ev)renderEvent();
 }
-function autoPlay(keep){if(!P.goals&&P.team&&!P.done)newGoals();const from=P.seasons.length;if(!keep)LASTN=from;if(!PKRUN)PKQ.length=0;do{if(eventDue())break;playSeason()}while(!OFFERS&&!P.done);renderGame();const after=()=>{queueBallonDor(P.seasons.slice(from));if(!P.seasons.slice(from).some(x=>x.bdo===1))SES.awards(P.trophies.filter(t=>P.seasons[from]&&t.year>=P.seasons[from].endY&&t.cat!=='bdo'));
+function autoPlay(keep){if(!P.goals&&P.team&&!P.done)newGoals();const from=P.seasons.length;if(!keep)LASTN=from;if(!PKRUN)PKQ.length=0;do{if(eventDue())break;playSeason()}while(!OFFERS&&!P.done);renderGame();const after=()=>{queueBallonDor(P.seasons.slice(from));
   // büyük sezon haberi: her kariyerde değil, yalnızca önemli başarılarda ve ara sıra açılır
   const nw=(P.news||[]).find(n=>n.pop&&!n.shown);
   if(nw&&!P.ev&&P.seasons.slice(from).every(x=>x.bdo!==1)){nw.shown=1;save();setTimeout(()=>showNews({h:nw.h,s:nw.s,club:nw.club,date:'Mayıs '+nw.y},()=>{},true),450)}};if(PKQ.length)runPens(after);else after()}
@@ -2630,7 +2584,8 @@ const RADIO=(()=>{
   return{mount};
 })();
 RADIO.mount();
-SES.mount();
+
+RADIO.mount();
 
 document.body.insertAdjacentHTML('afterbegin',ICON_DEFS);
 renderStart();

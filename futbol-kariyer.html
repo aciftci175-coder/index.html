@@ -994,7 +994,6 @@ function playSeason(){
   // seneye maaş: performans, kupa ve gelişime göre ayarlanır (aynı kulüpte kalınca da)
   const ch=clamp(1+(avg-7)*.15+(rank===1?.05:0)+(trophies.length?.03:0)+(P.ovr-before)*.015,.88,1.35)*(age>=33?.94:1);
   const tg=salTarget(t,l);P.wage=clamp(baseSal*ch,.8*tg,1.5*tg);P.seasons[P.seasons.length-1].salChg=Math.round((ch-1)*100);P.evNote=null;seasonNews(P.seasons[P.seasons.length-1]);
-  if(inj&&inj.m>=4)addNews(endY,`${surname()} ${inj.n.toLowerCase()} yaşadı: ${inj.m} ay yok`,`${t.n} cephesinde sakatlık endişesi. Oyuncunun dönüş süreci yakından izleniyor.`,inj.m>=9?7:4,t.n);
   P.age++;
   if(P.age>38){closeGoals();P.done=true;OFFERS=null}
   else if((P.windows||0)<10&&P.seasons.length-P.lastMoveAt>=2){closeGoals();OFFERS=makeOffers();P.offerBoost=0;P.windows=(P.windows||0)+1}
@@ -1105,7 +1104,6 @@ function transferNews(o,Y){
    :pick2([`RESMEN: ${sn} transferi tamam, yeni adresi ${o.n}`,`${o.n} transferde bombayı patlattı: ${sn}!`,`${sn} için imza günü: ${o.n} resmen açıkladı`,`${o.n} kadrosuna ${sn} katıldı!`]);
   const s=first?`${o.n} · ${LG[o.lg].n}. Yıllık maaş ${eur(o.sal)}.`:`Bonservis ${eur(o.fee)}, yıllık maaş ${eur(o.sal)}. Yeni rolü: ${o.role.toLowerCase()}.`;
   const p=first?2:o.fee>=60?7:o.fee>=25?5:3;
-  addNews(Y,h,s,p,o.n);
   return{h,s,club:o.n,date:pick2(['Haziran','Temmuz','Ağustos'])+' '+Y};
 }
 function seasonNews(s){
@@ -1116,10 +1114,42 @@ function seasonNews(s){
   if(s.rank===1)c.push([5,`${s.club} şampiyon! ${sn} sezona damga vurdu`,`${s.lgName}: ${s.goals} gol, ${s.assists} asist, ortalama ${String(s.avg).replace('.',',')}.`]);
   if(s.boot)c.push([6,`${sn} gol krallığını kaptı: ${s.lgGoals} gol`,`${s.lgName} sezonunun gol makinesi.`]);
   if(s.goals>=30)c.push([4,`${sn} durmuyor: sezonda ${s.goals} gol!`,`${s.club} taraftarı büyük coşkuda.`]);
-  if(s.avg<6.3&&s.apps>=10)c.push([3,`Eleştiri yağmuru: ${sn} formunu arıyor`,`Ortalama puan ${String(s.avg).replace('.',',')}. Taraftarlar sabırsız.`]);
-  if(!c.length)return;c.sort((a,b)=>b[0]-a[0]);
-  const it=addNews(s.endY,c[0][1],c[0][2],c[0][0],s.club);
-  if(c[0][0]>=8&&s.bdo!==1&&R()<.6)it.pop=1;
+  if(c.length){c.sort((a,b)=>b[0]-a[0]);
+    const it=addNews(s.endY,c[0][1],c[0][2],c[0][0],s.club);
+    if(c[0][0]>=8&&s.bdo!==1&&R()<.6)it.pop=1}
+  lifeNews(s);
+}
+/* özel hayat / magazin haberleri: yalnızca kupüre yazılır, oyun mekaniğini etkilemez */
+function lifeNews(s){
+  const sn=surname(),a=P.age||25,st=P.lifeStage||0;
+  if(R()>.42)return;
+  const add=(h,t,p)=>{addNews(s.endY,h,t,p||4,s.club).life=1};
+  const line=[
+   [1,a>=19,`${sn} kalbini kaptırdı: Gizemli sevgili kameralara yakalandı`,`Genç yıldızın sahil yürüyüşü sosyal medyada hızla yayıldı.`],
+   [2,a>=22,`${sn} diz çöktü: Nişan haberi geldi!`,`Çift, yüzüğü yakın dostlarının önünde taktı. Düğün tarihi merak konusu.`],
+   [3,a>=23,`Yıldız futbolcu ${sn} evlendi: Düğüne ünlüler akın etti`,`Görkemli törenin fotoğrafları günlerce magazin gündeminden düşmedi.`],
+   [4,a>=25,`${sn} baba oldu! Mutlu haberi bizzat duyurdu`,`"Hayatımın en güzel maçı" diyen yıldız, bebeğiyle poz verdi.`]
+  ].filter(x=>x[0]===st+1&&x[1])[0];
+  if(line&&R()<.7){P.lifeStage=line[0];add(line[2],line[3],5);return}
+  const used=P.lifeUsed=P.lifeUsed||[];
+  const pool=[
+   [a<=23,`${sn} ilk lüks arabasını aldı, caddede görenler şaştı`,`Spor otomobiliyle fotoğrafı sosyal medyada rekor beğeni topladı.`],
+   [true,`${sn}'in yeni evi görenleri hayran bıraktı`,`Boğaz manzaralı malikânenin havuzu ve sinema salonu konuşuluyor.`],
+   [a>=21,`${sn} yat tatilinde! Akdeniz'de hafta sonu kaçamağı`,`Ailesi ve yakın arkadaşlarıyla çekilen kareler beğeni yağmuruna tutuldu.`],
+   [true,`${sn} saç stilini değiştirdi, taraftarlar ikiye bölündü`,`Yeni görünüm sosyal medyada günün konusu oldu.`],
+   [a>=21,`${sn} bir restoran zinciri kuruyor`,`Futbolun yanında girişimciliğe de adım atan yıldız, ilk şubeyi açtı.`],
+   [a>=22,`${sn}'den örnek hareket: Hayır vakfı kurdu`,`Maaşının bir bölümünü çocukların eğitimine ayıracağını duyurdu.`],
+   [true,`${sn}'in sosyal medya hesabı rekor kırdı`,`Takipçi sayısı sezon içinde milyonları aştı.`],
+   [a>=20,`${sn} mahalle maçında sürpriz yaptı: Çocuklarla top koştu`,`Çocukluk sokağına dönen yıldız, imza dağıttı.`],
+   [a>=24,`${sn}, annesine sürpriz ev hediye etti`,`"Her şeyi ona borçluyum" diyen yıldızın jesti duygulandırdı.`],
+   [a>=26,`${sn} hakkında belgesel çekiliyor`,`Çocukluk günlerinden zirveye uzanan hikâye ekranlara geliyor.`],
+   [a>=27,`${sn} ilk kitabını yazdı: Çok satanlar listesinde`,`Kariyerini ve zorlu günlerini anlattığı kitap kısa sürede tükendi.`],
+   [a>=18,`${sn} ve ailesi tatilde görüntülendi`,`Yıldız oyuncu sezon arasında ailesiyle nefes aldı.`],
+   [a>=29,`${sn} şampiyonlar gecesinde sahneye çıktı: Şarkı söyledi!`,`Takım arkadaşlarıyla verdiği konser kısa sürede videolarla yayıldı.`]
+  ].filter(x=>x[0]&&!used.includes(x[2]));
+  if(!pool.length)return;
+  const it=pool[Math.floor(R()*pool.length)];used.push(it[2]);
+  add(it[2],it[3],4);
 }
 function showNews(n,cb,keep){
   if(!keep)closeSheet();
@@ -1130,7 +1160,7 @@ function showNews(n,cb,keep){
 }
 function clipsHtml(Q){
   const L=(Q.news||[]);if(!L.length)return '';
-  const all=L.slice().sort((a,b)=>b.p-a.p||a.y-b.y).slice(0,16).sort((a,b)=>a.y-b.y);
+  const top=(f,k)=>L.filter(f).sort((a,b)=>b.p-a.p||a.y-b.y).slice(0,k),all=top(x=>!x.life,10).concat(top(x=>x.life,7)).sort((a,b)=>a.y-b.y);
   const n=all.length+1,yrs=all.length?(all[0].y===all[all.length-1].y?all[0].y:all[0].y+'–'+all[all.length-1].y):'';
   const cover=`<article class="gz-pg gz-cov"><div class="pmast" style="width:100%"><span>${PAPER}</span><small>Özel sayı</small></div><div class="pimg" style="width:100%">${crest(Q.club||(all[0]&&all[0].club)||'',88)}</div><h3>${esc(Q.name||'Kariyer')}</h3><em>Kariyerin basındaki yansımaları · ${yrs}</em><span class="gz-hint">Sayfaları çevirmek için kaydır →</span><div class="gz-no" style="width:100%"><span>${PAPER}</span><span>Sayfa 1/${n}</span></div></article>`;
   const pages=all.map((x,i)=>`<article class="gz-pg"><div class="pmast"><span>${PAPER}</span><small>${x.y}</small></div><div class="pimg">${crest(x.club,88)}</div><h3>${esc(x.h)}</h3><p>${esc(x.s)}</p><div class="gz-no"><span>${esc(x.club||'')}</span><span>Sayfa ${i+2}/${n}</span></div></article>`).join('');

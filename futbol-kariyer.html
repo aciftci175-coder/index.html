@@ -925,9 +925,9 @@ function pkRun(c,idx,total,done){
   aim.setAttribute('opacity','0');
   // ---- ok: topun ucundan hedefe ----
   const BX=180,BY=372;
-  const drawArrow=()=>{const dx=ax-BX,dy=ay-BY,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,bx=ax-ux*15,by=ay-uy*15;
+  const drawArrow=()=>{const dx=ax-BX,dy=ay-BY,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,tx=BX+ux*58,ty=BY+uy*58,bx=tx-ux*13,by=ty-uy*13;
     for(const l of [al,al2]){l.setAttribute('x1',BX+ux*14);l.setAttribute('y1',BY+uy*14);l.setAttribute('x2',bx);l.setAttribute('y2',by)}
-    ah.setAttribute('d',`M${ax} ${ay}L${bx+nx*8} ${by+ny*8}L${bx-nx*8} ${by-ny*8}Z`)};
+    ah.setAttribute('d',`M${tx} ${ty}L${bx+nx*8} ${by+ny*8}L${bx-nx*8} ${by-ny*8}Z`)};
   const setAim=(x,y)=>{ax=clamp(x,26,306);ay=clamp(y,96,232);drawArrow()};
   // ---- güç barı: 0..100 artar, azalır ----
   const PY=414,PH=156,zone=v=>v>=92?'#e3664f':v>=62&&v<=88?'#52c48d':v>=30?'#f0b445':'#e3664f';

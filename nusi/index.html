@@ -1387,12 +1387,12 @@ function pkRun(c,idx,total,done){
     await pkTween(root,130,k=>{setKick(Object.assign(pkMixPose(PK_READY,PK_CONTACT,k),{ox:PKO[0],oy:PKO[1],sc:PKS}))},pkEI);
     arrow.setAttribute('opacity','0');
     // top zeminde yol alır, yükseklik ayrı hesaplanır: alçak hedef = yerden (hafif sekerek), yüksek hedef = havadan kavis
-    const GY=238,H=clamp(GY-ty,0,200),air=clamp((H-26)/50,0,1),loft=3+air*(14+H*.28),fms2=Math.round(fms*(1+air*.22)),spin=sx*(air?460:900);
-    const flight=pkTween(root,fms2,k=>{
-      const x=pkLerp(180,tx,k),gy=pkLerp(372,GY,k),s=pkLerp(1,.42,k),
+    const GY=238,H=clamp(GY-ty,0,200),air=clamp((H-10)/40,0,1),loft=14+air*(56+H*.7),fms2=Math.round(fms*(1+air*.25)),spin=sx*(air?460:900);
+    const flight=pkTween(root,fms2,k0=>{
+      const k=pkLerp(pkEO(k0),k0,air*.85),x=pkLerp(180,tx,k),gy=pkLerp(372,GY,k),s=pkLerp(1,.42,k),
         bounce=air<.4?Math.abs(Math.sin(k*Math.PI*3.2))*4*(1-k)*(1-air*2.5):0,
         h=H*k+loft*4*k*(1-k)+bounce;
-      setBall(x,gy,s,k*spin,h);trail(x,gy-h,s)},pkEO);
+      setBall(x,gy,s,k*spin,h);trail(x,gy-h,s)});
     flight.then(()=>{tr.innerHTML='';trl.length=0});
     const swing=pkTween(root,380,k=>{setKick(Object.assign(pkMixPose(PK_CONTACT,PK_FOLLOW,k),{ox:PKO[0],oy:PKO[1],sc:PKS}))},pkEO);
     swing.then(()=>pkTween(root,1100,u=>{const e=1-Math.pow(1-u,2),bl=clamp(u/.22,0,1),amp=1-u*.72,phi=Math.PI*.5+2*Math.PI*1.7*e;
@@ -2376,7 +2376,7 @@ if(!window.LOGOS_INLINE)fetch('logos.json').then(r=>r.ok?r.json():{}).then(d=>{L
 <script>
 /* Uygulama güncelleme: her açılışta ve uygulamaya dönüldüğünde yeni sürümü kontrol et */
 (function(){
-  var BUILD='20261130132012',busy=false;
+  var BUILD='20261130172704',busy=false;
   function reloadNow(){if(busy)return;busy=true;try{sessionStorage.setItem('fky.autocont','1')}catch(e){}location.reload()}
   function swUpdate(build){
     navigator.serviceWorker.getRegistration().then(function(g){

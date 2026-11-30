@@ -402,7 +402,6 @@ body.home .credit{color:#c9d6cf;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .pk-shake{animation:pkshake .4s}
 @keyframes pkshake{0%,100%{transform:translate(0)}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(3px,-1px)}}
 .pk-sc{touch-action:none}
-.pktry{margin-left:auto;flex:0 0 auto;font-size:12px;padding:8px 11px;letter-spacing:.06em}
 .pk-btn{touch-action:none;-webkit-touch-callout:none}
 .pk-btn.hold{background:#52c48d;border-color:#52c48d;color:#06140c;transform:scale(.98)}
 #pkAl2{animation:pkdash .6s linear infinite}
@@ -750,8 +749,8 @@ function playSeason(){
 
 /* ================= kritik an: penaltı sahnesi (animasyonlu) ================= */
 const PKQ=[];
-function mkCrit(name,won,kit,label,tourn,gkO){
-  const gk=typeof gkO==='boolean'?gkO:!!(typeof P!=='undefined'&&P&&P.pos==='KL');
+function mkCrit(name,won,kit,label,tourn){
+  const gk=P.pos==='KL';
   // sonuç simülasyondan gelir: kazanılan finalde kritik an olumlu biter, kaybedilende genelde olumsuz
   const ok=won?true:R()<.2;
   const sx=R()<.5?-1:1;
@@ -964,11 +963,6 @@ function pkDivePose(s,hx,hy){
 }
 function pkText(c){
   const comp=c.name.replace(' Finali','');
-  if(c.practice){
-    if(c.gk){if(c.kind==='goal')return{t:'Gol!',s:'Rakip attı · bir daha dene',cls:'fail'};if(c.kind==='save')return{t:'Kurtardın!',s:'Güzel hamle · bir daha dene',cls:'goal'};return{t:c.kind==='post'?'Direk!':'Auta!',s:'Rakip kaçırdı · bir daha dene',cls:'goal'}}
-    if(c.kind==='goal')return{t:'Goool!',s:'Güzel vuruş · bir daha dene',cls:'goal'};
-    if(c.weak)return{t:'Çok zayıf!',s:'Kaleci kolayca tuttu · bir daha dene',cls:'fail'};
-    return{t:c.kind==='save'?'Kurtardı!':c.kind==='post'?'Direkten döndü!':c.kind==='wide'?'Auta!':'Üstünden auta!',s:'Bir daha dene',cls:'fail'}}
   if(c.gk){
     if(c.kind==='goal')return{t:'Gol!',s:'Kaleni aştılar · '+comp+' finalini kaybettiniz',cls:'fail'};
     if(c.kind==='save')return{t:'Kurtardın!',s:comp+' kupası senin',cls:'goal'};
@@ -1058,10 +1052,10 @@ function pkTween(root,ms,fn,ease){return new Promise(res=>{const t0=performance.
 const pkEO=k=>1-Math.pow(1-k,2.2),pkEI=k=>k*k,pkEIO=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,pkLerp=(a,b,k)=>a+(b-a)*k;
 function pkRun(c,idx,total,done){
   const root=document.createElement('div');root.className='pk';root.setAttribute('role','dialog');root.setAttribute('aria-label','Kritik an: penaltı');
-  const sub=c.practice?'Serbest deneme · istediğin kadar':c.label+' · penaltı atışı',gkm=c.gk,txt0=gkm?pkText(c):{t:'',s:'',cls:'goal'};
+  const sub=c.label+' · penaltı atışı',gkm=c.gk,txt0=gkm?pkText(c):{t:'',s:'',cls:'goal'};
   root.innerHTML=`<div class="pk-in"><div class="pk-sc">${pkScene(c)}
-    <div class="pk-top"><span class="eyebrow">${c.practice?'Antrenman':'Kritik an'}</span><h3>${esc(c.name)}</h3><small>${esc(sub)}</small></div>
-    <button class="pk-skip" type="button">${c.practice?'Kapat':'Geç'}</button><div class="pk-flash"></div>
+    <div class="pk-top"><span class="eyebrow">Kritik an</span><h3>${esc(c.name)}</h3><small>${esc(sub)}</small></div>
+    <button class="pk-skip" type="button">Geç</button><div class="pk-flash"></div>
     <div class="pk-res ${txt0.cls}"><b>${esc(txt0.t)}</b><span>${esc(txt0.s)}</span></div></div>
     <div class="pk-bot"><div class="pk-dots">${Array.from({length:total},(_,i)=>`<i class="${i<=idx?'on':''}"></i>`).join('')}</div>
      <div class="pk-hint">${gkm?'Rakip penaltıya hazırlanıyor · kalede sensin':'Yönü ekrana dokunup sürükleyerek ayarla'}</div>
@@ -1158,9 +1152,9 @@ function pkRun(c,idx,total,done){
       show();
       await pkTween(root,520,k=>{setBall(pkLerp(tx,tx+sx*16,k),pkLerp(ty,60,pkEI(k)),pkLerp(.42,.28,k),k*600);ball.setAttribute('opacity',1-k*.7)});
     }
-    hint.textContent=(gkm?'':'Güç %'+Math.round(pwr)+(c.practice?'':' · '))+(c.practice?'':(c.won?'Final kazanıldı':'Final kaybedildi'));hint.style.color=c.practice?'var(--muted)':(c.won?'var(--gold)':'var(--loss)');
-    btn.disabled=false;btn.classList.remove('hold');btn.textContent=c.practice?'Tekrar dene':(idx+1<total?'Sıradaki kritik an':'Devam');
-    btn.onclick=c.practice?(()=>{const pos=gkm?'KL':'ST';finish();pkPractice(pos)}):finish;
+    hint.textContent=(gkm?'':'Güç %'+Math.round(pwr)+' · ')+(c.won?'Final kazanıldı':'Final kaybedildi');hint.style.color=c.won?'var(--gold)':'var(--loss)';
+    btn.disabled=false;btn.classList.remove('hold');btn.textContent=idx+1<total?'Sıradaki kritik an':'Devam';
+    btn.onclick=finish;
   }
   async function shoot(){
     started=true;btn.disabled=true;
@@ -1172,10 +1166,6 @@ function pkRun(c,idx,total,done){
   }
   if(gkm){btn.onclick=async()=>{if(started)return;started=true;btn.disabled=true;hint.textContent='Rakip koşuya başladı…';await seq(Object.assign(pkPlan(c)),640)}}
 }
-function mkPractice(pos){const k=(typeof P!=='undefined'&&P&&P.team&&COLORS[P.team.n])||['#c8102e','#ffffff'];
-  const c=mkCrit('Penaltı antrenmanı',R()<.5,k,'Serbest deneme',0,pos==='KL');c.name='Penaltı antrenmanı';c.practice=1;return c}
-function pkPractice(pos){if(PKRUN)return;if(!pos){const b=document.querySelector('.posgrid [aria-checked="true"]');pos=b?b.dataset.pos:(typeof P!=='undefined'&&P?P.pos:'ST')}
-  PKQ.length=0;PKQ.push(mkPractice(pos));runPens()}
 let PKRUN=false;
 function runPens(){
   if(PKRUN||!PKQ.length)return;PKRUN=true;
@@ -1410,7 +1400,6 @@ function renderStart(){
       <label for="plg">Başlangıç ligi<select id="plg">${lgs}</select></label>
       <div class="lgprev" id="lgprev">${leaguePreview('TUR')}</div>
       <button class="btn primary big" id="go" type="submit">Kariyere başla <span aria-hidden="true">→</span></button>
-      <button class="btn link" id="pkTry" type="button">Penaltıyı dene</button>
     </form>
   </section>
   ${hofHtml()}
@@ -1426,7 +1415,6 @@ function renderStart(){
   };
   $('#f').onsubmit=e=>{e.preventDefault();start()};
   if($('#openArch'))$('#openArch').onclick=()=>renderArchive();
-  if($('#pkTry'))$('#pkTry').onclick=()=>pkPractice();
   let ac=null;try{ac=sessionStorage.getItem('fky.autocont');sessionStorage.removeItem('fky.autocont')}catch(e){}
   if(ac&&live){P=saved.P;OFFERS=saved.OFFERS;renderGame()}
   if($('#cont'))$('#cont').onclick=()=>{P=saved.P;OFFERS=saved.OFFERS;renderGame();window.scrollTo(0,0)};
@@ -1481,7 +1469,7 @@ function stintHtml(def){
   const sum=k=>ss.reduce((a,x)=>a+x[k],0),av=ss.reduce((a,x)=>a+x.avg,0)/Math.max(1,ss.length),trs=ss.flatMap(x=>x.trophies);
   return `<section class="col">
     <div class="card stint">
-      <div class="stop">${crest(club,44)}<div style="min-width:0"><h2>${esc(club)}'de ${stintLen>ss.length?'son ':''}${ss.length} sezon</h2><div class="eyebrow">${flag(P.nat)} ${P.age} yaş · güç ${Math.round(P.ovr)} · değer ${eur(mv(P.ovr,P.age))}</div></div><button class="btn pktry" id="pkTry" type="button">Penaltıyı dene</button></div>
+      <div class="stop">${crest(club,44)}<div style="min-width:0"><h2>${esc(club)}'de ${stintLen>ss.length?'son ':''}${ss.length} sezon</h2><div class="eyebrow">${flag(P.nat)} ${P.age} yaş · güç ${Math.round(P.ovr)} · değer ${eur(mv(P.ovr,P.age))}</div></div></div>
       <div class="tiles">
         <div class="tile"><b>${sum('apps')}</b><span>Maç</span></div>
         <div class="tile"><b>${def?sum('cs'):sum('goals')}</b><span>${def?'Gol yemeden':'Gol'}</span></div>
@@ -1499,7 +1487,7 @@ function renderGame(){
   const t=P.team?teamOf(P.team.n,P.team.lg):null,tt=totals();
   const n=P.seasons.length,Y=2026+n;
   const def=!(POS[P.pos].att||P.pos==='MO');
-  if(t&&OFFERS){$('#app').innerHTML=stintHtml(def);if($('#pkTry'))$('#pkTry').onclick=()=>pkPractice(P.pos);renderOffers();return}
+  if(t&&OFFERS){$('#app').innerHTML=stintHtml(def);renderOffers();return}
   $('#app').innerHTML=`<section class="col">
     <div class="pcard">
       <div class="prow">
@@ -1515,14 +1503,12 @@ function renderGame(){
       </div>
       ${t?`<div class="btns">
         <button class="btn primary" id="fast">Transfer dönemine kadar oyna</button>
-        <button class="btn" id="pkTry" type="button">Penaltıyı dene</button>
       </div>`:'<p class="note" style="margin:0">17 yaşındasın. Aşağıdan ilk kulübünü seç.</p>'}
     </div>
     ${P.seasons.slice(LASTN<0?Math.max(0,n-1):Math.min(LASTN,n-1)).reverse().map(s=>seasonCardHtml(s,def)).join('')}
     <button class="btn link" id="reset">Yeni kariyer</button>
   </section>`;
   if($('#fast'))$('#fast').onclick=()=>{autoPlay();window.scrollTo(0,0)};
-  if($('#pkTry'))$('#pkTry').onclick=()=>pkPractice(P.pos);
   $('#reset').onclick=e=>{
     const b=e.currentTarget;
     if(b.dataset.c){clearSave();P=null;OFFERS=null;LASTN=-1;renderStart();return}

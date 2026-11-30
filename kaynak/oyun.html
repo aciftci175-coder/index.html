@@ -273,6 +273,7 @@ body.ev-t2 .card.season .sdet{display:none}body.ev-t2 .evsheet h2{font-size:21px
 body.ev-t3 .pcard{display:none}body.ev-t3 .evsheet .evrow .crest{display:none}
 .sheet.evinline{position:static;margin:0;max-height:none;overflow:visible;border:1px solid var(--amber);border-radius:12px;box-shadow:none;padding:12px 14px;animation:none}
 .evinline .sheet-in{gap:8px;padding:0}body.ev-open .col{gap:0}body.ev-open .pcard{margin-bottom:8px}body.ev-open .card.season{border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}.sheet.evinline{border-top:1px solid var(--line);border-top-left-radius:0;border-top-right-radius:0;margin-top:0}
+.bk{display:grid;gap:10px}.bk h3{font:800 20px var(--display);text-transform:uppercase}.bk .btns{display:flex;gap:8px;flex-wrap:wrap}.bk .btns .btn{flex:1}
 .evsheet .evrow{display:flex;gap:12px;align-items:center}.evtext{margin:0;font-size:15.5px;line-height:1.4;color:var(--chalk)}
 .evch{display:grid;gap:8px}.evbtn{display:grid;gap:2px;text-align:left;background:var(--pitch);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--chalk);font:inherit;cursor:pointer}
 .evbtn:hover,.evbtn:focus-visible{border-color:var(--amber);outline:none}.evbtn b{font:700 17px var(--cond);text-transform:uppercase;letter-spacing:.05em}.evbtn small{color:var(--muted);font-size:12.5px}
@@ -591,6 +592,33 @@ function crest(n,size){
 /* ================= simülasyon ================= */
 let P=null, OFFERS=null;
 const SAVE='futbol-kariyer-yolu.v1';
+/* ================= kayıtları koruma: kalıcı depolama isteği, yedek al / yedekten yükle ================= */
+function askPersist(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}}
+function backupData(){
+  const g=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+  return{v:1,app:'futbol-kariyer-yolu',t:new Date().toISOString(),save:g(SAVE),arch:g('futbol-kariyer-yolu.archive')||[],hof:g('futbol-kariyer-yolu.hof')||[]};
+}
+function doBackup(){
+  const d=new Date(),name='nusi-yedek-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
+  const json=JSON.stringify(backupData()),f=new File([json],name,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Kariyer yedeği'}).catch(()=>{});return 'share'}}catch(e){}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return 'file';
+}
+function doRestore(text){
+  let b;try{b=JSON.parse(text)}catch(e){throw new Error('Dosya okunamadı.')}
+  if(!b||b.app!=='futbol-kariyer-yolu'||!Array.isArray(b.arch))throw new Error('Bu bir kariyer yedeği değil.');
+  const g=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}};
+  const arch=g('futbol-kariyer-yolu.archive',[]),ids=new Set(arch.map(x=>x.id));let add=0;
+  b.arch.forEach(x=>{if(x&&x.id&&!ids.has(x.id)){arch.push(x);ids.add(x.id);add++}});
+  localStorage.setItem('futbol-kariyer-yolu.archive',JSON.stringify(arch.slice(-60)));
+  const hof=g('futbol-kariyer-yolu.hof',[]),seen=new Set(hof.map(x=>JSON.stringify(x)));
+  (b.hof||[]).forEach(x=>{if(!seen.has(JSON.stringify(x))){hof.push(x);add++}});
+  if(hof.length)localStorage.setItem('futbol-kariyer-yolu.hof',JSON.stringify(hof));
+  let cur=false;const ls=load();
+  if(b.save&&b.save.P&&!b.save.P.done&&(!ls||ls.P.done)){try{localStorage.setItem(SAVE,JSON.stringify(b.save));cur=true}catch(e){}}
+  return{add,cur};
+}
+askPersist();
 function save(){try{localStorage.setItem(SAVE,JSON.stringify({P,OFFERS}))}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.P?d:null}catch(e){return null}}
 function clearSave(){try{localStorage.removeItem(SAVE)}catch(e){}}
@@ -1274,9 +1302,19 @@ function renderArchive(){
     <h2 class="sh">Arkadaşlarımın kariyerleri</h2>
     ${fr.length?list(fr):'<p class="note">Arkadaşın kariyerini bitirince "Kariyeri paylaş" ile sana link göndersin. Linki aşağıya yapıştır ya da linke dokun.</p>'}
     <form id="addF" class="addf"><label for="fcode">Arkadaşının kariyer linkini yapıştır</label><div class="addrow"><input id="fcode" placeholder="https://…/nusi/#k=…" autocomplete="off"><button class="btn primary" type="submit">Aç</button></div><small class="err" id="ferr" hidden></small></form>
+    <div class="card bk"><h3>Kayıtlarını koru</h3>
+      <p class="note">Kariyerlerin bu telefonda saklanır ve internet olmadan da açılır. iPhone'da Safari uzun süre açılmazsa site verisini silebilir: oyunu <b>ana ekrana ekle</b> ve ara sıra <b>yedek al</b>.</p>
+      <div class="btns"><button class="btn" id="bkSave">Yedek al</button><button class="btn" id="bkLoad">Yedekten yükle</button></div>
+      <input type="file" id="bkFile" accept=".json,application/json" hidden>
+      <small id="bkmsg" class="note"></small></div>
     <button class="btn" id="home">Ana ekrana dön</button>
     ${a.length>1?'<button class="btn link danger" id="delAll">Tüm arşivi sil</button>':''}
   </section>`;
+  $('#bkSave').onclick=()=>{const r=doBackup();$('#bkmsg').textContent=r==='share'?'Yedeği Dosyalar\'a ya da istediğin yere kaydet.':'Yedek dosyası indirildi.'};
+  $('#bkLoad').onclick=()=>$('#bkFile').click();
+  $('#bkFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+    r.onload=()=>{try{const x=doRestore(String(r.result));renderArchive();const m=$('#bkmsg');if(m)m.textContent=x.add+' kariyer geri yüklendi'+(x.cur?' ve devam eden kariyerin geri geldi.':'.')}catch(err){$('#bkmsg').textContent=err.message}};r.readAsText(f)};
+  try{if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(v=>{const m=$('#bkmsg');if(m&&!m.textContent)m.textContent=v?'Kalıcı depolama açık: tarayıcı kayıtlarını kendiliğinden silmez.':''})}catch(e){}
   $('#addF').onsubmit=e=>{e.preventDefault();const v=$('#fcode').value;if(v.trim())openFriendCode(v,$('#ferr'))};
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
     if(!b.classList.contains('confirm')){document.querySelectorAll('.trash.confirm').forEach(x=>{x.classList.remove('confirm');x.querySelector('span').textContent='Sil'});b.classList.add('confirm');b.querySelector('span').textContent='Emin misin?';return}

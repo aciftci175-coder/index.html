@@ -265,6 +265,13 @@ td.n,th.n{text-align:right}
 .o2txt .meta{font-size:13.5px}
 .offer2 .o2fee{font-size:30px;margin:0}
 .staysal{display:block;font:600 11.5px var(--cond);letter-spacing:.06em;color:var(--muted);margin-top:2px;text-transform:none}
+body.ev-open .pcard .tiles,body.ev-open .pcard .btns,body.ev-open #reset{display:none}
+body.ev-open .pcard{padding:10px 14px;gap:6px}body.ev-open .pcard .ovr{font-size:44px}body.ev-open .pcard .pname{font-size:20px}
+body.ev-open .card.season~.card.season{display:none}
+body.ev-open .card.season{padding:10px 14px;gap:4px}body.ev-open .card.season .moment{font-size:22px}
+body.ev-t2 .card.season .sdet{display:none}body.ev-t2 .evsheet h2{font-size:21px}body.ev-t2 .evtext{font-size:14px}body.ev-t2 .evbtn{padding:8px 12px}body.ev-t2 .evbtn small{display:none}
+body.ev-t3 .pcard{display:none}body.ev-t3 .evsheet .evrow .crest{display:none}
+.evsheet{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 .evsheet .evrow{display:flex;gap:12px;align-items:center}.evtext{margin:0;font-size:15.5px;line-height:1.4;color:var(--chalk)}
 .evch{display:grid;gap:8px}.evbtn{display:grid;gap:2px;text-align:left;background:var(--pitch);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--chalk);font:inherit;cursor:pointer}
 .evbtn:hover,.evbtn:focus-visible{border-color:var(--amber);outline:none}.evbtn b{font:700 17px var(--cond);text-transform:uppercase;letter-spacing:.05em}.evbtn small{color:var(--muted);font-size:12.5px}
@@ -783,37 +790,37 @@ const EVENTS=[
   {l:'Sessizce çalış',d:'Güvenli, küçük gelişim',r:c=>({txt:'Antrenmanlarda fazla mesai yaptın.',ovr:.4})},
   {l:'Menajerini devreye sok',d:'Risk: basına sızabilir',r:c=>R()<.5?{txt:'Menajerin işi çözdü, hoca seni görmeye başladı.',rel:1.5}:{txt:'Haber basına sızdı, soyunma odası gerildi.',form:-.6}}]},
  {id:'derby',w:3,cond:c=>true,t:'Derbi haftası',x:c=>`Şehir derbisi geliyor ve tribünler sana bakıyor. Nasıl bir sezon geçireceksin?`,ch:[
-  {l:'Her şeyi ver',d:'Büyük performans, sakatlık riski',r:c=>({txt:'Derbide sahanın en hırslı oyuncusuydun.',form:1,inj:.1})},
+  {l:'Her şeyi ver',d:'Büyük performans, sakatlık riski',r:c=>({txt:'Derbide sahanın en hırslı oyuncusuydun.',form:1,inj:.1,news:[`${surname()} derbide sahaya damga vurdu`,`${c.club} taraftarı büyük coşkuda.`]})},
   {l:'Soğukkanlı kal',d:'Dengeli, güvenli',r:c=>({txt:'Sakin kaldın, takım düzenini bozmadın.',form:.3})}]},
  {id:'social',w:2,cond:c=>true,t:'Sosyal medya fırtınası',x:c=>`Bir taraftar videosu viral oldu ve herkes senden yanıt bekliyor.`,ch:[
-  {l:'Esprili yanıt ver',d:'Risk: ters tepebilir',r:c=>R()<.6?{txt:'Takipçi sayın patladı, sponsorlar aramaya başladı.',bonus:.06}:{txt:'Espri ters tepti, taraftarlar kızdı.',form:-.5}},
+  {l:'Esprili yanıt ver',d:'Risk: ters tepebilir',r:c=>R()<.6?{txt:'Takipçi sayın patladı, sponsorlar aramaya başladı.',bonus:.06,news:[`Sosyal medyada ${surname()} fırtınası: takipçi sayısı uçtu`,`Markalar kapısına dizildi.`]}:{txt:'Espri ters tepti, taraftarlar kızdı.',form:-.5}},
   {l:'Görmezden gel',d:'Güvenli',r:c=>({txt:'Fırtına kendiliğinden dindi, sen sahaya odaklandın.',form:.2})}]},
  {id:'extra',w:2,cond:c=>c.age<=29,t:'Ekstra antrenman',x:c=>`Antrenörün sana özel bir bireysel çalışma programı önerdi.`,ch:[
   {l:'Kabul et',d:'Gelişim artar, sakatlık riski de',r:c=>({txt:'Programı kusursuz uyguladın, oyunun gelişti.',ovr:.7,inj:.1})},
   {l:'Dinlen',d:'Tazelen, formda kal',r:c=>({txt:'Tazelenmiş bir şekilde sezona girdin.',form:.5})}]},
  {id:'sponsor',w:2,cond:c=>c.avg>=6.9,t:'Sponsor teklifi',x:c=>`Büyük bir spor markası seninle özel bir reklam anlaşması istiyor.`,ch:[
-  {l:'İmzala',d:'Ek gelir, dikkat dağılabilir',r:c=>({txt:'Çekimler yoğundu ama cüzdanın doldu.',bonus:.12,form:-.3})},
+  {l:'İmzala',d:'Ek gelir, dikkat dağılabilir',r:c=>({txt:'Çekimler yoğundu ama cüzdanın doldu.',bonus:.12,form:-.3,news:[`Reklam yüzü oldu: ${surname()}, dev markayla anlaştı`,`Sözleşmenin değeri kulislerde konuşuluyor.`]})},
   {l:'Reddet',d:'Odağını koru',r:c=>({txt:'Tamamen futbola odaklandın.',form:.4})}]},
  {id:'raise',w:2,cond:c=>c.avg>=7.4,t:'Zam zamanı',x:c=>`Müthiş bir sezonun ardından ${c.club} yönetimi seni takdir ediyor.`,ch:[
-  {l:'Zam iste',d:'Risk: yönetimi kızdırabilirsin',r:c=>R()<.6?{txt:'Yönetim kabul etti, maaşın arttı.',wage:1.15}:{txt:'Yönetim sert çıktı, ortam gerildi.',form:-.5}},
+  {l:'Zam iste',d:'Risk: yönetimi kızdırabilirsin',r:c=>R()<.6?{txt:'Yönetim kabul etti, maaşın arttı.',wage:1.15,news:[`${c.club} yönetimi kesenin ağzını açtı: ${surname()} için yeni sözleşme`,`Maaşta büyük artış.`]}:{txt:'Yönetim sert çıktı, ortam gerildi.',form:-.5}},
   {l:'Memnun ol',d:'Küçük zam, huzurlu sezon',r:c=>({txt:'Sadakatin takdir edildi.',wage:1.04,form:.3})}]},
  {id:'bigclub',w:2,cond:c=>c.ovr>=80&&c.avg>=7.2,t:'Dev kulüp ilgisi',x:c=>`Basında "dev bir kulüp seni istiyor" haberleri çıktı.`,ch:[
-  {l:'Kulübe bağlı kal',d:'Taraftar sevgisi ve küçük zam',r:c=>({txt:'Taraftar seni tezahüratlarla ödüllendirdi.',form:.4,wage:1.05})},
+  {l:'Kulübe bağlı kal',d:'Taraftar sevgisi ve küçük zam',r:c=>({txt:'Taraftar seni tezahüratlarla ödüllendirdi.',form:.4,wage:1.05,news:[`${surname()} sözünü tuttu: ${c.club} ile yola devam`,`Dev kulüplerin teklifleri geri çevrildi.`]})},
   {l:'Menajerine gaz ver',d:'Risk: huzursuzluk yaratabilir',r:c=>R()<.5?{txt:'Pazarlık işe yaradı, maaşın yükseldi.',wage:1.1}:{txt:'Kulüp tavır aldı, sezon gergin başladı.',form:-.6}}]},
  {id:'kid',w:2,cond:c=>c.age>=28,t:'Akademiden genç yıldız',x:c=>`${c.club} akademisinden parlak bir genç, seninle aynı mevkide yükseliyor.`,ch:[
-  {l:'Mentorluk yap',d:'Soyunma odası seni sever',r:c=>({txt:'Genç yıldızla iyi anlaştınız, takım kenetlendi.',form:.4})},
+  {l:'Mentorluk yap',d:'Soyunma odası seni sever',r:c=>({txt:'Genç yıldızla iyi anlaştınız, takım kenetlendi.',form:.4,news:[`${surname()} genç yıldıza abilik yapıyor`,`${c.club} soyunma odasında örnek birliktelik.`]})},
   {l:'Yerini kaptırma',d:'Rekabet seni zinde tutar',r:c=>({txt:'Yerini kimseye bırakmadın.',rel:1,ovr:.2})}]},
  {id:'coach',w:2,cond:c=>true,t:'Teknik direktör değişti',x:c=>`${c.club} yeni bir teknik direktörle anlaştı; farklı bir oyun sistemi istiyor.`,ch:[
   {l:'Yeni sisteme uyum sağla',d:'Risk: uyum süreci zor olabilir',r:c=>R()<.7?{txt:'Yeni hocanın gözdesi oldun.',rel:1,form:.3}:{txt:'Uyum süreci zor geçti.',form:-.3}},
   {l:'Kendi oyununu oyna',d:'Değişmeden devam',r:c=>({txt:'Kendi tarzından ödün vermedin.',form:.1})}]},
  {id:'ex',w:4,cond:c=>!!c.ex,t:'Eski kulüple karşılaşma',x:c=>`${c.ex} ile karşılaşıyorsun. Tribünler seni yuhalamaya hazır.`,ch:[
-  {l:'Golle cevap ver',d:'Risk: baskı fazla gelebilir',r:c=>R()<.45?{txt:'Gol attın ve tribünü susturdun.',form:1}:{txt:'Baskıya yenildin, maç içinde kayboldun.',form:-.6}},
+  {l:'Golle cevap ver',d:'Risk: baskı fazla gelebilir',r:c=>R()<.45?{txt:'Gol attın ve tribünü susturdun.',form:1,news:[`${surname()} eski takımına gol attı, tribün sustu`,`${c.ex} karşısında unutulmaz gece.`]}:{txt:'Baskıya yenildin, maç içinde kayboldun.',form:-.6,news:[`${surname()} eski kulübüne karşı sönük kaldı`,`${c.ex} taraftarı yuhaladı.`]}},
   {l:'Saygı göster',d:'Olgun davranış',r:c=>({txt:'Eski taraftarı alkışladın, sahadaki ilk gün hissi geri geldi.',form:.2})}]},
  {id:'fight',w:1,cond:c=>true,t:'Antrenmanda gerginlik',x:c=>`Antrenmanda bir takım arkadaşınla tartıştın, soyunma odası ikiye bölündü.`,ch:[
   {l:'Özür dile',d:'Barışçıl çözüm',r:c=>({txt:'Barıştınız, takım havası düzeldi.',form:.2})},
-  {l:'Haklı çık',d:'Risk: ortamı bozabilir',r:c=>R()<.5?{txt:'Hoca seni haklı buldu, sözün geçti.',rel:1}:{txt:'Soyunma odası sana sırt çevirdi.',form:-.5}}]},
+  {l:'Haklı çık',d:'Risk: ortamı bozabilir',r:c=>R()<.5?{txt:'Hoca seni haklı buldu, sözün geçti.',rel:1}:{txt:'Soyunma odası sana sırt çevirdi.',form:-.5,news:[`Soyunma odasında gerilim: ${surname()} ve takım arkadaşı tartıştı`,`${c.club} cephesinde ortam karıştı.`]}}]},
  {id:'chant',w:2,cond:c=>c.rank<=3||c.avg>=7.3,t:'Tribünün şarkısı',x:c=>`${c.club} taraftarı sana özel bir tezahürat besteledi.`,ch:[
-  {l:'Teşekkür et',d:'Moral yüksek',r:c=>({txt:'Tribün seni şarkıyla selamladı, moralin tavan yaptı.',form:.5,bonus:.02})}]}
+  {l:'Teşekkür et',d:'Moral yüksek',r:c=>({txt:'Tribün seni şarkıyla selamladı, moralin tavan yaptı.',form:.5,bonus:.02,news:[`${c.club} tribününden ${surname()} için özel tezahürat`,`Taraftar yıldızına sahip çıkıyor.`]})}]}
 ];
 function eventDue(){
   if(P.ev)return true;
@@ -823,6 +830,12 @@ function eventDue(){
   let r=R()*pool.reduce((a,e)=>a+e.w,0),e=pool[0];for(const x of pool){r-=x.w;if(r<=0){e=x;break}}
   P.ev={id:e.id};save();return true;
 }
+function fitEv(sh){
+  const B=document.body;B.classList.add('sheet-open','ev-open');B.classList.remove('ev-t2','ev-t3');window.scrollTo(0,0);
+  const over=()=>{const c=document.querySelector('.card.season')||document.querySelector('.pcard');return !!c&&c.getBoundingClientRect().bottom+8>window.innerHeight-sh.offsetHeight};
+  if(over())B.classList.add('ev-t2');if(over())B.classList.add('ev-t3');
+  B.style.paddingBottom=sh.offsetHeight+'px';
+}
 function renderEvent(){
   closeSheet();const d=EVENTS.find(e=>e.id===(P.ev||{}).id);if(!d){P.ev=null;save();return}
   const c=ctxNow(),Y=2026+P.seasons.length;
@@ -831,13 +844,15 @@ function renderEvent(){
     <div class="shtop"><h2>${esc(d.t)}</h2><span class="eyebrow">Sezon olayı · ${Y}/${String(Y+1).slice(2)}</span></div>
     <div class="evrow">${crest(P.team.n,44)}<p class="evtext">${esc(d.x(c))}</p></div>
     <div class="evch">${d.ch.map((o,i)=>`<button class="evbtn" data-ch="${i}"><b>${esc(o.l)}</b><small>${esc(o.d)}</small></button>`).join('')}</div></div>`;
-  document.body.appendChild(sh);document.body.classList.add('sheet-open');document.body.style.paddingBottom=sh.offsetHeight+'px';ov=sh;
+  document.body.appendChild(sh);ov=sh;fitEv(sh);window.onresize=()=>fitEv(sh);
   sh.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{
     const o=d.ch[+b.dataset.ch],r=o.r(c);
     if(r.ovr)P.ovr=Math.min(P.pot,P.ovr+r.ovr);
     if(r.wage)P.wage=(P.wage||(P.moves[P.moves.length-1]||{}).sal||.2)*r.wage;
     P.mod={form:r.form||0,rel:r.rel||0,inj:r.inj||0,bonus:r.bonus||0};
-    P.evNote={t:d.t,c:o.l,r:r.txt};P.ev=null;save();
+    P.evNote={t:d.t,c:o.l,r:r.txt};P.ev=null;
+    if(r.news){const Y2=2027+P.seasons.length;addNews(Y2,r.news[0],r.news[1],5,P.team.n);if(R()<.3)P.evPop={h:r.news[0],s:r.news[1],club:P.team.n,date:pick2(['Eylül','Ekim','Kasım'])+' '+(Y2-1)}}
+    save();
     const chips=[];
     if(r.form>0)chips.push(['up','Sezon performansı ↑']);if(r.form<0)chips.push(['down','Sezon performansı ↓']);
     if(r.rel>0)chips.push(['up','Forma şansı ↑']);if(r.ovr)chips.push(['up','Gelişim +'+r.ovr.toFixed(1).replace('.',',')]);
@@ -847,13 +862,13 @@ function renderEvent(){
       <div class="shtop"><h2>${esc(d.t)}</h2><span class="eyebrow">Kararın: ${esc(o.l)}</span></div>
       <div class="evres"><p class="evtext">${esc(r.txt)}</p><div class="evchips">${chips.map(x=>`<span class="evchip ${x[0]}">${x[1]}</span>`).join('')}</div>
       <button class="btn primary" id="evgo">Sezona devam</button></div>`;
-    document.body.style.paddingBottom=sh.offsetHeight+'px';
-    document.getElementById('evgo').onclick=()=>{closeSheet();autoPlay(true);window.scrollTo(0,0)};
+    fitEv(sh);
+    document.getElementById('evgo').onclick=()=>{closeSheet();const n=P.evPop;P.evPop=null;save();if(n)showNews(n,()=>{autoPlay(true);window.scrollTo(0,0)});else{autoPlay(true);window.scrollTo(0,0)}};
   });
 }
 /* --- gazete manşetleri --- */
 const PAPER='Spor Postası';
-function addNews(y,h,s,p,club){(P.news=P.news||[]).push({y,h,s,p,club})}
+function addNews(y,h,s,p,club){const it={y,h,s,p,club};(P.news=P.news||[]).push(it);return it}
 function transferNews(o,Y){
   const sn=surname(),first=!!o.start;
   const h=first?pick2([`${sn} profesyonelliğe ${o.n} ile adım attı`,`Yeni yetenek: ${sn}, ${o.n} formasını giydi`,`${o.n} kapıdan içeri aldı: ${sn} resmen imzada`])
@@ -874,14 +889,15 @@ function seasonNews(s){
   if(s.goals>=30)c.push([4,`${sn} durmuyor: sezonda ${s.goals} gol!`,`${s.club} taraftarı büyük coşkuda.`]);
   if(s.avg<6.3&&s.apps>=10)c.push([3,`Eleştiri yağmuru: ${sn} formunu arıyor`,`Ortalama puan ${String(s.avg).replace('.',',')}. Taraftarlar sabırsız.`]);
   if(!c.length)return;c.sort((a,b)=>b[0]-a[0]);
-  addNews(s.endY,c[0][1],c[0][2],c[0][0],s.club);
+  const it=addNews(s.endY,c[0][1],c[0][2],c[0][0],s.club);
+  if(c[0][0]>=8&&s.bdo!==1&&R()<.6)it.pop=1;
 }
-function showNews(n,cb){
-  closeSheet();
+function showNews(n,cb,keep){
+  if(!keep)closeSheet();
   const d=document.createElement('div');d.className='news-ov';d.setAttribute('role','dialog');d.setAttribute('aria-label','Gazete manşeti');
   d.innerHTML=`<div class="paper"><div class="pmast"><span>${PAPER}</span><small>${esc(n.date)}</small></div>
-    <div class="pimg">${crest(n.club,88)}</div><h2>${esc(n.h)}</h2><p>${esc(n.s)}</p><button class="btn primary" id="newsgo">Devam</button></div>`;
-  document.body.appendChild(d);document.getElementById('newsgo').onclick=()=>{d.remove();cb()};
+    <div class="pimg">${crest(n.club,88)}</div><h2>${esc(n.h)}</h2><p>${esc(n.s)}</p><button class="btn primary">Devam</button></div>`;
+  document.body.appendChild(d);d.querySelector('button').onclick=()=>{d.remove();cb()};
 }
 function clipsHtml(Q){
   const L=(Q.news||[]);if(!L.length)return '';
@@ -1463,8 +1479,11 @@ function renderGame(){
   };
   if(OFFERS)renderOffers();else if(P.ev)renderEvent();
 }
-function autoPlay(keep){const from=P.seasons.length;if(!keep)LASTN=from;do{if(eventDue())break;playSeason()}while(!OFFERS&&!P.done);renderGame();queueBallonDor(P.seasons.slice(from))}
-function closeSheet(){document.querySelectorAll('.overlay,.sheet').forEach(o=>o.remove());document.body.style.paddingBottom='';document.body.classList.remove('tight','tighter','sheet-open')}
+function autoPlay(keep){const from=P.seasons.length;if(!keep)LASTN=from;do{if(eventDue())break;playSeason()}while(!OFFERS&&!P.done);renderGame();queueBallonDor(P.seasons.slice(from));
+  // büyük sezon haberi: her kariyerde değil, yalnızca önemli başarılarda ve ara sıra açılır
+  const nw=(P.news||[]).find(n=>n.pop&&!n.shown);
+  if(nw&&!P.ev&&P.seasons.slice(from).every(x=>x.bdo!==1)){nw.shown=1;save();setTimeout(()=>showNews({h:nw.h,s:nw.s,club:nw.club,date:'Mayıs '+nw.y},()=>{},true),450)}}
+function closeSheet(){document.querySelectorAll('.overlay,.sheet').forEach(o=>o.remove());document.body.style.paddingBottom='';document.body.classList.remove('tight','tighter','sheet-open','ev-open','ev-t2','ev-t3')}
 function renderOffers(){
   closeSheet();
   const first=!P.team,Y=2026+P.seasons.length;

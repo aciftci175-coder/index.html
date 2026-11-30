@@ -773,33 +773,109 @@ function pkPlan(c){
   }
   return{tx,ty,ds,hx,hy,sx};
 }
-// eklemli kaleci: bacak, kol, gövde, eldiven ayrı oynar
-function pkKeeperBuild(g,gl){
-  const NS='http://www.w3.org/2000/svg',K={g},mk=(n,w,col)=>{const l=document.createElementNS(NS,'line');l.setAttribute('stroke',col);l.setAttribute('stroke-width',w);l.setAttribute('stroke-linecap','round');g.appendChild(l);K[n]=l},
-    ci=(n,r,f)=>{const e=document.createElementNS(NS,'circle');e.setAttribute('r',r);e.setAttribute('fill',f);g.appendChild(e);K[n]=e};
-  const sk='#d7a581',sh='#1d232c',jc=gl[0];
-  mk('aTu',8,jc);mk('aTf',7,jc);ci('gT',5.8,'#f4f4f4');
-  mk('lTt',9.5,sh);mk('lTs',7,jc);ci('bT',4.6,'#111');
-  mk('torso',22,jc);mk('belt',21,sh);K.belt.setAttribute('stroke-linecap','butt');
-  mk('lLt',9.5,sh);mk('lLs',7,jc);ci('bL',4.6,'#111');
-  ci('head',8.5,sk);const hr=document.createElementNS(NS,'path');hr.setAttribute('fill','#2a1d12');g.appendChild(hr);K.hair=hr;
-  mk('aLu',8,jc);mk('aLf',7,jc);ci('gL',6.2,'#f4f4f4');
+function pkMix(h,t,a){h=String(h||'#888888');if(h.length===4)h='#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3];const n=parseInt(h.slice(1),16),m=v=>Math.round(v+(t-v)*a).toString(16).padStart(2,'0');return '#'+m(n>>16)+m((n>>8)&255)+m(n&255)}
+const PK_SKIN=[['#e2b48d','#c4936b'],['#c98f64','#a06c46'],['#8f5d3d','#6d4128'],['#f0c9a6','#d3a47e']],PK_HAIR=['#231710','#4b3220','#141414','#7b5a2e','#2b2b2b'];
+function pkKicker(kc,numc,c){
+  const nm=String((typeof P!=='undefined'&&P&&P.name)||'').trim(),sur=(nm.split(/\s+/).pop()||'').toLocaleUpperCase('tr-TR').slice(0,9),hs=[...nm].reduce((a,ch)=>a*31+ch.charCodeAt(0)>>>0,7);
+  const [sk,sd]=PK_SKIN[hs%PK_SKIN.length],hr=PK_HAIR[(hs>>3)%PK_HAIR.length];
+  const j0=kc[0],jl=pkMix(j0,255,.22),jd=pkMix(j0,0,.38),s0=kc[1],sl=pkMix(s0,255,.2),sdk=pkMix(s0,0,.4);
+  const leg=x=>`<path d="M${x-9} 372H${x+9}C${x+9} 388 ${x+7} 398 ${x+6.5} 406C${x+9} 414 ${x+7} 422 ${x+4.5} 428H${x-4.5}C${x-7} 422 ${x-9} 414 ${x-6.5} 406C${x-7} 398 ${x-9} 388 ${x-9} 372Z" fill="url(#kcSk)"/>
+   <path d="M${x-3} 380C${x-4} 392 ${x-3.5} 402 ${x-4} 410" stroke="#fff" stroke-opacity=".18" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+   <path d="M${x-6.8} 410C${x-8.2} 416 ${x-7.2} 424 ${x-5} 430H${x+5}C${x+7.2} 424 ${x+8.2} 416 ${x+6.8} 410Z" fill="url(#kcSo)"/>
+   <path d="M${x-7} 413H${x+7}M${x-6.6} 417H${x+6.6}" stroke="${j0}" stroke-width="1.6" opacity=".9"/><path d="M${x-6.8} 410H${x+6.8}" stroke="${sdk}" stroke-width="1.4"/>
+   <path d="M${x-8} 429Q${x-10.5} 437 ${x-7} 440H${x+9}Q${x+11} 434 ${x+6} 429Z" fill="#14171b"/><path d="M${x-7} 438.4H${x+9}" stroke="#e9edf0" stroke-width="1.4" opacity=".75"/><path d="M${x-5} 431.5Q${x} 430.6 ${x+4} 432.2" stroke="#4a525c" stroke-width="1.2" fill="none"/>`;
+  const arm=(x,sg)=>`<path d="M${x} 311C${x+sg*8} 312 ${x+sg*10} 322 ${x+sg*9} 331L${x+sg*-1.5} 333C${x+sg*-1.8} 324 ${x+sg*-2} 316 ${x} 311Z" fill="${j0}"/>
+   <path d="M${x+sg*1} 313C${x+sg*5} 315 ${x+sg*6} 322 ${x+sg*5.6} 328" stroke="${jl}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".7"/><path d="M${x+sg*-1.5} 331L${x+sg*9} 329.5L${x+sg*8.6} 333.5L${x+sg*-1.8} 335Z" fill="${s0}"/>
+   <path d="M${x+sg*0.2} 335C${x+sg*0} 344 ${x+sg*0.6} 351 ${x+sg*1.6} 356H${x+sg*8.2}C${x+sg*9} 350 ${x+sg*9.2} 343 ${x+sg*8.6} 335Z" fill="url(#kcSk)"/>
+   <ellipse cx="${x+sg*4.9}" cy="358" rx="4.6" ry="4.9" fill="${sk}"/><path d="M${x+sg*2} 356.5Q${x+sg*4.8} 361 ${x+sg*7.8} 356.5" stroke="${sd}" stroke-width="1" fill="none"/>`;
+  return `<g id="pkP" transform="translate(0 0)">
+   <defs><linearGradient id="kcSk" x1="0" x2="1"><stop offset="0" stop-color="${sk}"/><stop offset="1" stop-color="${sd}"/></linearGradient>
+    <linearGradient id="kcSo" x1="0" x2="1"><stop offset="0" stop-color="${sl}"/><stop offset=".6" stop-color="${s0}"/><stop offset="1" stop-color="${sdk}"/></linearGradient>
+    <linearGradient id="kcJe" x1="0" x2="1"><stop offset="0" stop-color="${jl}"/><stop offset=".5" stop-color="${j0}"/><stop offset="1" stop-color="${jd}"/></linearGradient>
+    <linearGradient id="kcSh" x1="0" x2="1"><stop offset="0" stop-color="${sl}"/><stop offset=".55" stop-color="${s0}"/><stop offset="1" stop-color="${sdk}"/></linearGradient>
+    <radialGradient id="kcHd" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="${hr}" stop-opacity=".9"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient></defs>
+   <ellipse cx="129" cy="439" rx="40" ry="5.5" fill="#000" opacity=".34"/>
+   <g id="pkLL" transform="rotate(0 119 372)">${leg(119)}</g><g id="pkRL" transform="rotate(0 139 372)">${leg(139)}</g>
+   <path d="M108 354H150L153.5 396H131L129 381L127 396H104.5Z" fill="url(#kcSh)"/>
+   <path d="M108 354H150" stroke="${sdk}" stroke-width="2.4"/><path d="M106.4 372L104.6 396M151.6 372L153.4 396" stroke="${j0}" stroke-width="2" opacity=".85"/>
+   <path d="M129 381L127.4 396M129 381L130.6 396" stroke="#000" stroke-opacity=".22" stroke-width="1.2"/>
+   <path d="M114 366C118 372 121 380 120 390M144 366C140 372 137 380 138 390" stroke="#000" stroke-opacity=".12" stroke-width="2" fill="none"/>
+   <g id="pkLA" transform="rotate(0 105 312)">${arm(105,-1)}</g><g id="pkRA" transform="rotate(0 153 312)">${arm(153,1)}</g>
+   <path d="M104 316C103 307 108 302 117 301.4L141 301.4C150 302 155 307 154 316L151 342C150 349 149 354 147.5 358L110.5 358C109 354 108 349 107 342Z" fill="url(#kcJe)"/>
+   <path d="M110 322C112 336 111.4 346 110.6 356M148 322C146 336 146.6 346 147.4 356" stroke="#000" stroke-opacity=".13" stroke-width="2.4" fill="none"/>
+   <path d="M116 312C124 318 134 318 142 312" stroke="#000" stroke-opacity=".12" stroke-width="2.4" fill="none"/>
+   <path d="M117 302C122 309 136 309 141 302" fill="${s0}" opacity=".95"/><path d="M118 302.4C122.6 308 135.4 308 140 302.4" stroke="${sdk}" stroke-width="1" fill="none"/>
+   <text x="129" y="318" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="9.4" letter-spacing=".9" fill="${numc}" opacity=".92">${esc(sur)}</text>
+   <text x="129" y="344" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="900" font-size="29" fill="${numc}">${c.gk?'7':'10'}</text>
+   <path d="M123 296H135V306C133 309 125 309 123 306Z" fill="${sd}"/><path d="M120.6 296.6Q129 300.6 137.4 296.6L136 294.4Q129 297.6 122 294.4Z" fill="${hr}"/>
+   <ellipse cx="115.6" cy="289.6" rx="2.9" ry="4.4" fill="${sk}"/><ellipse cx="142.4" cy="289.6" rx="2.9" ry="4.4" fill="${sd}"/>
+   <path d="M115.4 286C115.4 274 121 270.6 129 270.6C137 270.6 142.6 274 142.6 286C142.6 292 140 295 137.4 296.6L120.6 296.6C118 295 115.4 292 115.4 286Z" fill="${hr}"/>
+   <path d="M114.4 288C113.6 275.6 120.4 269.4 129 269.4C137.6 269.4 144.4 275.6 143.6 288C142.4 283 140 281 137 280.4C133 283 125 283 121 280.4C118 281 115.6 283 114.4 288Z" fill="${hr}"/>
+   <path d="M114.4 288C113.6 275.6 120.4 269.4 129 269.4C137.6 269.4 144.4 275.6 143.6 288C142.4 283 140 281 137 280.4C133 283 125 283 121 280.4C118 281 115.6 283 114.4 288Z" fill="url(#kcHd)" opacity=".5"/>
+   <path d="M118 276C122 272.4 128 271.4 134 272.4M117 280.6C122 277 129 276.4 138 278.4" stroke="#fff" stroke-opacity=".12" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  </g>`;
+}
+// eklemli kaleci: tüm uzuvlar ince/kalın uçlu, gölgeli şekillerle çizilir
+function pkLimb(a,r1,b,r2){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,f=v=>v.toFixed(1);
+  return `M${f(a[0]+nx*r1)} ${f(a[1]+ny*r1)}L${f(b[0]+nx*r2)} ${f(b[1]+ny*r2)}A${r2} ${r2} 0 0 0 ${f(b[0]-nx*r2)} ${f(b[1]-ny*r2)}L${f(a[0]-nx*r1)} ${f(a[1]-ny*r1)}A${r1} ${r1} 0 0 0 ${f(a[0]+nx*r1)} ${f(a[1]+ny*r1)}Z`}
+function pkKeeperBuild(g,gl,seed){
+  const NS='http://www.w3.org/2000/svg',K={g},A=(t,at,par)=>{const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);(par||g).appendChild(e);return e};
+  const jc=gl[0],jd=pkMix(jc,0,.4),jl=pkMix(jc,255,.3),ac=gl[1],sh='#262d37',shl='#414b59',[sk,sd]=PK_SKIN[Math.floor((seed||.3)*PK_SKIN.length)%PK_SKIN.length],hr=PK_HAIR[Math.floor(((seed||.3)*97)%PK_HAIR.length)];
+  const df=A('defs',{});
+  const gr=(id,c0,c1,c2)=>{const l=A('linearGradient',{id,x1:0,x2:1},df);A('stop',{offset:0,'stop-color':c0},l);A('stop',{offset:.55,'stop-color':c1},l);A('stop',{offset:1,'stop-color':c2},l)};
+  gr('kkJ',jl,jc,jd);gr('kkS',shl,sh,'#161b22');gr('kkK',pkMix(sk,255,.12),sk,sd);
+  const rg=A('radialGradient',{id:'kkG',cx:.35,cy:.3,r:.85},df);A('stop',{offset:0,'stop-color':'#ffffff'},rg);A('stop',{offset:1,'stop-color':'#bfc7cd'},rg);
+  const limb=(n,fill,ol)=>{K[n]=A('path',{fill,stroke:ol,'stroke-width':.9,'stroke-linejoin':'round'});K[n+'h']=A('path',{fill:'#fff','fill-opacity':.2})};
+  // arka kol, arka bacak
+  limb('aTu',jc,jd);limb('aTf',jc,jd);K.gT=A('g',{});
+  limb('lTt','url(#kkK)',sd);limb('lTh','url(#kkS)','#1c222a');limb('lTs',jc,jd);K.bT=A('g',{});
+  // gövde (sabit), şort
+  const tor=A('g',{});
+  A('path',{d:'M-13 -28C-13 -33 -8 -35 0 -35C8 -35 13 -33 13 -28L11 -1C10 1 8 3 5 3H-5C-8 3 -10 1 -11 -1Z',fill:'url(#kkJ)',stroke:jd,'stroke-width':.9},tor);
+  A('path',{d:'M-11.5 -15H11.5L11 -10H-11Z',fill:ac,opacity:.8},tor);
+  A('path',{d:'M-9 -29C-6 -22 -5 -10 -6 -2M9 -29C6 -22 5 -10 6 -2',stroke:'#000','stroke-opacity':.13,'stroke-width':2,fill:'none'},tor);
+  A('path',{d:'M-5 -35C-3 -29 3 -29 5 -35',fill:ac,opacity:.95},tor);A('circle',{cx:-6,cy:-23,r:2.1,fill:ac,opacity:.9},tor);A('rect',{x:2,y:-24,width:5,height:1.4,rx:.7,fill:'#fff',opacity:.5},tor);
+  A('path',{d:'M-11 -2H11L12 11H1.2L0 5L-1.2 11H-12Z',fill:'url(#kkS)',stroke:'#12161c','stroke-width':.8},tor);
+  A('path',{d:'M-11.4 2L-11.8 10M11.4 2L11.8 10',stroke:ac,'stroke-width':1.6,opacity:.9},tor);
+  // ön bacak
+  limb('lLt','url(#kkK)',sd);limb('lLh','url(#kkS)','#1c222a');limb('lLs',jc,jd);K.bL=A('g',{});
+  // baş
+  K.neck=A('path',{fill:sd});
+  K.hd=A('g',{});
+  A('ellipse',{cx:-8.2,cy:1.2,rx:2,ry:3.2,fill:sd},K.hd);A('ellipse',{cx:8.2,cy:1.2,rx:2,ry:3.2,fill:sd},K.hd);
+  A('path',{d:'M-8 -1C-8 -8.5 -4.4 -10.6 0 -10.6C4.4 -10.6 8 -8.5 8 -1C8 5 5.6 8.6 0 9.2C-5.6 8.6 -8 5 -8 -1Z',fill:'url(#kkK)'},K.hd);
+  A('path',{d:'M-8.6 -2C-9.2 -9.4 -4.6 -12 0 -12C4.6 -12 9.2 -9.4 8.6 -2C7.4 -5.4 4 -6.8 0 -6.8C-4 -6.8 -7.4 -5.4 -8.6 -2Z',fill:hr},K.hd);
+  K.eyes=A('g',{},K.hd);
+  for(const x of [-3.2,3.2]){A('ellipse',{cx:x,cy:0,rx:1.9,ry:1.3,fill:'#fff'},K.eyes);A('circle',{cx:x,cy:.1,r:.95,fill:'#2b1d14'},K.eyes);A('path',{d:`M${x-2.4} -2.4Q${x} -3.4 ${x+2.4} -2.4`,stroke:hr,'stroke-width':.9,fill:'none'},K.eyes)}
+  A('path',{d:'M-.6 1.2Q0 3.6 .8 3.8',stroke:sd,'stroke-width':.8,fill:'none'},K.hd);K.mouth=A('path',{d:'M-2.4 5.6Q0 6.6 2.4 5.6',stroke:'#7a3a2c','stroke-width':.9,fill:'none'},K.hd);
+  // ön kol + eldiven
+  limb('aLu',jc,jd);limb('aLf',jc,jd);K.gL=A('g',{});
+  const glove=gp=>{A('path',{d:'M-3.6 3.6C-4.6 -1 -5.4 -3.6 -4.4 -6.4C-3.8 -8 -2.4 -7.6 -2.2 -6C-2 -8.4 -.4 -9.2 .6 -8C.8 -9.6 2.6 -9.6 3 -8C3.6 -9 5 -8.2 4.8 -6.4C5.6 -3.4 5 .6 3.8 3.6Z',fill:'url(#kkG)',stroke:'#8d979f','stroke-width':.8,'stroke-linejoin':'round'},gp);
+    A('path',{d:'M-2.2 -5.8V-1M.6 -7V-1.4M3 -6.4V-1',stroke:'#98a2aa','stroke-width':.7,fill:'none'},gp);A('rect',{x:-4.4,y:3,width:8.8,height:4,rx:1.4,fill:ac,stroke:'#0003','stroke-width':.6},gp)};
+  glove(A('g',{class:'gi'},K.gT));glove(A('g',{class:'gi'},K.gL));
+  const boot=bp=>{A('path',{d:'M-6.6 -2.4C-6.6 -4.4 -3.4 -5 0 -5C3.4 -5 6.6 -4.4 6.6 -2.4C7.4 .6 6.6 3.4 4 4.2H-4C-6.6 3.4 -7.4 .6 -6.6 -2.4Z',fill:'#171a1f'},bp);A('path',{d:'M-5 3.4H5',stroke:'#e8ecef','stroke-width':1.3,opacity:.8},bp);A('path',{d:'M-3.6 -3C-1 -3.9 1.6 -3.9 3.6 -3',stroke:'#59616b','stroke-width':.9,fill:'none'},bp)};
+  boot(K.bT);boot(K.bL);
   return K}
 function pkKeeperSet(K,o){
   const s=o.s||1,e=o.e||0,cr=o.cr||0,sw=o.sw||0,L=(a,b)=>a+(b-a)*e;
   K.g.setAttribute('transform',`translate(${180+(o.tx||0)} ${205+(o.ty||0)+cr}) rotate(${o.th||0})`);
-  const P={neck:[s*L(0,2),-28],head:[s*L(0,3),-40],
-    shL:[s*9,-24],elL:[s*L(18,9),L(-17-sw*3,-42)],hdL:[s*L(24,8),L(-7+sw*4,-58)],
-    shT:[-s*9,-24],elT:[-s*L(18,-3),L(-17+sw*3,-41)],hdT:[-s*L(24,-5),L(-7-sw*4,-55)],
-    hpL:[s*5,0],knL:[s*L(10+cr*.6,10),L(13-cr*.4,15)],ftL:[s*L(13+cr*.5,4),L(30-cr,29)],
-    hpT:[-s*5,0],knT:[-s*L(10+cr*.6,-4),L(13-cr*.4,15)],ftT:[-s*L(13+cr*.5,-8),L(30-cr,33)]};
-  const ln=(l,a,b)=>{l.setAttribute('x1',a[0]);l.setAttribute('y1',a[1]);l.setAttribute('x2',b[0]);l.setAttribute('y2',b[1])},pt=(c,a)=>{c.setAttribute('cx',a[0]);c.setAttribute('cy',a[1])};
-  ln(K.aTu,P.shT,P.elT);ln(K.aTf,P.elT,P.hdT);pt(K.gT,P.hdT);
-  ln(K.lTt,P.hpT,P.knT);ln(K.lTs,P.knT,P.ftT);pt(K.bT,P.ftT);
-  ln(K.torso,[0,-2],P.neck);ln(K.belt,[0,6],[0,-1]);
-  ln(K.lLt,P.hpL,P.knL);ln(K.lLs,P.knL,P.ftL);pt(K.bL,P.ftL);
-  pt(K.head,P.head);const hx=P.head[0],hy=P.head[1];K.hair.setAttribute('d',`M${hx-8.5} ${hy}a8.5 8.5 0 0 1 17 0c-4-3-13-3-17 0z`);
-  ln(K.aLu,P.shL,P.elL);ln(K.aLf,P.elL,P.hdL);pt(K.gL,P.hdL);
+  const P={neck:[s*L(0,2),-30],head:[s*L(0,3),-42],
+    shL:[s*10,-27],elL:[s*L(18,10),L(-18-sw*3,-43)],hdL:[s*L(23,8),L(-8+sw*4,-59)],
+    shT:[-s*10,-27],elT:[-s*L(18,-2),L(-18+sw*3,-42)],hdT:[-s*L(23,-5),L(-8-sw*4,-56)],
+    hpL:[s*5,0],knL:[s*L(10+cr*.6,10),L(14-cr*.4,15)],ftL:[s*L(13+cr*.5,4),L(31-cr,29)],
+    hpT:[-s*5,0],knT:[-s*L(10+cr*.6,-4),L(14-cr*.4,15)],ftT:[-s*L(13+cr*.5,-8),L(31-cr,33)]};
+  const sh=(n,a,r1,b,r2)=>{K[n].setAttribute('d',pkLimb(a,r1,b,r2));K[n+'h'].setAttribute('d',pkLimb([a[0]-r1*.35,a[1]-r1*.25],r1*.4,[b[0]-r2*.35,b[1]-r2*.25],r2*.4))};
+  const mid=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+  const legSet=(n,hp,kn,ft,bn)=>{sh(n+'t',hp,6.4,kn,4.7);sh(n+'h',hp,5.6,mid(hp,kn,.6),6.1);sh(n+'s',kn,4.5,ft,3.2);
+    K[bn].setAttribute('transform',`translate(${ft[0]} ${ft[1]+2}) rotate(${(ft[0]-kn[0])*1.5})`)};
+  const gv=(gp,el,hd)=>{const ang=Math.atan2(hd[0]-el[0],-(hd[1]-el[1]))*180/Math.PI;gp.setAttribute('transform',`translate(${hd[0]} ${hd[1]}) rotate(${ang})`)};
+  sh('aTu',P.shT,4.7,P.elT,4.1);sh('aTf',P.elT,4.1,P.hdT,3.4);gv(K.gT,P.elT,P.hdT);
+  legSet('lT',P.hpT,P.knT,P.ftT,'bT');
+  legSet('lL',P.hpL,P.knL,P.ftL,'bL');
+  K.neck.setAttribute('d',pkLimb([P.neck[0],-33],4.2,[P.head[0],P.head[1]+6],4.4));
+  K.hd.setAttribute('transform',`translate(${P.head[0]} ${P.head[1]}) rotate(${s*e*8})`);
+  K.eyes.setAttribute('transform',`translate(${s*e*1.4} ${-e*.4})`);
+  sh('aLu',P.shL,4.7,P.elL,4.1);sh('aLf',P.elL,4.1,P.hdL,3.4);gv(K.gL,P.elL,P.hdL);
   if(K.sh){const hy2=205+(o.ty||0)+cr,air=Math.max(0,Math.min(1,(233-hy2-26)/50));K.sh.setAttribute('cx',180+(o.tx||0)-Math.sin((o.th||0)*Math.PI/180)*14);K.sh.setAttribute('rx',20+e*14);K.sh.setAttribute('opacity',(.32*(1-air*.6)).toFixed(2))}
 }
 // hedef el konumuna uzanan atlayış: açı yüksekliğe göre, öteleme elin hedefe varacağı şekilde çözülür
@@ -859,7 +935,7 @@ function pkScene(c){
   const [k1,k2]=c.kit,opp=['#8d99a6','#2c3642'];
   const kc=c.gk?opp:[k1,k2];                      // vuran takım
   const gl=c.gk?[k1,k2]:['#e9a21b','#2a2a2a'];    // kaleci forması
-  const lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)};
+  const lum=h=>{h=pkMix(h,0,0);const n=parseInt(h.slice(1),16);return ((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)};
   const num=lum(kc[0])>150?'#111':'#fff';
   let net='';for(let i=0;i<=17;i++)net+=`<line x1="${95+i*10}" y1="150" x2="${108+i*8.4}" y2="158" stroke="#fff" stroke-opacity=".25" stroke-width=".7"/>`;
   return `<svg class="scene" viewBox="0 0 360 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -883,15 +959,7 @@ function pkScene(c){
   <path d="M95 235V150H265V235" fill="none" stroke="#f4f6f4" stroke-width="5" stroke-linejoin="round"/>
   <path d="M95 150L108 158M265 150L252 158" stroke="#cfd6d2" stroke-width="2.5"/>
   <g id="pkAim" opacity="0"><circle r="15" fill="none" stroke="#f0b445" stroke-width="2.5"/><circle r="2.5" fill="#f0b445"/><path d="M-22 0h10M12 0h10M0-22v10M0 12v10" stroke="#f0b445" stroke-width="2.5"/></g>
-  <g id="pkP" transform="translate(0 0)">
-   <ellipse cx="128" cy="438" rx="38" ry="5" fill="#000" opacity=".3"/>
-   <g id="pkLL" transform="rotate(0 119 372)"><rect x="113" y="372" width="13" height="50" rx="5" fill="#e0b48c"/><rect x="112" y="402" width="15" height="28" rx="5" fill="${kc[1]}"/><rect x="110" y="425" width="18" height="12" rx="4" fill="#111"/></g>
-   <g id="pkRL" transform="rotate(0 139 372)"><rect x="133" y="372" width="13" height="50" rx="5" fill="#e0b48c"/><rect x="132" y="402" width="15" height="28" rx="5" fill="${kc[1]}"/><rect x="130" y="425" width="18" height="12" rx="4" fill="#111"/></g>
-   <rect x="108" y="350" width="42" height="34" rx="6" fill="${kc[1]}"/>
-   <rect x="105" y="298" width="48" height="62" rx="12" fill="${kc[0]}"/><text x="129" y="338" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="900" font-size="30" fill="${num}">${c.gk?'7':'10'}</text>
-   <rect x="95" y="303" width="12" height="40" rx="6" fill="${kc[0]}" transform="rotate(10 101 306)"/><rect x="151" y="303" width="12" height="40" rx="6" fill="${kc[0]}" transform="rotate(-10 157 306)"/>
-   <rect x="122" y="294" width="14" height="8" rx="3" fill="#d1a37b"/><circle cx="129" cy="285" r="14" fill="#241811"/><ellipse cx="115.5" cy="289" rx="2.6" ry="4" fill="#d1a37b"/><ellipse cx="142.5" cy="289" rx="2.6" ry="4" fill="#d1a37b"/><path d="M118 281q11-6 22 0" stroke="#3a2a1c" stroke-width="2" fill="none" opacity=".7"/>
-  </g>
+  ${pkKicker(kc,num,c)}
   <g id="pkB" transform="translate(180 372)"><ellipse cx="0" cy="12" rx="9" ry="3" fill="#000" opacity=".35" id="pkBs"/><g id="pkBb"><circle r="11" fill="#fff" stroke="#222" stroke-width="1.2"/><path d="M0-5l5 3.6-1.9 5.9h-6.2L-5-1.4z" fill="#222"/><path d="M0-5V-11M5-1.4l6-2M3.1 4.5l4 5M-3.1 4.5l-4 5M-5-1.4l-6-2" stroke="#222" stroke-width="1.2"/></g></g>
   <g id="pkArrow" opacity="0"><line id="pkAl" x1="180" y1="372" x2="180" y2="200" stroke="#000" stroke-opacity=".35" stroke-width="7" stroke-linecap="round"/><line id="pkAl2" x1="180" y1="372" x2="180" y2="200" stroke="#f0b445" stroke-width="4" stroke-linecap="round" stroke-dasharray="9 7"/><path id="pkAh" d="" fill="#f0b445" stroke="#000" stroke-opacity=".35" stroke-width="1.5" stroke-linejoin="round"/></g>
   <g id="pkPw" opacity="0"><text x="331" y="251" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="11" letter-spacing="1.4" fill="#e6efe8">GÜÇ</text>
@@ -916,8 +984,8 @@ function pkRun(c,idx,total,done){
      <div class="pk-hint">${gkm?'Rakip penaltıya hazırlanıyor · kalede sensin':'Yönü ekrana dokunup sürükleyerek ayarla'}</div>
      <button class="btn primary pk-btn" type="button">${gkm?'Kaleyi savun':'Basılı tut · bırakınca şut'}</button></div></div>`;
   document.body.appendChild(root);
-  const $$=s=>root.querySelector(s),sc=$$('.pk-sc'),aim=$$('#pkAim'),ball=$$('#pkB'),bb=$$('#pkBb'),bs=$$('#pkBs'),kp=$$('#pkP'),kl=$$('#pkLL'),kr=$$('#pkRL'),kg=$$('#pkKg'),net=$$('#pkNetG'),res=$$('.pk-res'),fl=$$('.pk-flash'),btn=$$('.pk-btn'),hint=$$('.pk-hint'),arrow=$$('#pkArrow'),al=$$('#pkAl'),al2=$$('#pkAl2'),ah=$$('#pkAh'),pw=$$('#pkPw'),pf=$$('#pkPwF');
-  const K=pkKeeperBuild(kg,gkm?[c.kit[0],c.kit[1]]:['#e9a21b','#2a2a2a']);K.sh=$$('#pkKsh');
+  const $$=s=>root.querySelector(s),sc=$$('.pk-sc'),aim=$$('#pkAim'),ball=$$('#pkB'),bb=$$('#pkBb'),bs=$$('#pkBs'),kp=$$('#pkP'),kl=$$('#pkLL'),kr=$$('#pkRL'),kg=$$('#pkKg'),net=$$('#pkNetG'),res=$$('.pk-res'),fl=$$('.pk-flash'),btn=$$('.pk-btn'),hint=$$('.pk-hint'),arrow=$$('#pkArrow'),la=$$('#pkLA'),ra=$$('#pkRA'),al=$$('#pkAl'),al2=$$('#pkAl2'),ah=$$('#pkAh'),pw=$$('#pkPw'),pf=$$('#pkPwF');
+  const K=pkKeeperBuild(kg,gkm?[c.kit[0],c.kit[1]]:['#e9a21b','#2a2a2a'],c.r[4]);K.sh=$$('#pkKsh');
   let fin=false,started=false,swayOn=true,holding=false,hold0=0,pwr=0,ax=180,ay=196;
   const finish=()=>{if(fin)return;fin=true;swayOn=false;holding=false;root.remove();done()};
   $$('.pk-skip').onclick=finish;
@@ -964,12 +1032,13 @@ function pkRun(c,idx,total,done){
     swayOn=false;
     await pkTween(root,620,k=>{kp.setAttribute('transform',`translate(${pkLerp(-70,0,k)} ${pkLerp(40,0,k)+Math.abs(Math.sin(k*Math.PI*3))*-6})`);
       kl.setAttribute('transform',`rotate(${Math.sin(k*Math.PI*3)*24} 119 372)`);kr.setAttribute('transform',`rotate(${-Math.sin(k*Math.PI*3)*24} 139 372)`);
+      la.setAttribute('transform',`rotate(${-Math.sin(k*Math.PI*3)*20} 105 312)`);ra.setAttribute('transform',`rotate(${Math.sin(k*Math.PI*3)*20} 153 312)`);
       setKeeper({cr:3+6.5*pkEI(k),sw:Math.sin(k*22),s:ds})},pkEIO);
     arrow.setAttribute('opacity','0');
     const flight=pkTween(root,fms,k=>{
       const x=pkLerp(180,tx,k),y=pkLerp(372,ty,k)-Math.sin(k*Math.PI)*(c.kind==='over'||c.kind==='wide'?18:36),s=pkLerp(1,.42,k);
       setBall(x,y,s,k*sx*720)},pkEO);
-    const swing=pkTween(root,260,k=>{kr.setAttribute('transform',`rotate(${pkLerp(-30,38,pkEO(k))} 139 372)`);kl.setAttribute('transform','rotate(8 119 372)')});
+    const swing=pkTween(root,260,k=>{kr.setAttribute('transform',`rotate(${pkLerp(-30,38,pkEO(k))} 139 372)`);kl.setAttribute('transform','rotate(8 119 372)');la.setAttribute('transform',`rotate(${pkLerp(0,-14,k)} 105 312)`);ra.setAttribute('transform',`rotate(${pkLerp(0,24,k)} 153 312)`)});
     new Promise(r=>setTimeout(async()=>{
       await pkTween(root,470,k=>{const p=1-Math.pow(1-k,1.7),ee=clamp(k*1.5,0,1),eo=ee*ee*(3-2*ee);
         setKeeper({s:ds,e:eo,cr:pkLerp(9.5,0,Math.min(1,k*3)),tx:dv.tx*p,ty:dv.ty*p-Math.sin(Math.PI*k)*(Math.abs(dv.ty)<30?12:5),th:dv.th*p})});

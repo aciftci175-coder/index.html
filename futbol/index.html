@@ -779,18 +779,20 @@ const PKS=1.7,PKO=[130,368];
 function pkIK(S,T,l1,l2,out,wy){wy=wy==null?.3:wy;const dx=T[0]-S[0],dy=T[1]-S[1],d=Math.hypot(dx,dy)||1e-3,dm=Math.min(d,l1+l2-.05),a=(l1*l1-l2*l2+dm*dm)/(2*dm),h=Math.sqrt(Math.max(0,l1*l1-a*a)),ux=dx/d,uy=dy/d,ex=S[0]+ux*a,ey=S[1]+uy*a;
   const c1=[ex-uy*h,ey+ux*h],c2=[ex+uy*h,ey-ux*h];return{el:(c1[0]*out+c1[1]*wy>c2[0]*out+c2[1]*wy)?c1:c2,hd:[S[0]+ux*dm,S[1]+uy*dm]}}
 const pkA=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
-function pkMixPose(p,q,t){const m=(x,y)=>({kn:pkA(x.kn,y.kn,t),ft:pkA(x.ft,y.ft,t)}),n=(x,y)=>({hd:pkA(x.hd,y.hd,t)});
+function pkMixPose(p,q,t){const m=(x,y)=>({kn:pkA(x.kn,y.kn,t),ft:pkA(x.ft,y.ft,t)}),n=(x,y)=>{const r={};for(const k in x)r[k]=x[k]+(y[k]-x[k])*t;return r};
   return{L:m(p.L,q.L),R:m(p.R,q.R),aL:n(p.aL,q.aL),aR:n(p.aR,q.aR),up:p.up+(q.up-p.up)*t,bob:(p.bob||0)+((q.bob||0)-(p.bob||0))*t}}
-const PK_STAND={L:{kn:[-6.5,18],ft:[-8,36]},R:{kn:[6.5,18],ft:[8,36]},aL:{hd:[-15,-3]},aR:{hd:[15,-3]},up:0,bob:0};
-const PK_READY={L:{kn:[-7.5,17],ft:[-10,36]},R:{kn:[9,22],ft:[11,14]},aL:{hd:[-35,-22]},aR:{hd:[9,-13]},up:-5,bob:0};
-const PK_CONTACT={L:{kn:[-7.5,16],ft:[-10,36]},R:{kn:[12,13],ft:[24,11]},aL:{hd:[-36,-25]},aR:{hd:[17,-12]},up:3,bob:-1};
-const PK_FOLLOW={L:{kn:[-7,14],ft:[-9.5,33]},R:{kn:[15,9],ft:[29,-3]},aL:{hd:[-33,-22]},aR:{hd:[10,-16]},up:9,bob:-3.5};
+// kol pozu: sw=omuz ileri(+)/geri(-) savrulma, ab=yana açılma, el=dirsek bükümü, tw=önkolun içe dönmesi (derece), fi=yumruk 0 açık..1 kapalı
+const PK_ARM=(sw,ab,el,tw,fi)=>({sw,ab,el,tw,fi});
+const PK_STAND={L:{kn:[-6.5,18],ft:[-8,36]},R:{kn:[6.5,18],ft:[8,36]},aL:PK_ARM(-3,7,24,10,.62),aR:PK_ARM(-3,7,24,10,.62),up:0,bob:0};
+const PK_READY={L:{kn:[-7.5,17],ft:[-10,36]},R:{kn:[9,22],ft:[11,14]},aL:PK_ARM(14,68,30,0,.18),aR:PK_ARM(-30,16,58,12,.5),up:-5,bob:0};
+const PK_CONTACT={L:{kn:[-7.5,16],ft:[-10,36]},R:{kn:[12,13],ft:[24,11]},aL:PK_ARM(20,76,34,0,.12),aR:PK_ARM(6,15,66,26,.42),up:3,bob:-1};
+const PK_FOLLOW={L:{kn:[-7,14],ft:[-9.5,33]},R:{kn:[15,9],ft:[29,-3]},aL:PK_ARM(28,64,40,6,.22),aR:PK_ARM(30,13,80,30,.48),up:9,bob:-3.5};
 // koşu: bacaklar dönüşümlü adım atar; dirsekler bükük kollar gövdeye yakın, ters yönde pompalar
 function pkGait(phi){const o={up:Math.sin(phi)*2.5,bob:-Math.abs(Math.sin(phi))*1.4},sa=Math.sin(phi);
   for(const [s,sg,ph] of [['L',-1,phi],['R',1,phi+Math.PI]]){const lift=Math.max(0,Math.sin(ph));o[s]={kn:[sg*(6.5+lift*2.2),18-lift*8],ft:[sg*(8+lift*1.2),36-lift*15]}}
-  const fL=Math.max(0,-sa),fR=Math.max(0,sa);
-  o.aL={hd:[-(15.5-1.8*fL+1.4*fR),-3-7*fL+3*fR]};o.aR={hd:[15.5-1.8*fR+1.4*fL,-3-7*fR+3*fL]};return o}
-function pkIdlePose(t){const p=pkMixPose(PK_STAND,PK_STAND,0),w=Math.sin(t*1.5);p.up=w*1.3;p.bob=Math.sin(t*2.6)*.4;p.aL.hd=[-15-w*.6,-3+Math.sin(t*2.1)*1.2];p.aR.hd=[15+w*.6,-3-Math.sin(t*2.1)*1.2];
+  // kol bacağa ters: öne giden kolda dirsek daha bükük (~100°), geride kalan kol açılır (~72°), eller gevşek yumruk
+  const arm=f=>{const p=Math.max(0,f);return PK_ARM(30*f-5,15-3*p,86+16*f,8+6*p,.72)};o.aL=arm(-sa);o.aR=arm(sa);return o}
+function pkIdlePose(t){const p=pkMixPose(PK_STAND,PK_STAND,0),w=Math.sin(t*1.5);p.up=w*1.3;p.bob=Math.sin(t*2.6)*.4;const v=Math.sin(t*2.1);p.aL=PK_ARM(-3+v*2.5,7+w*.8,24+Math.sin(t*1.7)*3,10,.62);p.aR=PK_ARM(-3-v*2.5,7-w*.8,24-Math.sin(t*1.7)*3,10,.62);
   p.L.kn=[-6.5-w*.4,18];p.R.kn=[6.5-w*.4,18];return p}
 function pkNumCol(kc){const h=pkMix(kc[0],0,0),n=parseInt(h.slice(1),16);return ((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)>150?'#111':'#fff'}
 // şutu çeken oyuncu: arkadan görünüm, eklemli (bacak, kol, gövde ayrı oynar)
@@ -829,7 +831,15 @@ function pkKickerBuild(root,kc,c){
   A('path',{d:'M-5.4 -6.4C-2 -8.4 2.4 -8.4 5.6 -6.6M-6.2 -2.6C-2 -5 3 -5 6.8 -3.2',stroke:'#fff','stroke-opacity':.13,'stroke-width':1.2,fill:'none','stroke-linecap':'round'},hd);
   A('path',{d:'M-6 6.4Q0 9.6 6 6.4L5 4.4Q0 6.6 -5 4.4Z',fill:sd,opacity:.5},hd);
   // kollar
-  for(const s of ['L','R']){limb('u'+s,j0,jd,up);flat('w'+s,s0,up);limb('f'+s,'url(#kcSk)',sd,up);K['p'+s]=A('circle',{r:3.3,fill:sk,stroke:sd,'stroke-width':.6},up)}
+  // üst kol (ten + kısa kol + kolluk şeridi) hep gövdenin önünde; önkol+el öne savrulunca gövdenin arkasına geçer (K.ab)
+  K.ab=A('g',{});up.insertBefore(K.ab,up.firstChild);
+  {const l=A('linearGradient',{id:'kcHa',x1:0,y1:0,x2:0,y2:1},df);[[0,pkMix(sk,255,.14)],[.45,sk],[1,sd]].forEach(([o,cc])=>A('stop',{offset:o,'stop-color':cc},l))}
+  for(const s of ['L','R']){const gb=K['gb'+s]=A('g',{},up),ga=K['ga'+s]=A('g',{},up),ln={stroke:sd,'stroke-width':.6,'stroke-linejoin':'round'};
+    K['f'+s]=A('path',Object.assign({fill:'url(#kcSk)'},ln),gb);K['fx'+s]=A('path',{fill:'#fff','fill-opacity':.14},gb);
+    const p=K['p'+s]=A('g',{},gb);K['pt'+s]=A('path',{fill:sd,stroke:pkMix(sd,0,.3),'stroke-width':.4},p);K['pb'+s]=A('path',{fill:'url(#kcHa)',stroke:sd,'stroke-width':.5,'stroke-linejoin':'round'},p);
+    K['pl'+s]=A('path',{fill:'none',stroke:pkMix(sd,0,.25),'stroke-width':.34,'stroke-linecap':'round','stroke-opacity':.65},p);K['pk'+s]=A('path',{fill:'none',stroke:'#fff','stroke-width':.5,'stroke-linecap':'round','stroke-opacity':.2},p);
+    K['u'+s]=A('path',Object.assign({fill:'url(#kcSk)'},ln),ga);K['ux'+s]=A('path',{fill:'#fff','fill-opacity':.14},ga);K['k'+s]=A('path',{fill:'none',stroke:sd,'stroke-width':.5,'stroke-linecap':'round'},ga);
+    K['v'+s]=A('path',{fill:j0,stroke:jd,'stroke-width':.8,'stroke-linejoin':'round'},ga);K['vx'+s]=A('path',{fill:'#fff','fill-opacity':.15},ga);K['w'+s]=A('path',{fill:'none',stroke:s0,'stroke-width':1,'stroke-linecap':'round'},ga)}
   K.sur=sur;return K}
 function pkKickerSet(K,o){
   K.fig.setAttribute('transform',`translate(${o.ox.toFixed(2)} ${o.oy.toFixed(2)}) scale(${o.sc.toFixed(3)})`);
@@ -842,12 +852,49 @@ function pkKickerSet(K,o){
     S('c'+s,kn,5.6,ft,3.5);const so=mid(kn,ft,.42),sb=mid(kn,ft,.46);
     K['o'+s].setAttribute('d',pkLimb(so,4.9,ft,3.7));K['r'+s].setAttribute('d',pkLimb(so,5,sb,5));K['e'+s].setAttribute('d',pkLimb(mid(kn,ft,.7),4.4,mid(kn,ft,.74),4.4));
     K['b'+s].setAttribute('transform',`translate(${ft[0]} ${ft[1]+2.2}) rotate(${(ft[0]-kn[0])*1.6})`)}
-  const arm=(s,sh,a,out)=>{const k=pkIK(sh,a.hd,13,12.5,out*.3,1.3),el=k.el,hd=k.hd;S('u'+s,sh,4.5,el,3.9);K['w'+s].setAttribute('d',pkLimb(mid(sh,el,.66),4.1,el,3.9));S('f'+s,el,3.2,hd,2.7);K['p'+s].setAttribute('cx',hd[0]);K['p'+s].setAttribute('cy',hd[1])};
-  arm('L',[-12.8,-26],o.aL,-1);arm('R',[12.8,-26],o.aR,1);
+  // kollar: omuz->dirsek->bilek 3B hesaplanır (kamera arkada, z ileri), izdüşümü çizilir; açı değerleri kısa gecikmeyle izlenir (yumuşak geçiş + savrulma payı)
+  const now=performance.now(),dt=K._t==null?1e9:now-K._t;K._t=now;const al=dt>400?1:1-Math.exp(-dt/40),D=Math.PI/180;
+  const hl=(n,a,r1,b,r2)=>K[n].setAttribute('d',pkLimb([a[0]-r1*.3,a[1]-r1*.2],r1*.38,[b[0]-r2*.3,b[1]-r2*.2],r2*.38));
+  const arm=(s,sg,a)=>{let q=K['_a'+s];if(!q||al===1)q=K['_a'+s]=Object.assign({},a);else for(const k in a)q[k]+=(a[k]-q[k])*al;
+    const sw=q.sw*D,ab=q.ab*D,el=q.el*D,tw=q.tw*D,fi=Math.min(1,Math.max(0,q.fi)),Sh=[sg*12.8,-26-q.ab/90*1.2,0];
+    const u=[sg*Math.sin(ab),Math.cos(ab)*Math.cos(sw),Math.cos(ab)*Math.sin(sw)];let f=[-sg*Math.sin(tw),-Math.sin(sw)*Math.cos(tw),Math.cos(sw)*Math.cos(tw)];
+    const du=f[0]*u[0]+f[1]*u[1]+f[2]*u[2];f=f.map((x,i)=>x-du*u[i]);const fn=Math.hypot(...f)||1;f=f.map(x=>x/fn);
+    const v=u.map((x,i)=>x*Math.cos(el)+f[i]*Math.sin(el)),E=Sh.map((x,i)=>x+u[i]*12.6),W=E.map((x,i)=>x+v[i]*11.6),s2=[Sh[0],Sh[1]],e2=[E[0],E[1]],w2=[W[0],W[1]];
+    // öne giden önkol/el gövdenin silüetine girerse arkasında kalır
+    const hw=14.5-(W[1]+28)*.093,bh=(K['z'+s]?W[2]>1.5:W[2]>3.5)&&Math.abs(W[0])<hw+1.5&&W[1]<12;
+    if(bh!==K['z'+s]){K['z'+s]=bh;if(bh)K.ab.appendChild(K['gb'+s]);else K.up.insertBefore(K['gb'+s],K['ga'+s])}
+    K['u'+s].setAttribute('d',pkTaper(s2,4.1,e2,3,.4,4.05));hl('ux'+s,s2,4.1,e2,3);
+    K['v'+s].setAttribute('d',pkTaper(s2,4.75,mid(s2,e2,.46),4.4,.5,4.75,.4));hl('vx'+s,s2,4.75,mid(s2,e2,.46),4.4);{const h=mid(s2,e2,.43),dx=e2[0]-s2[0],dy=e2[1]-s2[1],dl=Math.hypot(dx,dy)||1,r=4.2;K['w'+s].setAttribute('d',`M${(h[0]-dy/dl*r).toFixed(1)} ${(h[1]+dx/dl*r).toFixed(1)}L${(h[0]+dy/dl*r).toFixed(1)} ${(h[1]-dx/dl*r).toFixed(1)}`)}
+    K['f'+s].setAttribute('d',pkTaper(e2,3.1,w2,2,.27,3.45));hl('fx'+s,e2,3.1,w2,2);
+    // dirsek ucu (arkadan görünen kemik çıkıntısı): büküm arttıkça belirginleşir
+    const ux=e2[0]-s2[0],uy=e2[1]-s2[1],ul=Math.hypot(ux,uy)||1,nx=-uy/ul,ny=ux/ul,c=[e2[0]-ux/ul*1.3,e2[1]-uy/ul*1.3];
+    K['k'+s].setAttribute('d',`M${(e2[0]+nx*1.7).toFixed(1)} ${(e2[1]+ny*1.7).toFixed(1)}Q${c[0].toFixed(1)} ${c[1].toFixed(1)} ${(e2[0]-nx*1.7).toFixed(1)} ${(e2[1]-ny*1.7).toFixed(1)}`);K['k'+s].setAttribute('stroke-opacity',(.12+.45*Math.sin(Math.min(el,Math.PI/2))).toFixed(2));
+    // el: önkol yönünde, gevşekken hafif aşağı sarkar; bilek, önkolun dönüşünü bir an geriden izler
+    const pl=Math.hypot(v[0],v[1])||1e-3,th0=Math.atan2(v[1],v[0]),g=.24*(1-fi*.5)*Math.max(0,1-q.ab/45),th=Math.atan2(Math.sin(th0)+g,Math.cos(th0));
+    let lb=K['_l'+s]||0;const pa=K['_h'+s];if(pa!=null&&al<1){let d=th-pa;d=Math.atan2(Math.sin(d),Math.cos(d));lb=lb*.7+Math.max(-.45,Math.min(.45,-d*1.1))*.3}else lb=0;K['_h'+s]=th;K['_l'+s]=lb;
+    const dz=1-Math.max(-10,Math.min(20,W[2]))*.006,kx=Math.max(.55,pl)*dz,hp=pkHand(fi),wA=Math.min(1,Math.max(0,(q.ab-30)/30)),tA=th+lb,md=-Math.sin(tA)*-sg*(1-wA)+Math.cos(tA)*-wA;let m=K['m'+s]||sg;if(md*m<-.25)m=-m;K['m'+s]=m;
+    K['p'+s].setAttribute('transform',`translate(${w2[0].toFixed(2)} ${w2[1].toFixed(2)}) rotate(${((th+lb)/D).toFixed(1)}) scale(${kx.toFixed(3)} ${(dz*m).toFixed(3)})`);
+    K['pb'+s].setAttribute('d',hp.b);K['pt'+s].setAttribute('d',hp.t);K['pl'+s].setAttribute('d',hp.l);K['pk'+s].setAttribute('d',hp.k)};
+  arm('L',-1,o.aL);arm('R',1,o.aR);
 }
 // eklemli kaleci: tüm uzuvlar ince/kalın uçlu, gölgeli şekillerle çizilir
 function pkLimb(a,r1,b,r2){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,f=v=>v.toFixed(1);
   return `M${f(a[0]+nx*r1)} ${f(a[1]+ny*r1)}L${f(b[0]+nx*r2)} ${f(b[1]+ny*r2)}A${r2} ${r2} 0 0 0 ${f(b[0]-nx*r2)} ${f(b[1]-ny*r2)}L${f(a[0]-nx*r1)} ${f(a[1]-ny*r1)}A${r1} ${r1} 0 0 0 ${f(a[0]+nx*r1)} ${f(a[1]+ny*r1)}Z`}
+// ortası kaslı (şişkin) konik uzuv: a ucu r1, b ucu r2, t noktasında rm kalınlık
+function pkTaper(a,r1,b,r2,t,rm,fb){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,f=v=>v.toFixed(1),m=[a[0]+dx*t,a[1]+dy*t];
+  const C=k=>[2*(m[0]+nx*rm*k)-(a[0]+nx*r1*k+b[0]+nx*r2*k)/2,2*(m[1]+ny*rm*k)-(a[1]+ny*r1*k+b[1]+ny*r2*k)/2],c1=C(1),c2=C(-1);
+  return `M${f(a[0]+nx*r1)} ${f(a[1]+ny*r1)}Q${f(c1[0])} ${f(c1[1])} ${f(b[0]+nx*r2)} ${f(b[1]+ny*r2)}A${f(r2*(fb||1))} ${r2} ${f(Math.atan2(dy,dx)*57.3)} 0 0 ${f(b[0]-nx*r2)} ${f(b[1]-ny*r2)}Q${f(c2[0])} ${f(c2[1])} ${f(a[0]-nx*r1)} ${f(a[1]-ny*r1)}A${r1} ${r1} 0 0 0 ${f(a[0]+nx*r1)} ${f(a[1]+ny*r1)}Z`}
+// el (sırt/yan görünüş): +x parmak yönü, +y başparmak (iç) tarafı; fi=1 gevşek yumruk, 0 açık el
+const pkHandC={};
+function pkHand(fi){const key=Math.round(fi*20);if(pkHandC[key])return pkHandC[key];fi=key/20;
+  const lb=3.4,lf=3.7-2*fi,wk=2.3,ww=1.95,th=wk*(.62+.25*fi),x2=lb+lf,f=v=>v.toFixed(2),P=(x,y)=>f(x)+' '+f(y);
+  const b=`M${P(-.8,-ww)}C${P(1.1,-ww-.25)} ${P(lb-.9,-wk-.15)} ${P(lb,-wk)}C${P(lb+lf*.55,-wk-.05)} ${P(x2,-th)} ${P(x2,0)}C${P(x2,th)} ${P(lb+lf*.55,wk+.05)} ${P(lb,wk)}C${P(lb-.9,wk+.15)} ${P(1.1,ww+.25)} ${P(-.8,ww)}Z`;
+  let l='',k='';for(const y of [-wk*.5,0,wk*.5])l+=`M${P(lb+.15,y)}Q${P(lb+lf*.55,y*1.03)} ${P(x2-.25-.3*(1-fi),y*.82)}`;
+  if(fi>.35)l+=`M${P(lb+lf*.42,-wk*.92)}Q${P(lb+lf*.66,0)} ${P(lb+lf*.42,wk*.92)}`;
+  l+=`M${P(.4,-.7)}L${P(lb-.5,-1.1)}M${P(.4,.3)}L${P(lb-.5,.4)}`;
+  for(let i=0;i<4;i++){const y=-wk*.72+i*wk*.48;k+=`M${P(lb-.55,y-.42)}Q${P(lb+.3,y)} ${P(lb-.55,y+.42)}`}
+  const T=[lb+.5-.6*(1-fi),wk+.15+1.35*(1-fi)];
+  return pkHandC[key]={b,l,k,t:pkLimb([.9,ww-.4],1.15,T,.78)}}
 function pkKeeperBuild(g,gl,seed){
   const NS='http://www.w3.org/2000/svg',K={g},A=(t,at,par)=>{const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);(par||g).appendChild(e);return e};
   const jc=gl[0],jd=pkMix(jc,0,.4),jl=pkMix(jc,255,.3),ac=gl[1],sh='#262d37',shl='#414b59',[sk,sd]=PK_SKIN[Math.floor((seed||.3)*PK_SKIN.length)%PK_SKIN.length],hr=PK_HAIR[Math.floor(((seed||.3)*97)%PK_HAIR.length)];

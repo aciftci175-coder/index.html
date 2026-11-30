@@ -51,3 +51,5 @@ Yayın adresi: https://aciftci175-coder.github.io/index.html/nusi/ (GitHub Pages
 ## Bilinen sınırlar
 - Her telefon kendi kayıtlarını tutar; ikonu silmek kayıtları siler.
 - Wikimedia/Wikipedia ve birçok site bu geliştirme ortamından engelli.
+
+- **Gazete (kariyer sonu):** "Basında kariyerin" bölümü sayfa sayfa kaydırılan tek bir gazetedir (`clipsHtml`, `gazeteBind`, CSS `.gz-*`): kapak + en önemli 16 haber, her biri ayrı sayfa; kaydırma (scroll-snap) ve ‹ › düğmeleri.

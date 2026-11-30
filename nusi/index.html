@@ -312,6 +312,21 @@ body.ev-t3 .pcard{display:none}body.ev-t3 .evsheet .evrow .crest{display:none}
 .clips{display:grid;gap:10px}.clip{background:#f1e9d2;color:#1b1710;border-radius:3px;padding:10px 12px;font-family:Georgia,"Times New Roman",serif;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .clip:nth-child(odd){transform:rotate(-.6deg)}.clip:nth-child(even){transform:rotate(.5deg)}
 .cmast span{font:900 15px/1 var(--display);letter-spacing:.08em;text-transform:uppercase}.clip h3{font:900 21px/1.05 var(--display);text-transform:uppercase;margin:8px 0 4px;color:#14110b}.clip p{margin:0;font-size:12.5px;line-height:1.35;color:#2e2a1f}
+.gz{position:relative;margin:10px 0 4px}
+.gz-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:0;border-radius:4px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.gz-track::-webkit-scrollbar{display:none}
+.gz-pg{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;box-sizing:border-box;min-height:360px;background:linear-gradient(90deg,rgba(0,0,0,.14),transparent 6%,transparent 94%,rgba(0,0,0,.12)),#f1e9d2;color:#1b1710;padding:14px 16px 12px;font-family:Georgia,"Times New Roman",serif;display:flex;flex-direction:column;gap:10px}
+.gz-pg .pmast span{font-size:24px}
+.gz-pg h3{font:900 29px/1.03 var(--display);text-transform:uppercase;color:#14110b;margin:0;letter-spacing:.01em}
+.gz-pg p{margin:0;font-size:14px;line-height:1.45;columns:1}
+.gz-pg .pimg{height:104px}
+.gz-pg .gz-no{margin-top:auto;display:flex;justify-content:space-between;font:600 11px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:#4a4333;border-top:1px solid #1b1710;padding-top:6px}
+.gz-cov{align-items:center;text-align:center;justify-content:center}
+.gz-cov h3{font-size:34px}.gz-cov em{font-style:italic;font-size:14px;color:#3b3526}.gz-cov .gz-hint{font:600 12px var(--cond);letter-spacing:.14em;text-transform:uppercase;color:#6a6048}
+.gz-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px}
+.gz-nav button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#2b4a39);background:transparent;color:inherit;font-size:20px;cursor:pointer}
+.gz-nav button:disabled{opacity:.3;cursor:default}
+.gz-nav span{font:700 13px var(--cond);letter-spacing:.12em;text-transform:uppercase;min-width:92px;text-align:center}
 .goals{margin-top:10px;display:grid;gap:6px}.goals .gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.goals .gh b{font:700 14px var(--cond);letter-spacing:.08em;text-transform:uppercase}.goals .gh small{color:var(--muted);font-size:12px}
 .goal{display:flex;gap:8px;align-items:center;font-size:13.5px;line-height:1.3}.goal i{font-style:normal;width:20px;height:20px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;border:1px solid var(--line);color:var(--muted)}.goal span{flex:1;min-width:0}.goal em{font-style:normal;font:700 12px var(--cond);color:var(--muted)}
 .goal.ok i{background:#1f5a3a;border-color:#2e6b49;color:#7be0a0}.goal.ok em{color:#7be0a0}.goal.fail i{color:#f08a7a;border-color:#7a3a30}.goal.fail span{color:var(--muted)}.goals2{display:grid;gap:8px;margin:4px 0 12px}
@@ -1116,8 +1131,19 @@ function showNews(n,cb,keep){
 }
 function clipsHtml(Q){
   const L=(Q.news||[]);if(!L.length)return '';
-  const top=L.slice().sort((a,b)=>b.p-a.p||a.y-b.y).slice(0,6).sort((a,b)=>a.y-b.y);
-  return `<h2 class="sh">Basında kariyerin</h2><div class="clips">${top.map(n=>`<div class="clip"><div class="cmast"><span>${PAPER}</span><small>${n.y}</small></div><h3>${esc(n.h)}</h3><p>${esc(n.s)}</p></div>`).join('')}</div>`;
+  const all=L.slice().sort((a,b)=>b.p-a.p||a.y-b.y).slice(0,16).sort((a,b)=>a.y-b.y);
+  const n=all.length+1,yrs=all.length?(all[0].y===all[all.length-1].y?all[0].y:all[0].y+'–'+all[all.length-1].y):'';
+  const cover=`<article class="gz-pg gz-cov"><div class="pmast" style="width:100%"><span>${PAPER}</span><small>Özel sayı</small></div><div class="pimg" style="width:100%">${crest(Q.club||(all[0]&&all[0].club)||'',88)}</div><h3>${esc(Q.name||'Kariyer')}</h3><em>Kariyerin basındaki yansımaları · ${yrs}</em><span class="gz-hint">Sayfaları çevirmek için kaydır →</span><div class="gz-no" style="width:100%"><span>${PAPER}</span><span>Sayfa 1/${n}</span></div></article>`;
+  const pages=all.map((x,i)=>`<article class="gz-pg"><div class="pmast"><span>${PAPER}</span><small>${x.y}</small></div><div class="pimg">${crest(x.club,88)}</div><h3>${esc(x.h)}</h3><p>${esc(x.s)}</p><div class="gz-no"><span>${esc(x.club||'')}</span><span>Sayfa ${i+2}/${n}</span></div></article>`).join('');
+  return `<h2 class="sh">Basında kariyerin</h2><div class="gz" role="region" aria-label="Gazete, sayfa sayfa kaydır"><div class="gz-track">${cover}${pages}</div><div class="gz-nav"><button type="button" class="gz-prev" aria-label="Önceki sayfa" disabled>‹</button><span class="gz-cnt">Sayfa 1/${n}</span><button type="button" class="gz-next" aria-label="Sonraki sayfa">›</button></div></div>`;
+}
+function gazeteBind(){
+  const g=document.querySelector('.gz');if(!g)return;
+  const tr=g.querySelector('.gz-track'),pv=g.querySelector('.gz-prev'),nx=g.querySelector('.gz-next'),ct=g.querySelector('.gz-cnt'),N=tr.children.length;
+  const cur=()=>Math.max(0,Math.min(N-1,Math.round(tr.scrollLeft/tr.clientWidth)));
+  const upd=()=>{const i=cur();ct.textContent='Sayfa '+(i+1)+'/'+N;pv.disabled=i===0;nx.disabled=i===N-1};
+  const go=i=>tr.scrollTo({left:Math.max(0,Math.min(N-1,i))*tr.clientWidth,behavior:'smooth'});
+  tr.addEventListener('scroll',upd,{passive:true});pv.onclick=()=>go(cur()-1);nx.onclick=()=>go(cur()+1);
 }
 /* --- başarımlar --- */
 function achievements(Q){
@@ -2251,6 +2277,7 @@ function renderEnd(arch,archId,mode){
     ${mode==='own'||mode==='friend'?'<button class="btn link" id="del">Bu kariyeri arşivden sil</button>':''}
     <p class="credit">Kupa çizimleri: Football Trophy Silhouettes, Amr Batheeb (@__iMory), CC BY-NC 4.0. Kupalar ve adları ait oldukları kurumlara aittir.</p>
   </section>`;
+  gazeteBind();
   if(live&&!P.hof){P.hof=1;save();archiveAdd(P,Math.round(pts),legacy)}
   if(mode==='preview'){$('#addFriend').onclick=()=>{const sc=careerScore(Q);archiveAdd(Q,sc.pts,sc.legacy,1);renderArchive()};$('#home2').onclick=()=>{P&&!P.done?renderGame():renderStart();window.scrollTo(0,0)}}
   else if(!live){$('#back').onclick=()=>renderArchive();$('#del').onclick=e=>{const bt=e.currentTarget;if(!bt.dataset.c){bt.dataset.c=1;bt.textContent='Silmek için tekrar bas';return}archiveDel(archId);renderArchive()}}
@@ -2541,7 +2568,7 @@ if(!window.LOGOS_INLINE)fetch('logos.json').then(r=>r.ok?r.json():{}).then(d=>{L
 <script>
 /* Uygulama güncelleme: her açılışta ve uygulamaya dönüldüğünde yeni sürümü kontrol et */
 (function(){
-  var BUILD='20261130190909',busy=false;
+  var BUILD='20261130193315',busy=false;
   function reloadNow(){if(busy)return;busy=true;try{sessionStorage.setItem('fky.autocont','1')}catch(e){}location.reload()}
   function swUpdate(build){
     navigator.serviceWorker.getRegistration().then(function(g){

@@ -1,0 +1,24 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Termux calls this with the link when you Share -> Termux from the YouTube app.
+# Fetches the captions from the phone's own connection and copies them to the clipboard.
+url="$1"; d="$HOME/yt-studio/work"; out="$HOME/yt-studio/last.txt"
+rm -rf "$d"; mkdir -p "$d"
+echo "Transkript alınıyor: $url"
+for l in tr-orig en-orig tr en; do
+  yt-dlp --skip-download --write-subs --write-auto-subs --sub-langs "$l" --sub-format vtt -o "$d/v" "$url" >/dev/null 2>&1
+  [ -f "$d/v.$l.vtt" ] && break
+done
+f=$(ls "$d"/v.*.vtt 2>/dev/null | head -1)
+if [ -z "$f" ]; then
+  echo "Altyazı bulunamadı (videoda altyazı yok ya da YouTube engelledi)."
+  read -n1 -p "Kapatmak için bir tuşa bas"; exit 1
+fi
+title=$(yt-dlp --skip-download --print "%(title)s" "$url" 2>/dev/null | head -1)
+python "$HOME/yt-studio/yt2txt.py" "$f" "$url" "$title" > "$out"
+lines=$(wc -l < "$out")
+if termux-clipboard-set < "$out" 2>/dev/null; then
+  echo "Tamam: $lines satır panoya kopyalandı. Claude sohbetine dön ve yapıştır."
+else
+  echo "Pano kullanılamadı (Termux:API yüklü mü?). Metin aşağıda, ya da: $out"; echo; cat "$out"
+fi
+read -n1 -p "Kapatmak için bir tuşa bas"

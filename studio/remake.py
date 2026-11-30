@@ -32,6 +32,32 @@ def plain_to_srt(text, path):
     def f(x): h, r = divmod(int(x * 1000), 3600000); m, r = divmod(r, 60000); s, ms = divmod(r, 1000); return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
     open(path, "w", encoding="utf-8").write("\n".join(f"{i}\n{f(a)} --> {f(b)}\n{x}\n" for i, (a, b, x) in enumerate(cues, 1)))
 
+def timed_text_to_srt(text, path):
+    """Two timed paste formats -> real SRT. Returns False if the text is not one of them.
+       [m:ss] words...            (what studio/mobile/yt2txt.py prints)
+       m:ss <newline> words...    (what YouTube's own transcript panel copies as)"""
+    lines = [l.strip() for l in text.splitlines() if l.strip() and not l.startswith("#")]
+    stamp = r"(?:(\d+):)?(\d{1,2}):(\d{2})"
+    items = []
+    one = [re.match(r"\[" + stamp + r"\]\s*(.+)", l) for l in lines]
+    if sum(1 for m in one if m) >= max(3, len(lines) // 2):
+        for m in one:
+            if m: items.append((int(m.group(1) or 0) * 3600 + int(m.group(2)) * 60 + int(m.group(3)), m.group(4)))
+    else:
+        i = 0
+        while i < len(lines):
+            m = re.fullmatch(stamp, lines[i])
+            if m and i + 1 < len(lines):
+                items.append((int(m.group(1) or 0) * 3600 + int(m.group(2)) * 60 + int(m.group(3)), lines[i + 1])); i += 2
+            else: i += 1
+    if len(items) < 3: return False
+    def f(x): h, r = divmod(int(x * 1000), 3600000); m, r = divmod(r, 60000); s, ms = divmod(r, 1000); return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
+    out = []
+    for n, (a, t) in enumerate(items, 1):
+        b = items[n][0] if n < len(items) else a + max(2, len(t.split()) / 2.5)
+        out.append(f"{n}\n{f(a)} --> {f(min(b, a + 12))}\n{t}\n")  # cap a cue at 12s so a gap never reads as speech
+    open(path, "w", encoding="utf-8").write("\n".join(out)); return True
+
 def main():
     if len(sys.argv) < 2: print(__doc__); sys.exit(1)
     src = sys.argv[1]
@@ -51,7 +77,11 @@ def main():
         job = os.path.join(HERE, "jobs", jid); os.makedirs(job, exist_ok=True)
         dst = os.path.join(job, "source.srt")
         if src.endswith((".srt", ".vtt", ".json")): shutil.copy(src, dst)
-        else: plain_to_srt(open(src, encoding="utf-8", errors="replace").read(), dst); timed = False
+        else:
+            raw = open(src, encoding="utf-8", errors="replace").read()
+            head = [l[2:].strip() for l in raw.splitlines()[:2] if l.startswith("# ")]
+            if head and head[0].startswith("http"): meta = {"url": head[0], "title": head[1] if len(head) > 1 else ""}
+            if not timed_text_to_srt(raw, dst): plain_to_srt(raw, dst); timed = False
     srt = os.path.join(job, "source.srt")
     cues = load(srt)
     if len(cues) < 3: print("transcript has too few cues"); sys.exit(2)

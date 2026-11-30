@@ -753,18 +753,54 @@ function mkCrit(name,won,kit,label,tourn){
   return{name:name+' Finali',won,ok,kind,sx,kit,label,gk,tourn:!!tourn,r:[R(),R(),R(),R(),R()]};
 }
 function pkPlan(c){
-  const sx=c.sx,r=c.r;let tx,ty,dx,dy,short=false;
+  const sx=c.sx,r=c.r;let tx,ty,ds,hx,hy;
   if(c.kind==='goal'){
     tx=180+sx*(52+r[0]*30);ty=r[1]<.5?158+r[2]*12:216+r[2]*14;
-    if(r[3]<.5){dx=-sx*(42+r[2]*20);dy=0}else{dx=sx*(tx-180)*.55;dy=-(232-ty)*.25;short=true}
+    if(r[3]<.5){ds=-sx;hx=180+ds*(46+r[2]*20);hy=196+r[2]*22}      // yanlış köşeye atlar
+    else{ds=sx;hx=tx-sx*30;hy=ty+(ty<190?16:-12)}                  // doğru köşe ama parmak ucu yetmez
   }else if(c.kind==='save'){
-    tx=180+sx*(22+r[0]*34);ty=190+r[1]*34;dx=(tx-180)*1.02;dy=-(232-ty)*.38;
+    tx=180+sx*(22+r[0]*34);ty=190+r[1]*34;ds=sx;hx=tx;hy=ty;       // top eline gelir
   }else if(c.kind==='post'){
-    tx=180+sx*85;ty=176+r[1]*34;dx=(tx-180)*.75;dy=-(232-ty)*.3;
+    tx=180+sx*85;ty=176+r[1]*34;ds=sx;hx=tx-sx*24;hy=ty+10;
   }else{
-    tx=180+sx*(10+r[0]*60);ty=112+r[1]*22;dx=sx*(20+r[2]*30);dy=-12;
+    tx=180+sx*(10+r[0]*60);ty=112+r[1]*22;ds=sx;hx=tx-sx*14;hy=ty+30;
   }
-  return{tx,ty,dx,dy,short};
+  return{tx,ty,ds,hx,hy};
+}
+// eklemli kaleci: bacak, kol, gövde, eldiven ayrı oynar
+function pkKeeperBuild(g,gl){
+  const NS='http://www.w3.org/2000/svg',K={g},mk=(n,w,col)=>{const l=document.createElementNS(NS,'line');l.setAttribute('stroke',col);l.setAttribute('stroke-width',w);l.setAttribute('stroke-linecap','round');g.appendChild(l);K[n]=l},
+    ci=(n,r,f)=>{const e=document.createElementNS(NS,'circle');e.setAttribute('r',r);e.setAttribute('fill',f);g.appendChild(e);K[n]=e};
+  const sk='#d7a581',sh='#1d232c',jc=gl[0];
+  mk('aTu',8,jc);mk('aTf',7,jc);ci('gT',5.8,'#f4f4f4');
+  mk('lTt',9.5,sh);mk('lTs',7,jc);ci('bT',4.6,'#111');
+  mk('torso',22,jc);mk('belt',21,sh);K.belt.setAttribute('stroke-linecap','butt');
+  mk('lLt',9.5,sh);mk('lLs',7,jc);ci('bL',4.6,'#111');
+  ci('head',8.5,sk);const hr=document.createElementNS(NS,'path');hr.setAttribute('fill','#2a1d12');g.appendChild(hr);K.hair=hr;
+  mk('aLu',8,jc);mk('aLf',7,jc);ci('gL',6.2,'#f4f4f4');
+  return K}
+function pkKeeperSet(K,o){
+  const s=o.s||1,e=o.e||0,cr=o.cr||0,sw=o.sw||0,L=(a,b)=>a+(b-a)*e;
+  K.g.setAttribute('transform',`translate(${180+(o.tx||0)} ${205+(o.ty||0)+cr}) rotate(${o.th||0})`);
+  const P={neck:[s*L(0,2),-28],head:[s*L(0,3),-40],
+    shL:[s*9,-24],elL:[s*L(18,9),L(-17-sw*3,-42)],hdL:[s*L(24,8),L(-7+sw*4,-58)],
+    shT:[-s*9,-24],elT:[-s*L(18,-3),L(-17+sw*3,-41)],hdT:[-s*L(24,-5),L(-7-sw*4,-55)],
+    hpL:[s*5,0],knL:[s*L(10+cr*.6,10),L(13-cr*.4,15)],ftL:[s*L(13+cr*.5,4),L(30-cr,29)],
+    hpT:[-s*5,0],knT:[-s*L(10+cr*.6,-4),L(13-cr*.4,15)],ftT:[-s*L(13+cr*.5,-8),L(30-cr,33)]};
+  const ln=(l,a,b)=>{l.setAttribute('x1',a[0]);l.setAttribute('y1',a[1]);l.setAttribute('x2',b[0]);l.setAttribute('y2',b[1])},pt=(c,a)=>{c.setAttribute('cx',a[0]);c.setAttribute('cy',a[1])};
+  ln(K.aTu,P.shT,P.elT);ln(K.aTf,P.elT,P.hdT);pt(K.gT,P.hdT);
+  ln(K.lTt,P.hpT,P.knT);ln(K.lTs,P.knT,P.ftT);pt(K.bT,P.ftT);
+  ln(K.torso,[0,-2],P.neck);ln(K.belt,[0,6],[0,-1]);
+  ln(K.lLt,P.hpL,P.knL);ln(K.lLs,P.knL,P.ftL);pt(K.bL,P.ftL);
+  pt(K.head,P.head);const hx=P.head[0],hy=P.head[1];K.hair.setAttribute('d',`M${hx-8.5} ${hy}a8.5 8.5 0 0 1 17 0c-4-3-13-3-17 0z`);
+  ln(K.aLu,P.shL,P.elL);ln(K.aLf,P.elL,P.hdL);pt(K.gL,P.hdL);
+  if(K.sh){const hy2=205+(o.ty||0)+cr,air=Math.max(0,Math.min(1,(233-hy2-26)/50));K.sh.setAttribute('cx',180+(o.tx||0)-Math.sin((o.th||0)*Math.PI/180)*14);K.sh.setAttribute('rx',20+e*14);K.sh.setAttribute('opacity',(.32*(1-air*.6)).toFixed(2))}
+}
+// hedef el konumuna uzanan atlayış: açı yüksekliğe göre, öteleme elin hedefe varacağı şekilde çözülür
+function pkDivePose(s,hx,hy){
+  const a=clamp(88-(232-hy)*.45,52,88),th=s*a*Math.PI/180,c=Math.cos(th),sn=Math.sin(th),lx=s*8,ly=-59;
+  const rx=lx*c-ly*sn,ry=lx*sn+ly*c;
+  return{th:s*a,tx:clamp(hx-180-rx,-110,110),ty:clamp(hy-205-ry,-44,22)};
 }
 function pkText(c){
   const comp=c.name.replace(' Finali','');
@@ -806,12 +842,7 @@ function pkScene(c){
   <ellipse cx="180" cy="372" rx="6" ry="2.6" fill="#fff" opacity=".85"/>
   <rect x="108" y="158" width="144" height="57" fill="#0a1410" opacity=".55"/><g id="pkNetG"><rect x="108" y="158" width="144" height="57" fill="url(#pkNet)"/>
    <path d="M95 150L108 158V215L95 235Z" fill="url(#pkNet)" opacity=".7"/><path d="M265 150L252 158V215L265 235Z" fill="url(#pkNet)" opacity=".7"/><path d="M95 150H265L252 158H108Z" fill="url(#pkNet)" opacity=".9"/>${net}</g>
-  <g id="pkK"><ellipse cx="180" cy="233" rx="20" ry="3.5" fill="#000" opacity=".3"/>
-   <g id="pkKb"><rect x="171" y="205" width="8" height="28" rx="3" fill="#1a1f26"/><rect x="181" y="205" width="8" height="28" rx="3" fill="#1a1f26"/>
-    <rect x="168" y="178" width="24" height="32" rx="7" fill="${gl[0]}"/><rect x="168" y="196" width="24" height="5" fill="${gl[1]}" opacity=".45"/>
-    <g id="pkKa"><rect x="152" y="176" width="9" height="26" rx="4" fill="${gl[0]}" transform="rotate(22 160 180)"/><rect x="199" y="176" width="9" height="26" rx="4" fill="${gl[0]}" transform="rotate(-22 200 180)"/>
-    <circle cx="153" cy="202" r="5.5" fill="#f2f2f2"/><circle cx="207" cy="202" r="5.5" fill="#f2f2f2"/></g>
-    <circle cx="180" cy="169" r="8.5" fill="#d7a581"/><path d="M171.5 168a8.5 8.5 0 0 1 17 0c-4-3-13-3-17 0z" fill="#2a1d12"/></g></g>
+  <ellipse id="pkKsh" cx="180" cy="233" rx="20" ry="3.5" fill="#000" opacity=".3"/><g id="pkK"><g id="pkKg"></g></g>
   <path d="M95 235V150H265V235" fill="none" stroke="#f4f6f4" stroke-width="5" stroke-linejoin="round"/>
   <path d="M95 150L108 158M265 150L252 158" stroke="#cfd6d2" stroke-width="2.5"/>
   <g id="pkAim" opacity="0"><circle r="15" fill="none" stroke="#f0b445" stroke-width="2.5"/><circle r="2.5" fill="#f0b445"/><path d="M-22 0h10M12 0h10M0-22v10M0 12v10" stroke="#f0b445" stroke-width="2.5"/></g>
@@ -841,36 +872,42 @@ function pkRun(c,idx,total,done){
      <div class="pk-hint">${c.gk?'Rakip penaltıya hazırlanıyor · kalede sensin':'Topun başındasın · tüm stadyum seni izliyor'}</div>
      <button class="btn primary pk-btn" type="button">${c.gk?'Kaleyi savun':'Şutu çek'}</button></div></div>`;
   document.body.appendChild(root);
-  const $$=s=>root.querySelector(s),sc=$$('.pk-sc'),aim=$$('#pkAim'),ball=$$('#pkB'),bb=$$('#pkBb'),bs=$$('#pkBs'),kp=$$('#pkP'),kl=$$('#pkLL'),kr=$$('#pkRL'),kg=$$('#pkK'),net=$$('#pkNetG'),res=$$('.pk-res'),fl=$$('.pk-flash'),btn=$$('.pk-btn'),hint=$$('.pk-hint');
+  const $$=s=>root.querySelector(s),sc=$$('.pk-sc'),aim=$$('#pkAim'),ball=$$('#pkB'),bb=$$('#pkBb'),bs=$$('#pkBs'),kp=$$('#pkP'),kl=$$('#pkLL'),kr=$$('#pkRL'),kg=$$('#pkKg'),net=$$('#pkNetG'),res=$$('.pk-res'),fl=$$('.pk-flash'),btn=$$('.pk-btn'),hint=$$('.pk-hint');
+  const K=pkKeeperBuild(kg,c.gk?[c.kit[0],c.kit[1]]:['#e9a21b','#2a2a2a']);K.sh=$$('#pkKsh');
   let fin=false,started=false,swayOn=true;
   const finish=()=>{if(fin)return;fin=true;swayOn=false;root.remove();done()};
   $$('.pk-skip').onclick=finish;
   const setBall=(x,y,s,rot)=>{ball.setAttribute('transform',`translate(${x} ${y}) scale(${s})`);bb.setAttribute('transform',`rotate(${rot||0})`);bs.setAttribute('opacity',Math.max(0,s-.25))};
-  const setKeeper=(dx,dy,ang)=>kg.setAttribute('transform',`translate(${dx} ${dy}) rotate(${ang} 180 205)`);
+  const setKeeper=o=>pkKeeperSet(K,o);setKeeper({cr:3});
   // bekleme: hedef işareti geziyor, kaleci sallanıyor
   aim.setAttribute('opacity','1');const t0=performance.now();
   (function idle(){if(!swayOn||!root.isConnected)return;const t=(performance.now()-t0)/1000;
     aim.setAttribute('transform',`translate(${180+Math.sin(t*2.6)*70} ${190+Math.sin(t*3.7+1)*26})`);
-    setKeeper(Math.sin(t*2.1)*5,0,Math.sin(t*2.1)*2.5);requestAnimationFrame(idle)})();
+    setKeeper({tx:Math.sin(t*2.1)*6,cr:3.5+Math.sin(t*4.2)*1.5,sw:Math.sin(t*3.3),s:Math.sin(t*2.1)>0?1:-1});requestAnimationFrame(idle)})();
   btn.onclick=async()=>{
     if(started){finish();return}
     started=true;btn.disabled=true;hint.textContent=c.gk?'Rakip koşuya başladı…':'Hedef kilitlendi…';swayOn=false;
-    const {tx,ty,dx,dy}=plan,sx=c.sx;
+    const {tx,ty,ds,hx,hy}=plan,sx=c.sx,dv=pkDivePose(ds,hx,hy);
     // hedef otomatik kilitlenir
     const a0=aim.getAttribute('transform').match(/-?[\d.]+/g).map(Number);
     await pkTween(root,260,k=>aim.setAttribute('transform',`translate(${pkLerp(a0[0],tx,k)} ${pkLerp(a0[1],ty,k)})`),pkEO);
     // koşu
     await pkTween(root,620,k=>{kp.setAttribute('transform',`translate(${pkLerp(-70,0,k)} ${pkLerp(40,0,k)+Math.abs(Math.sin(k*Math.PI*3))*-6})`);
-      kl.setAttribute('transform',`rotate(${Math.sin(k*Math.PI*3)*24} 119 372)`);kr.setAttribute('transform',`rotate(${-Math.sin(k*Math.PI*3)*24} 139 372)`)},pkEIO);
+      kl.setAttribute('transform',`rotate(${Math.sin(k*Math.PI*3)*24} 119 372)`);kr.setAttribute('transform',`rotate(${-Math.sin(k*Math.PI*3)*24} 139 372)`);
+      setKeeper({cr:3+6.5*pkEI(k),sw:Math.sin(k*22),s:ds})},pkEIO);
     // vuruş: sağ ayak savrulur, top çıkar
     aim.setAttribute('opacity','0');
     const flight=pkTween(root,640,k=>{
       const x=pkLerp(180,tx,k),y=pkLerp(372,ty,k)-Math.sin(k*Math.PI)*(c.kind==='over'?18:36),s=pkLerp(1,.42,k);
       setBall(x,y,s,k*sx*720)},pkEO);
     const swing=pkTween(root,260,k=>{kr.setAttribute('transform',`rotate(${pkLerp(-30,38,pkEO(k))} 139 372)`);kl.setAttribute('transform','rotate(8 119 372)')});
-    // kaleci tepki verir
-    const ka=sx*(c.kind==='goal'&&plan.dx*sx<0?-1:1);
-    setTimeout(()=>{pkTween(root,430,k=>{const e=pkEO(k);setKeeper(plan.dx*e,plan.dy*e,Math.sign(plan.dx||sx)*68*e)})},170);
+    // kaleci: çömelip itiş yapar, hedefe uzanır, yere kayar
+    const keeper=new Promise(r=>setTimeout(async()=>{
+      await pkTween(root,470,k=>{const p=1-Math.pow(1-k,1.7),ee=clamp(k*1.5,0,1),eo=ee*ee*(3-2*ee);
+        setKeeper({s:ds,e:eo,cr:pkLerp(9.5,0,Math.min(1,k*3)),tx:dv.tx*p,ty:dv.ty*p-Math.sin(Math.PI*k)*(Math.abs(dv.ty)<30?12:5),th:dv.th*p})});
+      await flight;
+      await pkTween(root,320,k=>{const f=pkEI(k);setKeeper({s:ds,e:1,tx:dv.tx+ds*7*f,ty:dv.ty+(16-dv.ty*.3)*f,th:dv.th*(1+.07*f)})});
+      r()},170));
     await Promise.all([flight,swing]);
     // sonuç anı
     const show=()=>{res.classList.add('on');fl.classList.add('on')};

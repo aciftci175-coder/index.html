@@ -1277,6 +1277,7 @@ function pkScene(c){
   <path d="M95 150L108 158M265 150L252 158" stroke="#cfd6d2" stroke-width="2.5"/>
   <g id="pkAim" opacity="0"><circle r="15" fill="none" stroke="#f0b445" stroke-width="2.5"/><circle r="2.5" fill="#f0b445"/><path d="M-22 0h10M12 0h10M0-22v10M0 12v10" stroke="#f0b445" stroke-width="2.5"/></g>
   <g id="pkP"></g>
+  <g id="pkTr"></g>
   <g id="pkB" transform="translate(180 372)"><ellipse cx="0" cy="12" rx="9" ry="3" fill="#000" opacity=".35" id="pkBs"/><g id="pkBb"><circle r="11" fill="#fff" stroke="#222" stroke-width="1.2"/><path d="M0-5l5 3.6-1.9 5.9h-6.2L-5-1.4z" fill="#222"/><path d="M0-5V-11M5-1.4l6-2M3.1 4.5l4 5M-3.1 4.5l-4 5M-5-1.4l-6-2" stroke="#222" stroke-width="1.2"/></g></g>
   <g id="pkArrow" opacity="0"><line id="pkAl" x1="180" y1="372" x2="180" y2="200" stroke="#000" stroke-opacity=".35" stroke-width="7" stroke-linecap="round"/><line id="pkAl2" x1="180" y1="372" x2="180" y2="200" stroke="#f0b445" stroke-width="4" stroke-linecap="round" stroke-dasharray="9 7"/><path id="pkAh" d="" fill="#f0b445" stroke="#000" stroke-opacity=".35" stroke-width="1.5" stroke-linejoin="round"/></g>
   <g id="pkPw" opacity="0"><text x="331" y="251" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="11" letter-spacing="1.4" fill="#e6efe8">GÜÇ</text>
@@ -1298,7 +1299,7 @@ function pkRun(c,idx,total,done){
     <button class="pk-skip" type="button">Geç</button><div class="pk-flash"></div>
     <div class="pk-res ${txt0.cls}"><b>${esc(txt0.t)}</b><span>${esc(txt0.s)}</span></div></div>
     <div class="pk-bot"><div class="pk-dots">${Array.from({length:total},(_,i)=>`<i class="${i<=idx?'on':''}"></i>`).join('')}</div>
-     <div class="pk-hint">${gkm?'Rakip penaltıya hazırlanıyor · kalede sensin':'Yönü ekrana dokunup sürükleyerek ayarla'}</div>
+     <div class="pk-hint">${gkm?'Rakip penaltıya hazırlanıyor · kalede sensin':'Dokunup yönü ayarla · yukarı = havadan, aşağı = yerden'}</div>
      <button class="btn primary pk-btn" type="button">${gkm?'Kaleyi savun':'Basılı tut · bırakınca şut'}</button></div></div>`;
   document.body.appendChild(root);
   const $$=s=>root.querySelector(s),sc=$$('.pk-sc'),aim=$$('#pkAim'),ball=$$('#pkB'),bb=$$('#pkBb'),bs=$$('#pkBs'),kp=$$('#pkP'),kg=$$('#pkKg'),net=$$('#pkNetG'),res=$$('.pk-res'),fl=$$('.pk-flash'),btn=$$('.pk-btn'),hint=$$('.pk-hint'),arrow=$$('#pkArrow'),al=$$('#pkAl'),al2=$$('#pkAl2'),ah=$$('#pkAh'),pw=$$('#pkPw'),pf=$$('#pkPwF');
@@ -1307,7 +1308,10 @@ function pkRun(c,idx,total,done){
   let fin=false,started=false,swayOn=true,holding=false,hold0=0,pwr=0,ax=180,ay=196;
   const finish=()=>{if(fin)return;fin=true;swayOn=false;holding=false;root.remove();done()};
   $$('.pk-skip').onclick=finish;
-  const setBall=(x,y,s,rot)=>{ball.setAttribute('transform',`translate(${x} ${y}) scale(${s})`);bb.setAttribute('transform',`rotate(${rot||0})`);bs.setAttribute('opacity',Math.max(0,s-.25))};
+  // h: yerden yükseklik (px). Gölge zeminde kalır, top havaya kalkar
+  const tr=$$('#pkTr'),trl=[];
+  const setBall=(x,y,s,rot,h)=>{h=h||0;ball.setAttribute('transform',`translate(${x} ${y}) scale(${s})`);bb.setAttribute('transform',`translate(0 ${(-h/s).toFixed(1)}) rotate(${rot||0})`);bs.setAttribute('opacity',(Math.max(0,s-.25)*Math.max(.3,1-h/130)).toFixed(2))};
+  const trail=(x,y,s)=>{trl.push([x,y,s]);if(trl.length>9)trl.shift();const n=trl.length;tr.innerHTML=trl.map((q,i)=>i<n-1?`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${(10*q[2]*(.25+.6*i/n)).toFixed(1)}" fill="#fff" opacity="${(.03+.13*i/n).toFixed(2)}"/>`:'').join('')};
   const setKeeper=o=>pkKeeperSet(K,o);setKeeper({cr:3});
   aim.setAttribute('opacity','0');
   // ---- ok: topun ucundan hedefe ----
@@ -1358,9 +1362,14 @@ function pkRun(c,idx,total,done){
     // vuruş: bacak hızla ileri savrulur, top temas anında çıkar
     await pkTween(root,130,k=>{setKick(Object.assign(pkMixPose(PK_READY,PK_CONTACT,k),{ox:PKO[0],oy:PKO[1],sc:PKS}))},pkEI);
     arrow.setAttribute('opacity','0');
-    const flight=pkTween(root,fms,k=>{
-      const x=pkLerp(180,tx,k),y=pkLerp(372,ty,k)-Math.sin(k*Math.PI)*(c.kind==='over'||c.kind==='wide'?18:36),s=pkLerp(1,.42,k);
-      setBall(x,y,s,k*sx*720)},pkEO);
+    // top zeminde yol alır, yükseklik ayrı hesaplanır: alçak hedef = yerden (hafif sekerek), yüksek hedef = havadan kavis
+    const GY=238,H=clamp(GY-ty,0,200),air=clamp((H-26)/50,0,1),loft=3+air*(14+H*.28),fms2=Math.round(fms*(1+air*.22)),spin=sx*(air?460:900);
+    const flight=pkTween(root,fms2,k=>{
+      const x=pkLerp(180,tx,k),gy=pkLerp(372,GY,k),s=pkLerp(1,.42,k),
+        bounce=air<.4?Math.abs(Math.sin(k*Math.PI*3.2))*4*(1-k)*(1-air*2.5):0,
+        h=H*k+loft*4*k*(1-k)+bounce;
+      setBall(x,gy,s,k*spin,h);trail(x,gy-h,s)},pkEO);
+    flight.then(()=>{tr.innerHTML='';trl.length=0});
     const swing=pkTween(root,380,k=>{setKick(Object.assign(pkMixPose(PK_CONTACT,PK_FOLLOW,k),{ox:PKO[0],oy:PKO[1],sc:PKS}))},pkEO);
     swing.then(()=>pkTween(root,1100,u=>{const e=1-Math.pow(1-u,2),bl=clamp(u/.22,0,1),amp=1-u*.72,phi=Math.PI*.5+2*Math.PI*1.7*e;
       const run=pkMixPose(PK_STAND,pkGait(phi),amp),ps=pkMixPose(PK_FOLLOW,run,bl*bl*(3-2*bl));

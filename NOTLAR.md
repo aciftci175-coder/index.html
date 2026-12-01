@@ -53,3 +53,6 @@ Yayın adresi: https://aciftci175-coder.github.io/index.html/nusi/ (GitHub Pages
 - Wikimedia/Wikipedia ve birçok site bu geliştirme ortamından engelli.
 
 - **Gazete (kariyer sonu):** "Basında kariyerin" bölümü sayfa sayfa kaydırılan tek bir gazetedir (`clipsHtml`, `gazeteBind`, CSS `.gz-*`): kapak + en önemli 16 haber, her biri ayrı sayfa; kaydırma (scroll-snap) ve ‹ › düğmeleri.
+- **Başrakip:** Her kariyerde kurgusal bir rakip yıldız (`P.rival`, `rivalNew/rivalSeason/rivalNews/rivalHtml`) çıkar. Sezon sonunda ortalama ve gol/asist üzerinden "düello" yapılır (`seasons[].duel`); rakip Ballon d'Or da alabilir. Yalnızca anlatıdır, oyun mekaniğini ve sonuçları etkilemez. Haberleri gazetede en fazla 5 sayfa (`news[].rv`), bitiş ekranında "Başrakip" kartı var.
+- **Başarım koleksiyonu:** Kariyer başına başarımlar (`achievements`) bitiş ekranında görünür. Ek olarak bir başarım bir kez açılınca `localStorage` anahtarı `futbol-kariyer-yolu.ach` içinde kalıcı saklanır (`achMerge`, `achBackfill` eski arşivi tarar), başlangıç ekranındaki "Başarım koleksiyonu" düğmesi `renderAchievements` ekranını açar; yeni açılanlar bitiş ekranında YENİ etiketi alır.
+- **Magazin:** `lifeNews` havuzu genişledi (sezon başına ~%50 ihtimal), gazetede en fazla 9 özel hayat sayfası.

@@ -332,6 +332,10 @@ body.ev-t3 .pcard{display:none}body.ev-t3 .evsheet .evrow .crest{display:none}
 .goal.ok i{background:#1f5a3a;border-color:#2e6b49;color:#7be0a0}.goal.ok em{color:#7be0a0}.goal.fail i{color:#f08a7a;border-color:#7a3a30}.goal.fail span{color:var(--muted)}.goals2{display:grid;gap:8px;margin:4px 0 12px}
 .diffgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}.diffgrid button{padding:12px 4px}.diffgrid button b{font-size:12.5px;font-family:var(--cond);letter-spacing:.04em;text-transform:uppercase}
 .sdet b{color:var(--chalk)}
+.rvl{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}.rvh{display:flex;gap:10px;align-items:center}.rvh strong{display:block;font:700 15px var(--cond);letter-spacing:.03em}.rvh small{color:var(--muted);font-size:12px}
+.rvs{display:flex;align-items:center;justify-content:space-between;margin:12px 0 6px}.rvs b{font:800 28px var(--cond)}.rvs span{font:700 12px var(--cond);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:center;padding:0 8px}
+.rvbar{height:8px;border-radius:5px;background:var(--line);overflow:hidden}.rvbar i{display:block;height:100%;background:var(--amber)}.rvm{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:8px;color:var(--muted);font-size:12px}.rvm em{color:var(--text);font-style:normal;font-weight:700}
+.ach .nw{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--amber);color:#1b1305;font:800 10px var(--cond);letter-spacing:.05em;vertical-align:middle}.ach .by{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}.ach.ever{opacity:1;filter:none;border-color:var(--line)}
 .achs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ach{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;opacity:.4;filter:grayscale(1)}
 .ach.on{opacity:1;filter:none;border-color:var(--amber);background:linear-gradient(160deg,var(--surface2),var(--surface))}.ai{font-size:22px;flex:none}
 .ach strong{display:block;font:700 13.5px var(--cond);text-transform:uppercase;letter-spacing:.04em}.ach small{display:block;color:var(--muted);font-size:11.5px;line-height:1.25}
@@ -991,7 +995,7 @@ function playSeason(){
   if(fin(tourn))crit.push(mkCrit(tourn.n.replace(/ \d+$/,'').replace('FIFA ',''),tourn.won,kitN,lab,1));
   PKQ.push(...crit);
   P.seasons.push({label:Y+'/'+String(endY).slice(2),endY,age,club:t.n,sal,lg:l.id,lgName:l.n,before,after:P.ovr,apps,goals,assists,cs,avg,rank,size:l.teams.length,lgGoals,focus,
-    ev:P.evNote||null,cup:{n:l.cup,txt:cup.txt,won:cup.won},euro,cwc,caps,ngoals,tourn,bdo,boot,injured,inj:inj?{n:inj.n,m:inj.m}:null,px:posStats({apps,goals,assists,cs,t,avgP}),trophies,miles,crit:crit.map(x=>({n:x.name,won:x.won,kind:x.kind})),value:mv(P.ovr,age+1)});
+    duel:rivalSeason({avg,goals,assists,apps,bdo}),ev:P.evNote||null,cup:{n:l.cup,txt:cup.txt,won:cup.won},euro,cwc,caps,ngoals,tourn,bdo,boot,injured,inj:inj?{n:inj.n,m:inj.m}:null,px:posStats({apps,goals,assists,cs,t,avgP}),trophies,miles,crit:crit.map(x=>({n:x.name,won:x.won,kind:x.kind})),value:mv(P.ovr,age+1)});
   // seneye maaş: performans, kupa ve gelişime göre ayarlanır (aynı kulüpte kalınca da)
   const ch=clamp(1+(avg-7)*.15+(rank===1?.05:0)+(trophies.length?.03:0)+(P.ovr-before)*.015,.88,1.35)*(age>=33?.94:1);
   const tg=salTarget(t,l);P.wage=clamp(baseSal*ch,.8*tg,1.5*tg);P.seasons[P.seasons.length-1].salChg=Math.round((ch-1)*100);P.evNote=null;seasonNews(P.seasons[P.seasons.length-1]);
@@ -1107,6 +1111,48 @@ function transferNews(o,Y){
   const p=first?2:o.fee>=60?7:o.fee>=25?5:3;
   return{h,s,club:o.n,date:pick2(['Haziran','Temmuz','Ağustos'])+' '+Y};
 }
+/* ================= başrakip: kurgusal rakip yıldız; yalnızca anlatıdır, oyun mekaniğini etkilemez ================= */
+const RIVALS=[['Mateo Valdés','İspanya'],['Lucas Moreau','Fransa'],['Kasper Lindholm','Danimarka'],['Thiago Barreto','Brezilya'],['Jonas Eberhardt','Almanya'],['Gabriel Ferrante','İtalya'],['Dominik Zielinski','Polonya'],['Ayoub Benali','Fas'],['Rafael Quintero','Kolombiya'],['Noah van der Meer','Hollanda'],['Santiago Ibarra','Arjantin'],['Harry Whitcombe','İngiltere'],['Tiago Albuquerque','Portekiz'],['Emre Karasu','Türkiye'],['Ibrahim Diallo','Senegal']];
+function rivalClub(){const big=LEAGUES.flatMap(l=>l.teams).filter(t=>t.p>=84);return big.length?pick2(big).n:'Real Madrid'}
+function rivalNew(){
+  const c=RIVALS.filter(r=>r[1]!==P.nat&&NAT[r[1]]),r=pick2(c),off=ri(-1,2);
+  return{name:r[0],nat:r[1],age:17+off,ovr:rnd(62,67)+off*2.5,peak:rnd(88,93),club:rivalClub(),w:0,l:0,bdo:0,g:0};
+}
+function rivalSeason(x){
+  const rv=P.rival||(P.rival=rivalNew()),a=rv.age;
+  rv.off=(rv.off||0)*.55+gauss()*2.6+(a>=31?-1.2:0);rv.off=clamp(rv.off,-7,7);
+  rv.ovr=clamp(P.ovr+rv.off+.8,55,95);
+  if(R()<.28)rv.club=rivalClub();
+  const ratio=Math.pow(rv.ovr/Math.max(P.ovr,50),3);
+  const rg=Math.max(0,Math.round(x.goals*ratio*(1+gauss()*.2))),ra=Math.max(0,Math.round(x.assists*ratio*(1+gauss()*.2)));
+  const ravg=+clamp(x.avg+(rv.ovr-P.ovr)*.035+gauss()*.28,5.8,9.4).toFixed(2);
+  const me=x.avg*10+x.goals*.25+x.assists*.15,he=ravg*10+rg*.25+ra*.15+gauss();
+  const w=me>=he;
+  let rb=false;
+  if(x.bdo!==1&&rv.ovr>=85&&a>=21&&a<=34&&R()<clamp(.2+(rv.ovr-85)*.04,0,.45)&&rv.bdo<5)rb=true;
+  if(x.apps>=10){if(w)rv.w++;else rv.l++}
+  if(rb)rv.bdo++;
+  rv.g+=rg;rv.age++;
+  return{w:w?1:0,rg,ra,ravg,club:rv.club,rbdo:rb?1:0,age:a,ovr:Math.round(rv.ovr)};
+}
+function rivalNews(s){
+  const rv=P.rival,d=s.duel;if(!rv||!d||s.apps<10)return;
+  const sn=surname(),rs=rv.name.split(' ').slice(-1)[0],add=(h,t,p)=>{addNews(s.endY,h,t,p,d.club).rv=1};
+  if(d.rbdo)add(pick2([`${rs} Ballon d'Or'u kaptı: ${sn} bu yıl ona yetişemedi`,`Ballon d'Or ${rs}'in: ${sn} ikinci planda kaldı`,`${rs} zirvede! Altın top bu yıl ${sn}'e değil rakibine gitti`]),`${rv.name} (${rv.nat}) ${d.club} forması giyerken zirveye çıktı. Düello skoru: ${rv.w}-${rv.l}.`,9);
+  else if(s.bdo===1&&rv.ovr>=80)add(`Ballon d'Or yarışında ${sn}, rakibi ${rs}'i geride bıraktı`,`${s.goals} gol, ${s.assists} asist: ${rv.name} bu kez ikinci kaldı. Düello skoru: ${rv.w}-${rv.l}.`,8);
+  else if(R()<.4){
+    if(d.w)add(`Düello ${sn}'in: ${rs}'e karşı üstünlük`,`${s.goals} gol ${s.assists} asist; ${rv.name} ${d.rg} gol, ${d.ra} asistte kaldı. Skor: ${rv.w}-${rv.l}.`,4);
+    else add(`${rs} bu kez bir adım önde: ${sn} cevap arıyor`,`${rv.name} ${d.club} formasıyla ${d.rg} gol attı; ${sn} ${s.goals} golde kaldı. Skor: ${rv.w}-${rv.l}.`,4);
+  }
+}
+function rivalHtml(Q){
+  const rv=Q.rival;if(!rv||rv.w+rv.l<1)return '';
+  const tot=rv.w+rv.l,pw=Math.round(rv.w/tot*100),bd=Q.trophies.filter(x=>x.cat==='bdo').length;
+  const v=rv.w>rv.l?'Düelloyu sen kazandın':rv.w<rv.l?'Düelloyu rakibin kazandı':'Düello berabere bitti';
+  return `<h2 class="sh">Başrakip</h2><div class="rvl"><div class="rvh">${crest(rv.club,44)}<div><strong>${flag(rv.nat)} ${esc(rv.name)}</strong><small>${esc(rv.nat)} · son kulübü ${esc(rv.club)}</small></div></div>
+    <div class="rvs"><b>${rv.w}</b><span>${v}</span><b>${rv.l}</b></div><div class="rvbar"><i style="width:${pw}%"></i></div>
+    <div class="rvm"><span>Ballon d'Or: sen <em>${bd}</em> · rakip <em>${rv.bdo}</em></span><span>Rakibin kariyer golü: <em>${rv.g}</em></span></div></div>`;
+}
 function seasonNews(s){
   const sn=surname(),c=[];
   if(s.bdo===1)c.push([10,`${sn} dünyanın en iyisi: Ballon d'Or onun!`,`${s.club} forması giyerken ${s.goals} gol, ${s.assists} asistle zirveye çıktı.`]);
@@ -1118,12 +1164,13 @@ function seasonNews(s){
   if(c.length){c.sort((a,b)=>b[0]-a[0]);
     const it=addNews(s.endY,c[0][1],c[0][2],c[0][0],s.club);
     if(c[0][0]>=8&&s.bdo!==1&&R()<.6)it.pop=1}
+  rivalNews(s);
   lifeNews(s);
 }
 /* özel hayat / magazin haberleri: yalnızca kupüre yazılır, oyun mekaniğini etkilemez */
 function lifeNews(s){
   const sn=surname(),a=P.age||25,st=P.lifeStage||0;
-  if(R()>.42)return;
+  if(R()>.5)return;
   const add=(h,t,p)=>{addNews(s.endY,h,t,p||4,s.club).life=1};
   const line=[
    [1,a>=19,`${sn} kalbini kaptırdı: Gizemli sevgili kameralara yakalandı`,`Genç yıldızın sahil yürüyüşü sosyal medyada hızla yayıldı.`],
@@ -1146,7 +1193,21 @@ function lifeNews(s){
    [a>=26,`${sn} hakkında belgesel çekiliyor`,`Çocukluk günlerinden zirveye uzanan hikâye ekranlara geliyor.`],
    [a>=27,`${sn} ilk kitabını yazdı: Çok satanlar listesinde`,`Kariyerini ve zorlu günlerini anlattığı kitap kısa sürede tükendi.`],
    [a>=18,`${sn} ve ailesi tatilde görüntülendi`,`Yıldız oyuncu sezon arasında ailesiyle nefes aldı.`],
-   [a>=29,`${sn} şampiyonlar gecesinde sahneye çıktı: Şarkı söyledi!`,`Takım arkadaşlarıyla verdiği konser kısa sürede videolarla yayıldı.`]
+   [a>=29,`${sn} şampiyonlar gecesinde sahneye çıktı: Şarkı söyledi!`,`Takım arkadaşlarıyla verdiği konser kısa sürede videolarla yayıldı.`],
+   [a>=21,`${sn}, ünlü bir şarkıcıyla yemekte görüntülendi`,`Restorandan çıkan ikili objektiflere yakalandı; iki taraf da yorum yapmadı.`],
+   [a>=20,`${sn}'in sosyal medya paylaşımı tartışma yarattı`,`Gece yarısı paylaştığı mesaj kısa sürede silindi ama ekran görüntüleri dolaşımda.`],
+   [a>=19,`${sn} dev bir spor markasıyla reklam anlaşması imzaladı`,`Çekimler için stüdyoya giden yıldızın kampanyası yakında ekranlarda.`],
+   [a>=19,`${sn}'in kardeşi de futbola başladı: "Abisinin izinde"`,`Altyapıda ilk maçına çıkan genç, ağabeyini örnek aldığını söyledi.`],
+   [a>=22,`${sn} moda haftasında podyuma çıktı`,`Dikkat çeken kombiniyle haftanın en çok konuşulan ismi oldu.`],
+   [a>=21,`${sn}'in köpeği sosyal medyanın yeni yıldızı oldu`,`Antrenman çıkışı çekilen video milyonlarca kez izlendi.`],
+   [a>=23,`${sn} kendi giyim koleksiyonunu çıkardı`,`Sınırlı sayıda üretilen parçalar saatler içinde tükendi.`],
+   [a>=24,`${sn} üniversite diplomasını aldı: "Sözümü tuttum"`,`Futbolun yanında okulunu da bitiren yıldız, mezuniyet fotoğrafını paylaştı.`],
+   [a>=25,`${sn} yeni dövmesiyle gündemde: Anlamı merak konusu`,`Kolundaki desen için taraftarlar türlü yorumlar yaptı, yıldız sessiz kaldı.`],
+   [a>=26,`${sn} podcast programına konuk oldu: Çocukluk anıları duygulandırdı`,`İlk krampon hikâyesini anlatırken gözleri doldu.`],
+   [a>=30,`${sn} kendi futbol akademisini açtı`,`Genç yetenekler için kurulan tesisin açılışına yüzlerce kişi katıldı.`],
+   [st>=3&&a>=26,`${sn} ve eşi Karadeniz'de tatilde: Balık tuttu, çay içti`,`Yıldız çiftin sade tatil kareleri hayranlarını şaşırttı.`],
+   [a>=21,`${sn} yeni bir müzik klibinde rol aldı`,`Sürpriz oyunculuğu sosyal medyada günlerce konuşuldu.`],
+   [a>=24,`${sn}, hayranlarıyla hayır turnuvası düzenledi`,`Gelir, çocuk hastanesine bağışlandı; yıldız son penaltıyı kendisi kullandı.`]
   ].filter(x=>x[0]&&!used.includes(x[1]));
   if(!pool.length)return;
   const it=pool[Math.floor(R()*pool.length)];used.push(it[1]);
@@ -1161,7 +1222,7 @@ function showNews(n,cb,keep){
 }
 function clipsHtml(Q){
   const L=(Q.news||[]);if(!L.length)return '';
-  const top=(f,k)=>L.filter(f).sort((a,b)=>b.p-a.p||a.y-b.y).slice(0,k),all=top(x=>!x.life,10).concat(top(x=>x.life,7)).sort((a,b)=>a.y-b.y);
+  const top=(f,k)=>L.filter(f).sort((a,b)=>b.p-a.p||a.y-b.y).slice(0,k),all=top(x=>!x.life&&!x.rv,10).concat(top(x=>x.life,9),top(x=>x.rv,5)).sort((a,b)=>a.y-b.y);
   const n=all.length+1,yrs=all.length?(all[0].y===all[all.length-1].y?all[0].y:all[0].y+'–'+all[all.length-1].y):'';
   const cover=`<article class="gz-pg gz-cov"><div class="pmast" style="width:100%"><span>${PAPER}</span><small>Özel sayı</small></div><div class="pimg" style="width:100%">${crest(Q.club||(all[0]&&all[0].club)||'',88)}</div><h3>${esc(Q.name||'Kariyer')}</h3><em>Kariyerin basındaki yansımaları · ${yrs}</em><span class="gz-hint">Sayfaları çevirmek için kaydır →</span><div class="gz-no" style="width:100%"><span>${PAPER}</span><span>Sayfa 1/${n}</span></div></article>`;
   const pages=all.map((x,i)=>`<article class="gz-pg"><div class="pmast"><span>${PAPER}</span><small>${x.y}</small></div><div class="pimg">${crest(x.club,88)}</div><h3>${esc(x.h)}</h3><p>${esc(x.s)}</p><div class="gz-no"><span>${esc(x.club||'')}</span><span>Sayfa ${i+2}/${n}</span></div></article>`).join('');
@@ -1213,12 +1274,51 @@ function achievements(Q){
    {i:'💯',n:'Tam Puan',d:'Bir dönemde 3 hedefin üçünü de tut',ok:gl.some(g=>g.full)},
    {i:'📈',n:'Seri Hedef',d:'Üst üste 3 dönemde en az 2 hedef tut',ok:gl.some((g,i)=>i>=2&&[g,gl[i-1],gl[i-2]].every(x=>x.items.filter(y=>y.ok).length>=2))},
    {i:'🏁',n:'Mükemmeliyetçi',d:'4 dönemde tam puan',ok:gl.filter(g=>g.full).length>=4},
+   {i:'⚔️',n:'Başrakibin Kâbusu',d:'Başrakibe karşı 15+ düello kazan',ok:!!Q.rival&&Q.rival.w>=15},
+   {i:'🤝',n:'Baş Başa',d:'Düelloyu en fazla 2 farkla bitir (20+ düello)',ok:!!Q.rival&&Q.rival.w+Q.rival.l>=20&&Math.abs(Q.rival.w-Q.rival.l)<=2},
+   {i:'🗡️',n:'Zirve Senin',d:"2+ Ballon d'Or al, rakibe hiç bırakma",ok:!!Q.rival&&Q.rival.bdo===0&&tt.bdo>=2},
+   {i:'🎬',n:'Son Sözü Söyle',d:'Kariyerin son 3 düellosunu kazan',ok:S.length>=3&&S.slice(-3).every(s=>s.duel&&s.duel.w)},
+   {i:'📸',n:'Magazin Yıldızı',d:'Gazetede 6+ özel hayat haberi',ok:(Q.news||[]).filter(x=>x.life).length>=6},
+   {i:'👨‍👩‍👧',n:'Aile Babası',d:'Sevgiliden baba olmaya tüm adımlar',ok:(Q.lifeStage||0)>=4},
+   {i:'📰',n:'Manşetlerin Gözdesi',d:'Kariyerde 30+ gazete haberi',ok:(Q.news||[]).length>=30},
    {i:'🔥',n:'Efsane Mod',d:'Efsane zorlukta Ballon d\'Or kazan',ok:Q.diff===3&&tt.bdo>=1}
   ];
 }
-function achHtml(Q){
-  const L=achievements(Q),got=L.filter(a=>a.ok).length;
-  return `<h2 class="sh">Başarımlar (${got}/${L.length})</h2><div class="achs">${L.slice().sort((a,b)=>b.ok-a.ok).map(a=>`<div class="ach${a.ok?' on':''}"><span class="ai">${a.i}</span><div><strong>${esc(a.n)}</strong><small>${esc(a.d)}</small></div></div>`).join('')}</div>`;
+function achHtml(Q,nw){
+  nw=nw||[];const L=achievements(Q),got=L.filter(a=>a.ok).length;
+  return `<h2 class="sh">Başarımlar (${got}/${L.length})</h2><div class="achs">${L.slice().sort((a,b)=>b.ok-a.ok).map(a=>`<div class="ach${a.ok?' on':''}"><span class="ai">${a.i}</span><div><strong>${esc(a.n)}${nw.includes(a.n)?'<span class="nw">YENİ</span>':''}</strong><small>${esc(a.d)}</small></div></div>`).join('')}</div>`;
+}
+/* kalıcı koleksiyon: hangi başarım bir kez bile açıldıysa saklanır (tüm kariyerler boyunca) */
+const ACHK='futbol-kariyer-yolu.ach';
+function achStore(){try{const o=JSON.parse(localStorage.getItem(ACHK)||'null');return o&&typeof o==='object'?o:null}catch(e){return null}}
+function achSave(o){try{localStorage.setItem(ACHK,JSON.stringify(o))}catch(e){}}
+const EMPTYQ=()=>({seasons:[],trophies:[],goalLog:[],captains:[],news:[]});
+function achMerge(Q,when){
+  achBackfill();const st=achStore()||{},nw=[];
+  achievements(Q).forEach(a=>{if(a.ok&&!st[a.n]){st[a.n]={at:when||new Date().toISOString().slice(0,10),by:Q.name};nw.push(a.n)}});
+  achSave(st);return nw;
+}
+function achBackfill(){
+  if(achStore())return;
+  const st={};achSave(st);
+  archiveRead().filter(x=>x.P&&!x.friend).sort((a,b)=>String(a.at).localeCompare(String(b.at))).forEach(x=>{try{achMerge(x.P,x.at)}catch(e){}});
+}
+function achBtnHtml(){
+  achBackfill();const st=achStore()||{},tot=achievements(EMPTYQ()).length,got=Object.keys(st).length;
+  if(!got&&!archiveRead().length)return '';
+  return `<button class="col card folderbtn" id="openAch"><span class="ai" style="font-size:36px;flex:none" aria-hidden="true">🏅</span><span style="min-width:0"><strong>Başarım koleksiyonu</strong><small>${got}/${tot} başarım açıldı</small></span><span class="chev" aria-hidden="true">›</span></button>`;
+}
+function renderAchievements(){
+  setHome(false);achBackfill();
+  const st=achStore()||{},L=achievements(EMPTYQ()),got=L.filter(a=>st[a.n]).length;
+  $('#app').innerHTML=`<section class="col">
+    <div class="archead"><span class="ai" style="font-size:42px" aria-hidden="true">🏅</span><div><div class="eyebrow">Tüm kariyerlerin birlikte</div><h2>Başarım koleksiyonu</h2></div></div>
+    <div class="feetile"><div><span>Açılan başarım</span><b>${got}/${L.length}</b></div><small>Bir başarım, hangi kariyerde olursa olsun bir kez açılınca burada kalır.</small></div>
+    <div class="achs">${L.slice().sort((a,b)=>!!st[b.n]-!!st[a.n]).map(a=>{const k=st[a.n];return `<div class="ach${k?' on':''}"><span class="ai">${a.i}</span><div><strong>${esc(a.n)}</strong><small>${esc(a.d)}</small>${k?`<small class="by">${esc(k.by||'')} · ${esc(k.at||'')}</small>`:''}</div></div>`}).join('')}</div>
+    <button class="btn" id="home">Ana ekrana dön</button>
+  </section>`;
+  $('#home').onclick=()=>{P&&!P.done?renderGame():renderStart();window.scrollTo(0,0)};
+  window.scrollTo(0,0);
 }
 
 /* ================= kritik an: penaltı sahnesi (animasyonlu) ================= */
@@ -2088,6 +2188,7 @@ function renderStart(){
     </form>
   </section>
   ${hofHtml()}
+  ${achBtnHtml()}
   <p class="col credit">Kapak illüstrasyonu sanatçısına aittir. Kulüp logoları: football-logos (luukhopman). Kupa çizimleri: Football Trophy Silhouettes, Amr Batheeb (@__iMory), CC BY-NC 4.0. Kulüp, kupa ve lig adları sahiplerine aittir; bu oyun resmi değildir.</p>`;
   let pos='ST',diff=1;
   document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{diff=+b.dataset.diff;document.querySelectorAll('[data-diff]').forEach(x=>x.setAttribute('aria-checked',x===b));$('#diffd').textContent=DIFFS[diff].d});
@@ -2102,6 +2203,7 @@ function renderStart(){
   };
   $('#f').onsubmit=e=>{e.preventDefault();start()};
   if($('#openArch'))$('#openArch').onclick=()=>renderArchive();
+  if($('#openAch'))$('#openAch').onclick=()=>renderAchievements();
   let ac=null;try{ac=sessionStorage.getItem('fky.autocont');sessionStorage.removeItem('fky.autocont')}catch(e){}
   if(ac&&live){P=saved.P;OFFERS=saved.OFFERS;renderGame()}
   if($('#cont'))$('#cont').onclick=()=>{P=saved.P;OFFERS=saved.OFFERS;renderGame();window.scrollTo(0,0)};
@@ -2261,6 +2363,7 @@ function renderEnd(arch,archId,mode){
     if(m.size===1)return `<span class="crests">${[...m].map(([c])=>crest(c,22)).join('')}</span>`;
     return m.size?`<span class="crests cc">${[...m].map(([c,n])=>`<span class="cc1">${crest(c,22)}<span class="cct">${esc(c)} <em>×${n}</em></span></span>`).join('')}</span>`:''};
   const rows=g=>Object.keys(g).map(k=>{return `<div class="row">${tbadge(trophyKind(k,g[k][0].cat),g[k].length,k)}<div><strong>${NATCUPS.has(k)?flag(Q.nat)+' ':''}${esc(k)}</strong><small>${g[k].map(x=>x.year).join(', ')}</small>${clubCnt(g[k])}</div></div>`}).join('');
+  const newA=live?(P.hof?(P.newAch||[]):(P.newAch=achMerge(P))):[];
   const clubs=[...new Set(Q.seasons.map(s=>s.club))];
   const wcs=T.filter(x=>x.cat==='wc');
   const wcRuns=Q.seasons.filter(s=>s.tourn&&s.tourn.wc);
@@ -2289,7 +2392,8 @@ function renderEnd(arch,archId,mode){
       return `<div class="feetile"><div><span>Toplam kazanılan maaş</span><b>${eur(tot)}</b></div><small>${ss.length} sezon · en yüksek yıllık maaş: ${eur(top.sal)} (${esc(top.club)}, ${top.endY})</small><div class="feeby">${by.map(z=>`<span>${esc(z.c)} <em>${eur(z.v)}</em></span>`).join('')}</div></div>`})()}
     ${(()=>{const gl=Q.goalLog||[];if(!gl.length)return '';const all=gl.reduce((a,g)=>a+g.items.length,0),ok=gl.reduce((a,g)=>a+g.items.filter(x=>x.ok).length,0),inj=Q.seasons.filter(x=>x.inj),hv=inj.slice().sort((a,b)=>b.inj.m-a.inj.m)[0];
       return `<div class="feetile"><div><span>Dönem hedefleri</span><b>${ok}/${all}</b></div><small>${gl.length} dönem${Q.diff!=null?' · zorluk: '+DIFFS[Q.diff].n:''} · ${inj.length} sakatlık${hv?' · en ağırı: '+esc(hv.inj.n)+' ('+hv.inj.m+' ay, '+esc(hv.label)+')':''}</small></div>`})()}
-    ${achHtml(Q)}
+    ${rivalHtml(Q)}
+    ${achHtml(Q,newA)}
     <h2 class="sh">Bireysel başarılar</h2>
     <div class="cab">
       ${irow("Ballon d'Or",bdo,best?'Kazanılmadı · en iyi sıran: '+best+'.':'Aday olmadın')}
@@ -2598,7 +2702,7 @@ if(!window.LOGOS_INLINE)fetch('logos.json').then(r=>r.ok?r.json():{}).then(d=>{L
 <script>
 /* Uygulama güncelleme: her açılışta ve uygulamaya dönüldüğünde yeni sürümü kontrol et */
 (function(){
-  var BUILD='20261130211641',busy=false;
+  var BUILD='20261201063123',busy=false;
   function reloadNow(){if(busy)return;busy=true;try{sessionStorage.setItem('fky.autocont','1')}catch(e){}location.reload()}
   function swUpdate(build){
     navigator.serviceWorker.getRegistration().then(function(g){

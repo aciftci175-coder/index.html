@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 kaynak/build.py)",
+      "Bash(node araclar/*)",
+      "Bash(node --check *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push -u origin claude/blissful-cannon-vwouks)",
+      "Bash(gh api repos/aciftci175-coder/index.html/actions/runs*)"
+    ]
+  }
+}

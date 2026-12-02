@@ -1568,13 +1568,14 @@ function pkResolve(c,ax,ay,p){
   let ex=ax+(R()-.5)*2*jit,ey=ay+(R()-.5)*2*jit;
   if(p>92)ey-=(p-92)*9;       // fazla sert: üste kaçar
   if(p<40)ey+=(40-p)*1.1;       // zayıf: alçalır
-  const L=95,Rt=265,T=150,weak=p<30;
+  const L=95,Rt=265,T=150,weak=p<35;
   let kind;
   const nearPost=(Math.abs(ex-L)<=5||Math.abs(ex-Rt)<=5)&&ey>=T-5&&ey<=235,nearBar=Math.abs(ey-T)<=5&&ex>=L&&ex<=Rt;
   if(nearPost||nearBar)kind='post';
   else if(ey<T-5)kind='over';
   else if(ex<L-5||ex>Rt+5)kind='wide';
-  else if(weak)kind='save';
+  else if(p>=91)kind='over';                                                                // kırmızı (üst): fazla sert, gol olmaz
+  else if(weak)kind='save';                                                                  // kırmızı (alt): zayıf, gol olmaz
   else if(p>=72&&p<=84)kind='goal';                                                          // yeşil bölgeyi yakalayan hedefteyse gol
   else if(c.ok)kind=(Math.abs(ex-180)<8&&Math.abs(ey-205)<14&&r[1]<.35)?'save':'goal';
   else kind=(Math.abs(ex-180)>40&&p>=45&&r[0]<.75)?'goal':(r[1]<.3?'goal':'save');
@@ -2715,7 +2716,7 @@ if(!window.LOGOS_INLINE)fetch('logos.json').then(r=>r.ok?r.json():{}).then(d=>{L
 <script>
 /* Uygulama güncelleme: her açılışta ve uygulamaya dönüldüğünde yeni sürümü kontrol et */
 (function(){
-  var BUILD='20261202135427',busy=false;
+  var BUILD='20261202135453',busy=false;
   function reloadNow(){if(busy)return;busy=true;try{sessionStorage.setItem('fky.autocont','1')}catch(e){}location.reload()}
   function swUpdate(build){
     navigator.serviceWorker.getRegistration().then(function(g){

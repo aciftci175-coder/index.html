@@ -693,13 +693,18 @@ function salTarget(t,l){
 function salaryFor(t,l){
   let w=salTarget(t,l)*rnd(.93,1.07);
   const cur=P.team?teamOf(P.team.n,P.team.lg):null;
-  if(P.wage&&cur)w=Math.max(w,P.wage*clamp(.85+(t.p-cur.p)/40,.8,1.5));
+  if(P.wage&&cur){
+    // aynı seviye ya da daha büyük kulüp mevcut maaşın altında teklif vermez; geri adım indirim sayılır
+    const d=t.p-cur.p,fl=d>=-1?clamp(1.05+d/30,1.05,1.5):clamp(.85+d/40,.7,1);
+    w=Math.max(w,P.wage*fl);
+    if(ARAB.includes(l.id))w=Math.max(w,P.wage*(1.15+starF()*.35));
+  }
   return w;
 }
 function mkOffer(t,tag,start){
   const l=LG[t.lg],rel=P.ovr-t.p,mult=clamp(.7+(t.p-60)/60,.75,1.25)*(.7+.3*l.coef)*perfF();
   let fee=mv(P.ovr,P.age)*mult*rnd(.92,1.12);
-  if(ARAB.includes(l.id))fee*=1.15+starF()*.4;
+  if(ARAB.includes(l.id))fee*=1+starF()*.3;
   let o2=applyG(P.ovr,growth(P.age,rel,t.pot,7,true),P.pot);o2=applyG(o2,growth(P.age+1,o2-t.p,t.pot,7,true),P.pot);
   const proj=mv(o2,P.age+2)*mult;
   return{n:t.n,lg:t.lg,tag,fee,sal:salaryFor(t,l),proj,o2,role:roleOf(rel),comp:(compFor(t)||{}).n||null,start:!!start};

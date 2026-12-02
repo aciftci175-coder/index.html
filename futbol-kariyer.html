@@ -1657,7 +1657,7 @@ function pkRun(c,idx,total,done){
   // ---- güç barı: 0..100 artar, azalır ----
   const PY=414,PH=156,zone=v=>v>=91?'#e3664f':v>=72&&v<=84?'#52c48d':v>=35?'#f0b445':'#e3664f';
   const setPow=v=>{pwr=v;const h=PH*v/100;pf.setAttribute('y',PY-h);pf.setAttribute('height',h);pf.setAttribute('fill',zone(v))};
-  const tri=ms=>{const t=ms/700;return t<1?t:t<2?2-t:0};
+  const tri=ms=>{const t=(ms/1000/.5)%2;return t<1?t:2-t};
   if(!gkm){
     arrow.setAttribute('opacity','1');pw.setAttribute('opacity','1');setAim(ax,ay);setPow(0);
     const pos=e=>{const r=sc.getBoundingClientRect();return[(e.clientX-r.left)/r.width*360,(e.clientY-r.top)/r.height*440-(e.pointerType==='touch'?26:0)]};

@@ -710,7 +710,7 @@ function starF(){
 function salTarget(t,l){
   const base=.35*Math.pow(mv(P.ovr,26),.95),cm=clamp(.7+(t.p-60)/50,.7,1.4);
   let w=Math.max(.1,base)*cm*(.7+.3*l.coef)*perfF()*(P.age>=33?.85:1);
-  if(ARAB.includes(l.id))w*=2.6*(1+starF()*1.6);
+  if(ARAB.includes(l.id))w*=1.6*(1+starF()*.6);
   return w;
 }
 function salaryFor(t,l){
@@ -722,7 +722,7 @@ function salaryFor(t,l){
 function mkOffer(t,tag,start){
   const l=LG[t.lg],rel=P.ovr-t.p,mult=clamp(.7+(t.p-60)/60,.75,1.25)*(.7+.3*l.coef)*perfF();
   let fee=mv(P.ovr,P.age)*mult*rnd(.92,1.12);
-  if(ARAB.includes(l.id))fee*=1.15+starF()*1.4;
+  if(ARAB.includes(l.id))fee*=1.15+starF()*.4;
   let o2=applyG(P.ovr,growth(P.age,rel,t.pot,7,true),P.pot);o2=applyG(o2,growth(P.age+1,o2-t.p,t.pot,7,true),P.pot);
   const proj=mv(o2,P.age+2)*mult;
   return{n:t.n,lg:t.lg,tag,fee,sal:salaryFor(t,l),proj,o2,role:roleOf(rel),comp:(compFor(t)||{}).n||null,start:!!start};

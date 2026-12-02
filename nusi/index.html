@@ -702,10 +702,16 @@ function newCareer(name,nat,pos,diff){
 }
 const teamExists=n=>LEAGUES.some(l=>l.teams.some(t=>t.n===n));
 function perfF(){const r=P.seasons.slice(-2);if(!r.length)return 1;return clamp(1+(r.reduce((a,s)=>a+s.avg,0)/r.length-7)*.25,.8,1.3)}
+const ARAB=['SAU','QAT','UAE'];
+// başarılı kariyer: yüksek güç, Ballon d'Or ve iyi form → Arap kulüpleri çok daha cömert (0..1)
+function starF(){
+  const bd=(P.trophies||[]).filter(x=>x.cat==='bdo').length,rc=P.seasons.slice(-2),av=rc.length?rc.reduce((a,s)=>a+s.avg,0)/rc.length:7;
+  return clamp((P.ovr-80)/9*.6+Math.min(bd,3)*.15+(av-7)*.3,0,1);
+}
 function salTarget(t,l){
   const base=.35*Math.pow(mv(P.ovr,26),.95),cm=clamp(.7+(t.p-60)/50,.7,1.4);
   let w=Math.max(.1,base)*cm*(.7+.3*l.coef)*perfF()*(P.age>=33?.85:1);
-  if(['SAU','QAT','UAE'].includes(l.id))w*=2.6;
+  if(ARAB.includes(l.id))w*=2.6*(1+starF()*1.6);
   return w;
 }
 function salaryFor(t,l){
@@ -717,7 +723,7 @@ function salaryFor(t,l){
 function mkOffer(t,tag,start){
   const l=LG[t.lg],rel=P.ovr-t.p,mult=clamp(.7+(t.p-60)/60,.75,1.25)*(.7+.3*l.coef)*perfF();
   let fee=mv(P.ovr,P.age)*mult*rnd(.92,1.12);
-  if(['SAU','QAT','UAE'].includes(l.id))fee*=1.15;
+  if(ARAB.includes(l.id))fee*=1.15+starF()*1.4;
   let o2=applyG(P.ovr,growth(P.age,rel,t.pot,7,true),P.pot);o2=applyG(o2,growth(P.age+1,o2-t.p,t.pot,7,true),P.pot);
   const proj=mv(o2,P.age+2)*mult;
   return{n:t.n,lg:t.lg,tag,fee,sal:salaryFor(t,l),proj,o2,role:roleOf(rel),comp:(compFor(t)||{}).n||null,start:!!start};
@@ -748,7 +754,13 @@ function makeOffers(){
   const b=wpick(B,t=>late&&['SAU','QAT','UAE','USA','TUR','MEX'].includes(t.lg)?5:(t.pot+LG[t.lg].coef*2));
   const tag=t=>t.p>=cur.p+3?'Büyük adım':t.p>=cur.p-2?'Benzer seviye':'Geri adım';
   const [x,y]=[a,b].sort((m,n)=>n.p-m.p);
-  return[mkOffer(x,tag(x)),mkOffer(y,late&&tag(y)!=='Büyük adım'?'Kariyer finali':tag(y))];
+  const of=[mkOffer(x,tag(x)),mkOffer(y,late&&tag(y)!=='Büyük adım'?'Kariyer finali':tag(y))];
+  // yıldız oyuncuya Arap kulübünden dev teklif: ikinci teklif yerine geçer
+  if(starF()>=.45&&!of.some(q=>ARAB.includes(q.lg))&&R()<.4+starF()*.5){
+    const ar=LEAGUES.filter(l=>ARAB.includes(l.id)).flatMap(l=>l.teams).filter(t=>t.n!==cur.n&&t.n!==x.n);
+    if(ar.length){const t=wpick(ar,q=>q.p);of[1]=mkOffer(t,'Dev teklif')}
+  }
+  return of;
 }
 
 /* ================= zorluk, sakatlık, mevki istatistikleri, dönem hedefleri ================= */
@@ -2703,7 +2715,7 @@ if(!window.LOGOS_INLINE)fetch('logos.json').then(r=>r.ok?r.json():{}).then(d=>{L
 <script>
 /* Uygulama güncelleme: her açılışta ve uygulamaya dönüldüğünde yeni sürümü kontrol et */
 (function(){
-  var BUILD='20261202134925',busy=false;
+  var BUILD='20261202135306',busy=false;
   function reloadNow(){if(busy)return;busy=true;try{sessionStorage.setItem('fky.autocont','1')}catch(e){}location.reload()}
   function swUpdate(build){
     navigator.serviceWorker.getRegistration().then(function(g){

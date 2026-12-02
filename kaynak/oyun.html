@@ -1539,7 +1539,7 @@ function pkResolve(c,ax,ay,p){
   else if(ey<T-5)kind='over';
   else if(ex<L-5||ex>Rt+5)kind='wide';
   else if(weak)kind='save';
-  else if(p>=64&&p<=89)kind='goal';                                                          // yeşil bölgeyi yakalayan hedefteyse gol
+  else if(p>=72&&p<=84)kind='goal';                                                          // yeşil bölgeyi yakalayan hedefteyse gol
   else if(c.ok)kind=(Math.abs(ex-180)<8&&Math.abs(ey-205)<14&&r[1]<.35)?'save':'goal';
   else kind=(Math.abs(ex-180)>40&&p>=45&&r[0]<.75)?'goal':(r[1]<.3?'goal':'save');
   return{kind,ex,ey,weak:weak&&kind==='save',fms:Math.round(pkLerp(920,520,clamp(p,0,100)/100))};
@@ -1594,7 +1594,7 @@ function pkScene(c){
   <g id="pkPw" opacity="0"><text x="331" y="251" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="11" letter-spacing="1.4" fill="#e6efe8">GÜÇ</text>
    <clipPath id="pkPwC"><rect x="322" y="258" width="18" height="156" rx="9"/></clipPath>
    <rect x="322" y="258" width="18" height="156" rx="9" fill="#06100b" fill-opacity=".85"/>
-   <g clip-path="url(#pkPwC)"><rect x="322" y="258" width="18" height="16" fill="#e3664f" opacity=".42"/><rect x="322" y="274" width="18" height="40" fill="#52c48d" opacity=".42"/><rect x="322" y="314" width="18" height="46" fill="#f0b445" opacity=".3"/><rect x="322" y="360" width="18" height="54" fill="#e3664f" opacity=".3"/>
+   <g clip-path="url(#pkPwC)"><rect x="322" y="258" width="18" height="14" fill="#e3664f" opacity=".42"/><rect x="322" y="272" width="18" height="11" fill="#f0b445" opacity=".3"/><rect x="322" y="283" width="18" height="19" fill="#52c48d" opacity=".55"/><rect x="322" y="302" width="18" height="58" fill="#f0b445" opacity=".3"/><rect x="322" y="360" width="18" height="54" fill="#e3664f" opacity=".3"/>
     <rect id="pkPwF" x="322" y="414" width="18" height="0" fill="#e3664f"/></g>
    <rect x="322" y="258" width="18" height="156" rx="9" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/></g>
   <rect width="360" height="440" fill="url(#pkLight)"/>
@@ -1632,9 +1632,9 @@ function pkRun(c,idx,total,done){
     ah.setAttribute('d',`M${tx} ${ty}L${bx+nx*8} ${by+ny*8}L${bx-nx*8} ${by-ny*8}Z`)};
   const setAim=(x,y)=>{ax=clamp(x,26,306);ay=clamp(y,96,232);drawArrow()};
   // ---- güç barı: 0..100 artar, azalır ----
-  const PY=414,PH=156,zone=v=>v>=92?'#e3664f':v>=64&&v<=89?'#52c48d':v>=30?'#f0b445':'#e3664f';
+  const PY=414,PH=156,zone=v=>v>=91?'#e3664f':v>=72&&v<=84?'#52c48d':v>=35?'#f0b445':'#e3664f';
   const setPow=v=>{pwr=v;const h=PH*v/100;pf.setAttribute('y',PY-h);pf.setAttribute('height',h);pf.setAttribute('fill',zone(v))};
-  const tri=ms=>Math.min(1,ms/1100);
+  const tri=ms=>{const t=ms/700;return t<1?t:t<2?2-t:0};
   if(!gkm){
     arrow.setAttribute('opacity','1');pw.setAttribute('opacity','1');setAim(ax,ay);setPow(0);
     const pos=e=>{const r=sc.getBoundingClientRect();return[(e.clientX-r.left)/r.width*360,(e.clientY-r.top)/r.height*440-(e.pointerType==='touch'?26:0)]};

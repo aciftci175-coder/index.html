@@ -1,22 +1,30 @@
 import json,glob,numpy as np,os
 from PIL import Image,ImageFilter,ImageDraw
 meta={}
-for f in sorted(glob.glob('art/meta_*.json*'),key=len):
+for f in sorted(glob.glob('art/meta_*.json*'),key=lambda f:(any(k in f for k in('meta_an','meta_sq','meta_plat2')),f)): # yeni modeller eskileri ezer
     if 't1' not in f:meta.update(json.load(open(f)))
+for k in range(6):
+    for q in 'rfcsx':meta[f's{k}{q}']=[-53,-73,94,88]
 im={n:Image.open(f'art/{n}.png').convert('RGBA') for n in meta if os.path.exists(f'art/{n}.png')}
 for n in list(im):
-    if n.startswith(('bark','title','ground')):im.pop(n)
+    if n.startswith(('bark','title','ground')) or (n[0]=='h' and n[1:2].isdigit()):im.pop(n)
 # kuru dalı kırık çizgisinden ikiye böl
-d=im.pop('dry');k=d.width/92;r=np.random.default_rng(4);pts=[(d.width/2+r.normal(0,2.6*k),y) for y in np.linspace(-2,d.height+2,14)]
-for nm,edge in(('dryL',0),('dryR',d.width)):
-    m=Image.new('L',d.size,0);ImageDraw.Draw(m).polygon([(edge,-2)]+pts+[(edge,d.height+2)],fill=255);q=d.copy();q.putalpha(Image.fromarray(np.minimum(np.asarray(m),np.asarray(d)[...,3])));im[nm]=q;meta[nm]=meta['dry']
+for dn in('dry','dry1','dry2','dry3','dry4'):
+    d=im.pop(dn);k=d.width/92;r=np.random.default_rng(4+len(im));pts=[(d.width/2+r.normal(0,2.6*k),y) for y in np.linspace(-2,d.height+2,14)]
+    for nm,edge in((dn+'L',0),(dn+'R',d.width)):
+        m=Image.new('L',d.size,0);ImageDraw.Draw(m).polygon([(edge,-2)]+pts+[(edge,d.height+2)],fill=255);q=d.copy();q.putalpha(Image.fromarray(np.minimum(np.asarray(m),np.asarray(d)[...,3])));im[nm]=q;meta[nm]=meta[dn]
 # bal: derinlik ve parlama
 h=np.asarray(im['honey']).astype(float)/255;yy=np.linspace(0,1,h.shape[0])[:,None,None];h[...,:3]=h[...,:3]**1.25*np.array([1.08,.92,.55])*(1.12-.42*yy)+.0;H,W=h.shape[:2];Y,X=np.mgrid[0:H,0:W];g=np.exp(-(((X/W-.4)/.07)**2+((Y/H-.6)/.13)**2));b=np.exp(-(((X/W-.56)/.2)**2+((Y/H-.78)/.08)**2));h[...,:3]+=g[...,None]*.75+b[...,None]*np.array([.35,.25,.05]);im['honey']=Image.fromarray((h.clip(0,1)*255).astype(np.uint8))
 def gain(q,k,sat=1.):
     a=np.asarray(q).astype(float)/255;c=1-(1-a[...,:3])**k;m=c.mean(-1,keepdims=True);a[...,:3]=m+(c-m)*sat;return Image.fromarray((a.clip(0,1)*255).astype(np.uint8))
 for n in list(im):
-    k={'p0':1.3,'p1':1.15,'p2':1.35,'p4':1.45,'h0':1.18,'h1':1.12,'h2':1.35,'h4':1.35,'dr':.95,'ba':1.35,'bo':1.35}.get(n[:2])
+    k={'p0':1.3,'p2':1.1,'p4':1.25,'s0':1.2,'s2':2.6,'s5':1.2,'ba':1.25,'bo':1.5}.get(n[:2])
     if k:im[n]=gain(im[n],k,1.05)
+# bulut basamaklar havaya göre: fırtına bulutu, kar bulutu, bulutsu
+for v in(0,1):
+    a=np.asarray(im[f'cp{v}']).astype(float)/255;l=a[...,:3].mean(-1,keepdims=True)
+    for b_,lo,hi,p_ in((2,(.10,.13,.20),(.56,.64,.76),1.5),(3,(.16,.42,.62),(.86,1,1),1.3),(4,(.22,.06,.42),(1,.62,.95),1.6)):
+        t=np.clip(l,0,1)**p_;c=np.array(lo)*(1-t)+np.array(hi)*t;im[f'cp{v}_{b_}']=Image.fromarray((np.dstack([c,a[...,3]]).clip(0,1)*255).astype(np.uint8));meta[f'cp{v}_{b_}']=meta[f'cp{v}']
 def put(n,a,w,h):im[n]=Image.fromarray((a.clip(0,1)*255).astype(np.uint8));meta[n]=[-w/2,-h/2,w,h]
 Y,X=np.mgrid[0:256,0:256]/127.5-1;R=np.hypot(X,Y);A=np.arctan2(Y,X)
 from post import fb

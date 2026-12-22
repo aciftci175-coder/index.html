@@ -66,7 +66,10 @@ def M(rough=.5,metal=0,sss=0,ssr=(1,.4,.2),sscale=.2,trans=0,coat=0,emis=0,bump=
     if transl:
         t=n.nodes.new('ShaderNodeBsdfTranslucent');L.new(src,t.inputs[0]);x=n.nodes.new('ShaderNodeMixShader');x.inputs[0].default_value=transl;o=next(q for q in n.nodes if q.type=='OUTPUT_MATERIAL');L.new(p.outputs[0],x.inputs[1]);L.new(t.outputs[0],x.inputs[2]);L.new(x.outputs[0],o.inputs[0])
     return m
+XF=[np.eye(3),np.zeros(3)]
+def pose(q=None,o=(0,0,0)):XF[0]=np.eye(3) if q is None else np.asarray(q);XF[1]=np.asarray(o,float)
 def mesh(P,F,C,m,smooth=True):
+    P=P@XF[0].T+XF[1]
     me=bpy.data.meshes.new('o');me.from_pydata(P.tolist(),[],F.tolist() if hasattr(F,'tolist') else F);
     if C is not None:
         C=np.broadcast_to(np.asarray(C,float),P.shape);a=me.attributes.new('c','FLOAT_COLOR','POINT');a.data.foreach_set('color',np.concatenate([C,np.ones((len(P),1))],1).astype(np.float32).ravel())
@@ -88,12 +91,13 @@ def sphere(c,r,C,m,n=64,disp=None,q=None,part=1.):
     if callable(C):C=C(D,P)
     P=P+np.asarray(c);surf(P,C,m,True);return P,normals(P,True)
 def hair(P,N,L,C,rad=.012,droop=.3,jit=.35,m=None,seg=5,comb=(0,0,0)):
+    P=P@XF[0].T+XF[1];N=N@XF[0].T;comb=np.asarray(comb,float)@XF[0].T
     k=len(P);L=np.broadcast_to(L,(k,));d=N+R.normal(0,jit,(k,3))+np.asarray(comb);d/=np.linalg.norm(d,axis=1,keepdims=True);t=np.linspace(0,1,seg)[None,:,None]
     Q=P[:,None]+d[:,None]*t*L[:,None,None]+np.array([0,0,-1])*droop*(t**2)*L[:,None,None]
     cu=bpy.data.hair_curves.new('h');cu.add_curves([seg]*k);a=cu.attributes
     p=a.get('position') or a.new('position','FLOAT_VECTOR','POINT');p.data.foreach_set('vector',Q.astype(np.float32).ravel())
     r=a.get('radius') or a.new('radius','FLOAT','POINT');r.data.foreach_set('value',(np.tile(rad*(1-np.linspace(0,.85,seg)),k)).astype(np.float32))
-    C=np.broadcast_to(C,(k,3));x=a.new('c','FLOAT_COLOR','CURVE');x.data.foreach_set('color',np.concatenate([C,np.ones((k,1))],1).astype(np.float32).ravel())
+    C=np.asarray(C,float);pt=C.ndim==3;C=C.reshape(-1,3) if pt else np.broadcast_to(C,(k,3));x=a.new('c','FLOAT_COLOR','POINT' if pt else 'CURVE');x.data.foreach_set('color',np.concatenate([C,np.ones((len(C),1))],1).astype(np.float32).ravel())
     cu.materials.append(m or M(.55,transl=.35));o=bpy.data.objects.new('h',cu);bpy.context.scene.collection.objects.link(o)
 def sample(P,N,k,mask=None):
     A=P.reshape(-1,3);B=N.reshape(-1,3);w=np.ones(len(A)) if mask is None else np.clip(mask.reshape(-1),0,None);nv=P.shape[1]
@@ -125,3 +129,28 @@ def eye(c,r,look,iris='#6b3a14',q=1.,pup=.36,ir=.68,scl='#fbf8f0'):
     sphere(c,(r,r*.75,r*1.12*q),C,M(.08,coat=1),72)
 def lid(c,r,roll,col,cover=.42,m=None):
     q=rot('Y',roll)@rot('X',math.radians(-28));sphere(c,(r*1.08,r*.86,r*1.2),hx(col),m or M(.5),40,q=q,part=cover)
+
+# ---- organik gövde: elipsoitleri kaynaştır, yumuşat, kürk ek
+def limb(pts,rs,n=9):
+    pts=np.asarray(pts,float);t=np.linspace(0,1,len(pts));u=np.linspace(0,1,n*(len(pts)-1)+1);return [((*[np.interp(q,t,pts[:,i]) for i in range(3)],),(np.interp(q,t,rs),)*3) for q in u]
+def blob(parts,vox=.07,sm=6):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4,radius=1);o=bpy.context.object;V0=np.array([v.co[:] for v in o.data.vertices]);F0=np.array([p.vertices[:] for p in o.data.polygons]);bpy.data.objects.remove(o)
+    vs=[];fs=[]
+    for i,p in enumerate(parts):
+        q=np.asarray(p[2]) if len(p)>2 else np.eye(3);vs.append((V0*np.asarray(p[1]))@q.T+np.asarray(p[0]));fs.append(F0+i*len(V0))
+    me=bpy.data.meshes.new('b');me.from_pydata(np.concatenate(vs).tolist(),[],np.concatenate(fs).tolist());o=bpy.data.objects.new('b',me);bpy.context.scene.collection.objects.link(o)
+    a=o.modifiers.new('r','REMESH');a.mode='VOXEL';a.voxel_size=vox;b=o.modifiers.new('s','SMOOTH');b.factor=.5;b.iterations=sm;c=o.modifiers.new('t','TRIANGULATE')
+    e=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh();P=np.empty(len(e.vertices)*3);e.vertices.foreach_get('co',P);F=np.empty(len(e.polygons)*3,int);e.polygons.foreach_get('vertices',F);P=P.reshape(-1,3);F=F.reshape(-1,3);bpy.data.objects.remove(o)
+    n=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);N=np.zeros_like(P)
+    for i in range(3):np.add.at(N,F[:,i],n)
+    N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9;return P,N,F
+def scatter(B,k,w=None):
+    P,N,F=B;ar=np.linalg.norm(np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]),axis=1)
+    if w is not None:c=P[F].mean(1);ar=ar*np.clip(w(c,N[F].mean(1)),0,None)
+    i=R.choice(len(F),k,p=ar/ar.sum());b=R.dirichlet((1,1,1),k)[...,None];n=(N[F[i]]*b).sum(1);return (P[F[i]]*b).sum(1),n/(np.linalg.norm(n,axis=1,keepdims=True)+1e-9)
+def pelt(B,k,C,L=.2,D=(0,0,-1),lift=.45,rad=.011,w=None,jit=.16,droop=.1,m=None,base=.55,tip=None):
+    """gövde derisi + kürk; C/L/D konumdan hesaplanır, kıl dibi koyu ucu açık"""
+    P,N,F=B;mesh(P,F,C(P,N)*.45,M(.8));p,n=scatter(B,k,w);c=np.clip(C(p,n)*R.uniform(.72,1.28,(k,1)),0,1);l=(L(p,n) if callable(L) else L)*R.uniform(.7,1.25,k);d=D(p,n) if callable(D) else np.broadcast_to(np.asarray(D,float),p.shape);d=d-n*(d*n).sum(1,keepdims=True);d=d/(np.linalg.norm(d,axis=1,keepdims=True)+1e-6)
+    t=np.linspace(0,1,5)[None,:,None];cc=c[:,None]*(base+(1-base)*np.minimum(1,t*1.8))
+    if tip is not None:cc=cc*(1-t**3*.6)+np.asarray(tip)*t**3*.6
+    hair(p-n*.02,n*lift,l,np.clip(cc,0,1),rad=rad,droop=droop,jit=jit*lift,comb=d*(1-lift*.6),m=m or M(.5,sheen=.15,transl=.25))

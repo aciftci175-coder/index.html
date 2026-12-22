@@ -1,7 +1,7 @@
 import json,glob,numpy as np,os
 from PIL import Image,ImageFilter,ImageDraw
 meta={}
-for f in sorted(glob.glob('art/meta_*.json*'),key=lambda f:(any(k in f for k in('meta_an','meta_sq','meta_plat2')),f)): # yeni modeller eskileri ezer
+for f in sorted(glob.glob('art/meta_*.json*'),key=lambda f:(any(k in f for k in('meta_an','meta_sq','meta_plat2','meta_spring')),f)): # yeni modeller eskileri ezer
     if 't1' not in f:meta.update(json.load(open(f)))
 for k in range(6):
     for q in 'rfcsx':meta[f's{k}{q}']=[-53,-73,94,88]

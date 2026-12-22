@@ -6,8 +6,16 @@
 <meta name="claude:search" content="Palamut is an endless vertical jumping arcade game in Turkish. The player steers a bouncing acorn up a giant tree through forest, clouds, storm, northern lights and space, shooting seeds, collecting honey, using power-ups and fighting a crow boss. Realistic ray-traced 3D-rendered graphics, costume shop, missions. Also known as a platform jumper, tırmanma or zıplama oyunu.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142a14">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Palamut">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
+@font-face{font-family:'Baloo 2';font-weight:600 800;font-display:swap;src:url(assets/baloo-latin-ext.woff2?v=253275f9b1) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Baloo 2';font-weight:600 800;font-display:swap;src:url(assets/baloo-latin.woff2?v=253275f9b1) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 :root{color-scheme:dark;--bark:#2b1d12;--deep:#1a110a;--honey:#ffb627;--honey2:#c97a06;--leaf:#8fd14f;--ink:#fff}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bark);overscroll-behavior:none}
@@ -43,6 +51,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #menu>*{pointer-events:auto}
 h1{margin:2vh 0 14px;line-height:0}h1 img{width:min(88vw,430px);height:auto;filter:drop-shadow(0 8px 10px #0008)}
 #load{justify-content:center;gap:14px;font-size:20px;background:#142a14}.lb{width:min(70vw,260px);height:12px;border-radius:12px;background:#0006;overflow:hidden}.lb i{display:block;height:100%;background:var(--honey);transform:scaleX(.04);transform-origin:left;transition:transform .2s}
+#instB{margin-top:12px}
+.steps{list-style:none;margin:0;padding:0}.steps li{background:var(--deep);border-radius:14px;padding:11px 14px;margin-top:8px;text-align:left}
 #fireC{width:60px;height:60px}
 #menu p{margin:0 0 16px;font-size:17px;max-width:320px;text-shadow:0 1px 4px #1a110a,0 0 10px #1a110a}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
@@ -78,10 +88,11 @@ h3{margin:16px 0 0;text-align:left;font-size:18px}
 
 <section class="screen" id="load"><b id="loadT">Orman hazırlanıyor</b><div class="lb"><i id="loadB"></i></div><button class="main" id="retry" hidden>Tekrar dene</button></section>
 <section class="screen" id="menu">
-  <h1><img src="assets/title.webp" alt="Palamut" width="1130" height="300"></h1>
+  <h1><img src="assets/title.webp?v=253275f9b1" alt="Palamut" width="1130" height="300"></h1>
   <p>Göğe uzanan ağaca tırman. <span id="bestM"></span></p>
   <button class="main" id="playB">Oyna</button>
   <div class="row"><button class="sec" id="shopB">Dükkân</button><button class="sec" id="misB">Görevler</button><button class="sec" id="setB">Ses</button></div>
+  <button class="sec" id="instB" hidden>Ana ekrana ekle</button>
   <p id="keys"></p>
 </section>
 <section class="screen modal" id="pause" hidden><div class="card"><h2>Duraklatıldı</h2><button class="main" id="resB">Devam et</button><button class="sec" id="restB">Baştan başla</button><button class="sec" id="set2B">Ses</button><button class="sec" id="quitB">Ana menü</button></div></section>
@@ -172,8 +183,8 @@ const clampA=(c,a)=>{c.globalAlpha=a};
 const circ=(c,x,y,r,f)=>{c.beginPath();c.arc(x,y,Math.max(0,r),0,TAU);if(f){c.fillStyle=f;c.fill()}};
 // ad: [x, y, g, y (atlas pikseli), sol, üst, genişlik, yükseklik (oyun birimi, tutma noktasına göre)]
 const AT={"boss0":[2,2,569,381,-83.75,-58.52,167.49,112.15],"boss1":[575,2,675,360,-99.35,-52.34,198.69,105.97],"boss2":[1254,2,653,360,-96.11,-52.34,192.22,105.97],"planet0":[2,387,598,319,-99.67,-53.33,199.33,106.33],"planet1":[604,387,305,304,-51.0,-50.67,101.67,101.33],"cl2":[913,387,445,260,-119.0,-84.5,222.5,130.0],"dand":[1362,387,192,254,-24.0,-24.0,48.0,63.5],"bubble":[1558,387,252,252,-31.5,-31.5,63.0,63.0],"cl0":[2,710,539,247,-127.0,-80.0,269.5,123.5],"h4n":[545,710,180,247,-22.5,-59.5,45.0,61.75],"h4b":[729,710,178,247,-22.25,-59.5,44.5,61.75],"h4s":[911,710,178,247,-22.25,-59.5,44.5,61.75],"h4x":[1093,710,178,247,-22.25,-59.5,44.5,61.75],"hole":[1275,710,253,247,-61.03,-61.52,122.55,119.64],"eye0":[1532,710,149,227,-18.5,-27.75,37.25,56.75],"eye1":[1685,710,148,227,-18.25,-27.75,37.0,56.75],"eye2":[1837,710,148,226,-18.25,-27.75,37.0,56.5],"h0n":[2,961,178,221,-22.25,-53.0,44.5,55.25],"h0b":[184,961,178,221,-22.25,-53.0,44.5,55.25],"h0s":[366,961,180,221,-22.5,-53.0,45.0,55.25],"h0x":[550,961,179,221,-22.25,-53.0,44.75,55.25],"h1n":[733,961,178,221,-22.25,-53.0,44.5,55.25],"h1b":[915,961,179,221,-22.5,-53.0,44.75,55.25],"h1s":[1098,961,179,221,-22.25,-53.0,44.75,55.25],"h1x":[1281,961,179,221,-22.5,-53.0,44.75,55.25],"h3n":[1464,961,200,221,-27.75,-53.0,50.0,55.25],"h3b":[1668,961,200,221,-27.75,-53.0,50.0,55.25],"h3s":[2,1186,200,221,-27.75,-53.0,50.0,55.25],"h3x":[206,1186,200,221,-27.75,-53.0,50.0,55.25],"h2b":[410,1186,234,210,-29.25,-50.25,58.5,52.5],"h2s":[648,1186,233,209,-29.25,-50.0,58.25,52.25],"h2n":[885,1186,232,208,-29.0,-49.75,58.0,52.0],"h2x":[1121,1186,233,208,-29.5,-49.75,58.25,52.0],"h5n":[1358,1186,178,207,-22.25,-49.5,44.5,51.75],"h5b":[1540,1186,178,207,-22.25,-49.5,44.5,51.75],"h5s":[1722,1186,180,207,-22.5,-49.5,45.0,51.75],"h5x":[2,1411,179,207,-22.25,-49.5,44.75,51.75],"rocket":[185,1411,130,205,-16.25,-24.25,32.5,51.25],"branch0":[319,1411,476,202,-131.5,-50.0,238.0,101.0],"wasp1":[799,1411,128,196,-16.0,-24.25,32.0,49.0],"cl1":[931,1411,514,190,-126.5,-59.0,257.0,95.0],"wasp0":[1449,1411,180,190,-22.5,-22.75,45.0,47.5],"met":[1633,1411,166,167,-19.75,-19.5,41.5,41.75],"bat0":[1803,1411,223,159,-28.0,-24.25,55.75,39.75],"branch1":[2,1622,475,158,-132.5,-44.5,237.5,79.0],"cp1":[481,1622,350,152,-44.0,-23.5,87.5,38.0],"cp0":[835,1622,342,147,-43.0,-22.75,85.5,36.75],"feather":[1181,1622,54,145,-6.75,-18.25,13.5,36.25],"shield":[1239,1622,144,144,-18.0,-18.0,36.0,36.0],"beetle":[1387,1622,187,141,-23.5,-21.0,46.75,35.25],"bat2":[1578,1622,274,135,-34.25,-18.0,68.5,33.75],"bat1":[2,1784,254,134,-31.75,-18.0,63.5,33.5],"mag":[260,1784,128,134,-16.0,-14.75,32.0,33.5],"bird1":[392,1784,229,132,-26.25,-16.25,57.25,33.0],"bird0":[625,1784,229,128,-26.27,-17.45,49.72,27.79],"bird2":[858,1784,229,128,-26.25,-15.25,57.25,32.0],"mush":[1091,1784,144,123,-18.0,-28.25,36.0,30.75],"honey":[1239,1784,82,114,-8.2,-12.6,16.4,22.8],"p11":[1325,1784,318,110,-40.25,-6.5,79.5,27.5],"p02":[1647,1784,319,109,-39.25,-4.5,79.75,27.25],"p10":[2,1922,316,108,-39.5,-6.0,79.0,27.0],"p12":[322,1922,322,108,-40.75,-6.5,80.5,27.0],"smoke":[648,1922,128,105,-10.0,-8.44,20.0,16.41],"p01":[780,1922,311,101,-38.25,-3.75,77.75,25.25],"p00":[1095,1922,325,98,-40.75,-4.5,81.25,24.5],"p32":[1424,1922,319,97,-40.25,-3.75,79.75,24.25],"p30":[2,2034,303,96,-38.5,-3.75,75.75,24.0],"p40":[309,2034,320,94,-38.5,-7.75,80.0,23.5],"p31":[633,2034,323,93,-40.25,-3.25,80.75,23.25],"p41":[960,2034,323,93,-41.0,-7.75,80.75,23.25],"tramp":[1287,2034,256,91,-32.0,-21.0,64.0,22.75],"p42":[1547,2034,324,89,-38.75,-6.25,81.0,22.25],"dryR":[1875,2034,169,82,-4.5,-3.75,42.25,20.5],"p20":[2,2134,306,81,-39.25,-3.5,76.5,20.25],"p22":[312,2134,335,81,-41.25,-4.0,83.75,20.25],"dryL":[651,2134,155,79,-37.75,-4.0,38.75,19.75],"p21":[810,2134,314,76,-38.75,-3.5,78.5,19.0],"seed":[1128,2134,118,74,-9.83,-6.17,19.67,12.33],"wing":[1250,2134,111,67,-0.5,-6.25,27.75,16.75],"shadow":[1365,2134,63,63,-9.69,-9.69,19.69,19.69],"gW":[1432,2134,50,50,-7.81,-7.81,15.62,15.62],"gO":[1486,2134,50,50,-7.81,-7.81,15.62,15.62],"gY":[1540,2134,50,50,-7.81,-7.81,15.62,15.62],"gP":[1594,2134,50,50,-7.81,-7.81,15.62,15.62],"gC":[1648,2134,50,50,-7.81,-7.81,15.62,15.62],"gR":[1702,2134,50,50,-7.81,-7.81,15.62,15.62],"leafP":[1756,2134,86,38,-5.0,-2.21,10.0,4.42],"petal":[1846,2134,86,38,-5.0,-2.21,10.0,4.42],"chip":[1936,2134,86,38,-5.0,-2.21,10.0,4.42]};
-const PW=74,IMG={},BASE='assets/';let atlas=null,atK=1;
-const load=(n,t=0)=>new Promise((ok,no)=>{const i=new Image();i.decoding='async';i.onload=()=>{IMG[n]=i;(i.decode?i.decode():Promise.resolve()).then(ok,ok)};i.onerror=()=>t<2?setTimeout(()=>load(n,t+1).then(ok,no),500):no(new Error(n));i.src=BASE+n+'.webp'});
+const PW=74,IMG={},BASE='assets/',V='253275f9b1';let atlas=null,atK=1;
+const load=(n,t=0)=>new Promise((ok,no)=>{const i=new Image();i.decoding='async';i.onload=()=>{IMG[n]=i;(i.decode?i.decode():Promise.resolve()).then(ok,ok)};i.onerror=()=>t<2?setTimeout(()=>load(n,t+1).then(ok,no),500):no(new Error(n));i.src=BASE+n+'.webp?v='+V});
 // ekran yoğunluğu düşükse atlası bir kez yarıya indir: daha az bellek, pürüzsüz kenar
 function fitAtlas(){const a=IMG.atlas;if(!a)return;const k=S0*dpr<1.7?.5:1;if(atlas&&k===atK)return;atK=k;if(k===1){atlas=a;return}
   const c=document.createElement('canvas');c.width=a.naturalWidth*k;c.height=a.naturalHeight*k;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(a,0,0,c.width,c.height);atlas=c}
@@ -521,8 +532,19 @@ function panel(k){panK=k;$('panel').hidden=false;const C=$('panC');
     C.innerHTML='<h3>Kostümler</h3>'+SKINS.map((s,i)=>{const own=save.own.includes(i),on=save.skin===i;return`<div class="item"><canvas width="174" height="174" data-s="${i}"></canvas><div>${s.n}<small>${on?'Üzerinde':own?'Senin':s.c+' bal'}</small></div><button class="sec ${own?'':'buy'}" data-skin="${i}" ${on||(!own&&save.honey<s.c)?'disabled':''}>${on?'Seçili':own?'Giy':'Al'}</button></div>`}).join('')
      +'<h3>Güçler</h3>'+UPS.map(([id,n,d])=>{const l=save.up[id],mx=l>=4;return`<div class="item up"><div>${n}<small>${d}</small><div class="bar"><i style="width:${l*25}%"></i></div></div><button class="sec buy" data-up="${id}" ${mx||save.honey<upCost(l)?'disabled':''}>${mx?'Tamam':upCost(l)+' bal'}</button></div>`}).join('');
     C.querySelectorAll('canvas').forEach(c=>{const x=c.getContext('2d');x.scale(2.75,2.75);x.imageSmoothingQuality='high';drawHero(x,31,59,{skin:+c.dataset.s,t:1})})}
+  if(k==='inst'){$('panT').textContent='Ana ekrana ekle';C.innerHTML='<ol class="steps">'+(ios?['Safari\'de Paylaş düğmesine dokun (kareden çıkan yukarı ok).','Listeyi kaydırıp “Ana Ekrana Ekle” seçeneğine dokun.','Sağ üstteki “Ekle” düğmesine dokun.']:['Tarayıcının menüsünü aç (üç nokta).','“Ana ekrana ekle” ya da “Uygulamayı yükle” seçeneğine dokun.','Açılan pencerede onayla.']).map(t=>'<li>'+t+'</li>').join('')+'</ol>'}
   if(k==='mis'){$('panT').textContent='Görevler';C.innerHTML=save.mis.map(i=>{const M=MIS[i%MIS.length],p=Math.min(M[2],save.prog[i]||0);return`<div class="item up"><div>${M[0]}<small>${p} / ${M[2]}</small><div class="bar"><i style="width:${p/M[2]*100}%"></i></div></div><b>+${misReward(i)} bal</b></div>`}).join('')}
   if(k==='set'){$('panT').textContent='Ses';C.innerHTML=[['sfx','Efektler'],['mus','Müzik']].map(([k,n])=>`<div class="item up"><div>${n}</div><button class="sec" data-set="${k}" aria-pressed="${save[k]}">${save[k]?'Açık':'Kapalı'}</button></div>`).join('')}}
+// ana ekrana ekleme: yalnızca kendi adresinde açılınca (Claude önizlemesinde tarayıcı izin vermez)
+let askInst=null;const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let framed=true;try{framed=self!==top}catch(e){}
+const instBtn=()=>{$('instB').hidden=framed||isApp()||!(askInst||ios||/Android/.test(navigator.userAgent))};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();askInst=e;instBtn()});
+addEventListener('appinstalled',()=>{askInst=null;$('instB').hidden=true;toast('Palamut ana ekranına eklendi')});
+$('instB').addEventListener('click',async()=>{if(askInst){const a=askInst;askInst=null;try{a.prompt();await a.userChoice}catch(e){}instBtn();return}panel('inst')});
+instBtn();
+if(!framed&&'serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(r=>r.active.postMessage('fill')).catch(()=>{}));
 const closePanel=()=>{$('panel').hidden=true;panK='';if(state==='over')overBtn()};
 $('panC').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audioOn();const d=b.dataset,y=$('panel').firstElementChild.scrollTop;
   if(d.skin){const i=+d.skin;if(!save.own.includes(i)){if(save.honey<SKINS[i].c)return;save.honey-=SKINS[i].c;save.own.push(i);S.power()}else S.click();save.skin=i}

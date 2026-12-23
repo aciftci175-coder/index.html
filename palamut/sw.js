@@ -1,6 +1,6 @@
-// Kızıl: internetsiz çalışma. Sürümü kaynak/surum.py yazar.
-const V='4fb2212a94',CACHE='palamut-'+V;
-const ASSETS=['atlas.webp','ground.webp','title.webp','baloo-latin.woff2','baloo-latin-ext.woff2',...[0,1,2,3,4].flatMap(i=>['sky'+i+'.webp','bark'+i+'.webp'])].map(f=>'assets/'+f+'?v='+V);
+// İrtifa: internetsiz çalışma. Sürümü kaynak/surum.py yazar.
+const V='a2611a9632',CACHE='palamut-'+V;
+const ASSETS=['atlas.webp','ground.webp','saira-latin-600.woff2','saira-latin-800.woff2','saira-latin-ext-600.woff2','saira-latin-ext-800.woff2',...[0,1,2,3,4].flatMap(i=>['sky'+i+'.webp','bark'+i+'.webp'])].map(f=>'assets/'+f+'?v='+V);
 const FILES=['./','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png',...ASSETS];
 const fill=async()=>{const c=await caches.open(CACHE);await Promise.all(FILES.map(async f=>{if(!await c.match(f))await c.add(new Request(f,{cache:'reload'}))}))};
 self.addEventListener('install',e=>e.waitUntil(fill().then(()=>self.skipWaiting())));

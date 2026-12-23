@@ -41,7 +41,7 @@ def reset(tilt=8,key=4.2,sky=1.,rim=3.,kc=(1,.93,.82),sc=(.62,.8,1.),gc=(.30,.32
         l=bpy.data.lights.new('s','SUN');l.energy=st;l.color=col;l.angle=an;ob=bpy.data.objects.new('s',l);s.collection.objects.link(ob);ob.rotation_euler=Vector(d).to_track_quat('-Z','Y').to_euler()
     sun((.55,.6,-.8),key,kc,.12);sun((-.7,-.75,-.25),rim,(1,.95,.85),.2)
     cd=bpy.data.cameras.new('c');cam=bpy.data.objects.new('c',cd);s.collection.objects.link(cam);s.camera=cam;cd.type='ORTHO';cam.rotation_euler=(math.radians(90-tilt),0,0);return s
-META=os.path.join(OUT,'meta_%s.json'%os.path.basename(sys.argv[0]).split('.')[0]+sys.argv[-1][-1]);meta={}
+META=os.path.join(OUT,"meta_%s_%d.json"%(os.path.basename(sys.argv[0]).split(".")[0],os.getpid()));meta={}
 def render(name,cx,cy,w,h,k=4):
     """oyun birimi (10=1BU); (cx,cy) çerçeve merkezi, y yukarı"""
     s=bpy.context.scene;cam=s.camera;q=cam.rotation_euler.to_matrix()

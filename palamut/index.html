@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kızıl: göğe tırmanış</title>
-<meta name="claude:search" content="Kızıl is an endless vertical jumping arcade game in Turkish. The player steers a realistic red squirrel up a giant tree through forest, floating cloud gardens, storm, polar ice and space, by tilting the phone or dragging a finger, tapping anywhere to throw acorns, collecting honey, using power-ups and fighting a raven boss. Each world has its own jump, gravity and shot. Realistic ray-traced 3D-rendered animals and weather-themed platforms, costume shop, missions. Formerly called Palamut. Also known as a platform jumper, sincap, tırmanma or zıplama oyunu.">
+<meta name="claude:search" content="Kızıl is an endless vertical jumping arcade game in Turkish. The player steers a realistic red squirrel up a giant tree through forest, floating cloud gardens, storm, polar ice and space, by pressing the left or right side of the screen or tilting the phone, throwing acorns, collecting honey, using power-ups and fighting a raven boss. Each world has its own jump, gravity and shot. Realistic ray-traced 3D-rendered animals and weather-themed platforms, costume shop, missions. Formerly called Palamut. Also known as a platform jumper, sincap, tırmanma or zıplama oyunu.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142a14">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,8 +14,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-@font-face{font-family:'Baloo 2';font-weight:600 800;font-display:swap;src:url(assets/baloo-latin-ext.woff2?v=a7a4ed89d8) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
-@font-face{font-family:'Baloo 2';font-weight:600 800;font-display:swap;src:url(assets/baloo-latin.woff2?v=a7a4ed89d8) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Baloo 2';font-weight:600 800;font-display:swap;src:url(assets/baloo-latin-ext.woff2?v=4fb2212a94) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Baloo 2';font-weight:600 800;font-display:swap;src:url(assets/baloo-latin.woff2?v=4fb2212a94) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 :root{color-scheme:dark;--bark:#2b1d12;--deep:#1a110a;--honey:#ffb627;--honey2:#c97a06;--leaf:#8fd14f;--ink:#fff}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bark);overscroll-behavior:none}
@@ -41,9 +41,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #powers i{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--leaf);transform-origin:left}
 #bossbar{background:#1a110add;border-radius:12px;padding:5px 12px 9px;font-size:14px}
 #bossbar i{display:block;height:9px;border-radius:9px;background:#f0524a;transform-origin:left}
-#toast{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));width:max-content;transform:translate(-50%,10px);background:#1a110ae6;border-radius:16px;padding:9px 20px;text-align:center;font-size:18px;font-weight:800;opacity:0;transition:.25s;pointer-events:none;max-width:88vw}
+#toast{position:fixed;left:50%;bottom:calc(116px + env(safe-area-inset-bottom,0px));width:max-content;transform:translate(-50%,10px);background:#1a110ae6;border-radius:16px;padding:9px 20px;text-align:center;font-size:18px;font-weight:800;opacity:0;transition:.25s;pointer-events:none;max-width:88vw}
 #toast small{display:block;font-weight:600;font-size:14px;color:#ecdcc4}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#fire{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:78px;height:78px;border-radius:50%;background:#ffb627d9;box-shadow:0 5px 0 #c97a06b0;display:none;place-items:center;touch-action:none}
+#fire.on{display:grid}#fireC{width:60px;height:60px}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(22px + env(safe-area-inset-top,0px)) 16px calc(22px + env(safe-area-inset-bottom,0px))}
 #menu{pointer-events:none;justify-content:flex-start;text-align:center}
 #menu>*{pointer-events:auto}
@@ -81,10 +83,11 @@ h3{margin:16px 0 0;text-align:left;font-size:18px}
   <div id="powers"></div>
 </div>
 <div id="toast" role="status"></div>
+<button id="fire" aria-label="Palamut fırlat"><canvas id="fireC" width="120" height="120"></canvas></button>
 
 <section class="screen" id="load"><b id="loadT">Orman hazırlanıyor</b><div class="lb"><i id="loadB"></i></div><button class="main" id="retry" hidden>Tekrar dene</button></section>
 <section class="screen" id="menu">
-  <h1><img src="assets/title.webp?v=a7a4ed89d8" alt="Kızıl" width="552" height="183"></h1>
+  <h1><img src="assets/title.webp?v=4fb2212a94" alt="Kızıl" width="552" height="183"></h1>
   <p>Göğe uzanan ağaca tırman. <span id="bestM"></span></p>
   <button class="main" id="playB">Oyna</button>
   <div class="row"><button class="sec" id="shopB">Dükkân</button><button class="sec" id="misB">Görevler</button><button class="sec" id="setB">Ayarlar</button></div>
@@ -109,7 +112,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- kayıt ---------- */
 const KEY='palamut1';
-let save={best:0,honey:0,skin:0,own:[0],up:{roket:0,miknatis:0,tohum:0},mis:[0,1,2],prog:{},next:3,sfx:true,mus:true,ctl:'tilt',sens:1};
+let save={best:0,honey:0,skin:0,own:[0],up:{roket:0,miknatis:0,tohum:0},mis:[0,1,2],prog:{},next:3,sfx:true,mus:true,yon:'tap',sens:1};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')save={...save,...s,up:{...save.up,...s.up}}}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 const SKINS=[
@@ -179,7 +182,7 @@ const clampA=(c,a)=>{c.globalAlpha=a};
 const circ=(c,x,y,r,f)=>{c.beginPath();c.arc(x,y,Math.max(0,r),0,TAU);if(f){c.fillStyle=f;c.fill()}};
 // ad: [x, y, g, y (atlas pikseli), sol, üst, genişlik, yükseklik (oyun birimi, tutma noktasına göre)]
 const AT={"planet0":[2,2,598,319,-99.67,-53.33,199.33,106.33],"planet1":[604,2,305,304,-51.0,-50.67,101.67,101.33],"cl2":[913,2,445,260,-119.0,-84.5,222.5,130.0],"eye2":[1362,2,173,256,-21.75,-22.0,43.25,64.0],"s0f":[1539,2,189,255,-22.75,-61.0,47.25,63.75],"s5f":[1732,2,189,255,-22.75,-61.0,47.25,63.75],"s2f":[2,325,189,255,-22.75,-61.0,47.25,63.75],"s3f":[195,325,189,255,-22.75,-61.0,47.25,63.75],"dand":[388,325,192,254,-24.0,-24.0,48.0,63.5],"s1f":[584,325,188,254,-22.5,-61.0,47.0,63.5],"eye1":[776,325,254,253,-31.75,-20.5,63.5,63.25],"boss0":[1034,325,607,252,-94.87,-38.74,189.74,78.77],"bubble":[1645,325,252,252,-31.5,-31.5,63.0,63.0],"eye0":[2,584,300,249,-37.5,-18.5,75.0,62.25],"cl0":[306,584,539,247,-127.0,-80.0,269.5,123.5],"s0r":[849,584,207,247,-30.75,-58.0,51.75,61.75],"hole":[1060,584,253,247,-61.03,-61.52,122.55,119.64],"s4f":[1317,584,178,244,-20.0,-58.5,44.5,61.0],"s5r":[1499,584,207,243,-30.75,-57.0,51.75,60.75],"s2r":[1710,584,207,242,-30.75,-56.75,51.75,60.5],"s3r":[2,837,207,241,-30.75,-56.5,51.75,60.25],"boss1":[213,837,665,239,-103.93,-34.67,207.87,74.71],"boss2":[882,837,647,239,-101.12,-34.67,202.24,74.71],"s1r":[1533,837,207,230,-30.75,-53.75,51.75,57.5],"s4r":[1744,837,196,230,-28.0,-53.75,49.0,57.5],"s0c":[2,1082,171,225,-19.5,-52.5,42.75,56.25],"s0s":[177,1082,184,225,-31.5,-54.5,46.0,56.25],"s5c":[365,1082,171,225,-19.5,-52.5,42.75,56.25],"s1c":[540,1082,169,225,-19.75,-52.5,42.25,56.25],"s2c":[713,1082,171,225,-19.5,-52.5,42.75,56.25],"s3c":[888,1082,171,225,-19.5,-52.5,42.75,56.25],"s5s":[1063,1082,184,222,-31.5,-53.75,46.0,55.5],"s2s":[1251,1082,184,221,-31.5,-53.5,46.0,55.25],"s3s":[1439,1082,184,219,-31.5,-53.0,46.0,54.75],"s4c":[1627,1082,156,215,-16.5,-50.0,39.0,53.75],"s0x":[1787,1082,215,213,-30.75,-52.0,53.75,53.25],"wasp0":[2,1311,245,211,-33.0,-27.25,61.25,52.75],"s1s":[251,1311,186,210,-31.75,-50.75,46.5,52.5],"s4s":[441,1311,174,210,-28.75,-50.75,43.5,52.5],"s5x":[619,1311,215,209,-30.75,-51.0,53.75,52.25],"s2x":[838,1311,215,208,-30.75,-50.75,53.75,52.0],"bat0":[1057,1311,300,206,-37.5,-37.25,75.0,51.5],"s3x":[1361,1311,215,206,-30.75,-50.25,53.75,51.5],"rocket":[1580,1311,130,205,-16.25,-24.25,32.5,51.25],"branch0":[2,1526,476,202,-131.5,-50.0,238.0,101.0],"s1x":[482,1526,214,196,-30.5,-47.75,53.5,49.0],"s4x":[700,1526,203,196,-27.75,-47.75,50.75,49.0],"cl1":[907,1526,514,190,-126.5,-59.0,257.0,95.0],"bird0":[1425,1526,213,175,-21.75,-34.5,53.25,43.75],"wasp1":[1642,1526,250,174,-34.25,-18.0,62.5,43.5],"bat2":[2,1732,362,169,-45.25,-20.75,90.5,42.25],"met":[368,1732,166,167,-19.75,-19.5,41.5,41.75],"branch1":[538,1732,475,158,-132.5,-44.5,237.5,79.0],"cp1":[1017,1732,350,152,-44.0,-23.5,87.5,38.0],"cp1_2":[1371,1732,350,152,-44.0,-23.5,87.5,38.0],"cp1_3":[2,1905,350,152,-44.0,-23.5,87.5,38.0],"cp1_4":[356,1905,350,152,-44.0,-23.5,87.5,38.0],"mush1":[710,1905,140,151,-15.33,-29.56,31.11,33.56],"cp0":[854,1905,342,147,-43.0,-22.75,85.5,36.75],"cp0_2":[1200,1905,342,147,-43.0,-22.75,85.5,36.75],"cp0_3":[1546,1905,342,147,-43.0,-22.75,85.5,36.75],"cp0_4":[2,2061,342,147,-43.0,-22.75,85.5,36.75],"beetle":[348,2061,197,145,-23.11,-29.11,43.78,32.22],"feather":[549,2061,54,145,-6.75,-18.25,13.5,36.25],"shield":[607,2061,144,144,-18.0,-18.0,36.0,36.0],"p11":[755,2061,337,142,-41.25,-5.75,84.25,35.5],"mush4":[1096,2061,162,141,-18.0,-26.0,36.0,31.33],"bat1":[1262,2061,366,140,-45.75,-20.75,91.5,35.0],"p10":[1632,2061,339,139,-42.75,-6.0,84.75,34.75],"p12":[2,2212,341,136,-42.5,-5.25,85.25,34.0],"mag":[347,2212,128,134,-16.0,-14.75,32.0,33.5],"p21":[479,2212,290,134,-36.25,-6.0,72.5,33.5],"p22":[773,2212,290,134,-36.25,-5.75,72.5,33.5],"mush3":[1067,2212,157,133,-16.44,-24.0,34.89,29.56],"p20":[1228,2212,290,129,-36.25,-5.75,72.5,32.25],"mush2":[1522,2212,134,128,-14.89,-23.33,29.78,28.44],"mush":[1660,2212,144,123,-18.0,-28.25,36.0,30.75],"tramp3":[2,2352,296,118,-35.09,-19.51,70.66,28.17],"tramp4":[302,2352,266,116,-31.75,-20.27,63.5,27.69],"honey":[572,2352,82,114,-8.2,-12.6,16.4,22.8],"p31":[658,2352,312,112,-38.5,-5.5,78.0,28.0],"p30":[974,2352,307,110,-37.75,-5.5,76.75,27.5],"p40":[1285,2352,294,110,-37.5,-7.5,73.5,27.5],"p02":[1583,2352,319,109,-39.25,-4.5,79.75,27.25],"p32":[2,2474,313,109,-39.0,-5.25,78.25,27.25],"bird2":[319,2474,209,107,-20.75,-11.0,52.25,26.75],"tramp1":[532,2474,269,107,-32.14,-19.48,64.05,25.48],"smoke":[805,2474,128,105,-10.0,-8.44,20.0,16.41],"bird1":[937,2474,216,104,-22.5,-16.75,54.0,26.0],"p01":[1157,2474,311,101,-38.25,-3.75,77.75,25.25],"p42":[1472,2474,297,101,-35.25,-6.25,74.25,25.25],"tramp2":[2,2587,291,101,-34.85,-19.7,69.46,24.11],"p41":[297,2587,296,100,-37.0,-6.25,74.0,25.0],"p00":[597,2587,325,98,-40.75,-4.5,81.25,24.5],"tramp":[926,2587,256,91,-32.0,-21.0,64.0,22.75],"dryR":[1186,2587,167,82,-4.0,-3.75,41.75,20.5],"dryL":[1357,2587,163,79,-37.75,-4.0,40.75,19.75],"seed":[1524,2587,118,74,-9.83,-6.17,19.67,12.33],"wing":[1646,2587,111,67,-0.5,-6.25,27.75,16.75],"shadow":[1761,2587,63,63,-9.69,-9.69,19.69,19.69],"gW":[1828,2587,50,50,-7.81,-7.81,15.62,15.62],"gO":[1882,2587,50,50,-7.81,-7.81,15.62,15.62],"gY":[1936,2587,50,50,-7.81,-7.81,15.62,15.62],"gP":[1990,2587,50,50,-7.81,-7.81,15.62,15.62],"gC":[2,2692,50,50,-7.81,-7.81,15.62,15.62],"gR":[56,2692,50,50,-7.81,-7.81,15.62,15.62],"dry1L":[110,2692,161,48,-37.0,-3.25,40.25,12.0],"dry1R":[275,2692,153,45,-1.25,-3.0,38.25,11.25],"dry2R":[432,2692,163,42,-3.75,-3.25,40.75,10.5],"dry4R":[599,2692,152,40,-1.25,-2.75,38.0,10.0],"dry3L":[755,2692,159,39,-36.5,-3.0,39.75,9.75],"dry3R":[918,2692,157,39,-2.75,-2.75,39.25,9.75],"dry2L":[1079,2692,165,38,-36.5,-2.5,41.25,9.5],"leafP":[1248,2692,86,38,-5.0,-2.21,10.0,4.42],"petal":[1338,2692,86,38,-5.0,-2.21,10.0,4.42],"chip":[1428,2692,86,38,-5.0,-2.21,10.0,4.42],"dry4L":[1518,2692,167,37,-37.0,-2.75,41.75,9.25]};
-const PW=74,IMG={},BASE='assets/',V='a7a4ed89d8';let atlas=null,atK=1;
+const PW=74,IMG={},BASE='assets/',V='4fb2212a94';let atlas=null,atK=1;
 const load=(n,t=0)=>new Promise((ok,no)=>{const i=new Image();i.decoding='async';i.onload=()=>{IMG[n]=i;(i.decode?i.decode():Promise.resolve()).then(ok,ok)};i.onerror=()=>t<2?setTimeout(()=>load(n,t+1).then(ok,no),500):no(new Error(n));i.src=BASE+n+'.webp?v='+V});
 // ekran yoğunluğu düşükse atlası bir kez yarıya indir: daha az bellek, pürüzsüz kenar
 function fitAtlas(){const a=IMG.atlas;if(!a)return;const k=S0*dpr<1.7?.5:1;if(atlas&&k===atK)return;atK=k;if(k===1){atlas=a;return}
@@ -329,7 +332,7 @@ function step(dt){
   for(const k of['inv','shootT'])h[k]=Math.max(0,h[k]-dt);
   B.cool-=dt;B.mag=Math.max(0,B.mag-dt);B.shake=Math.max(0,B.shake-dt*30);B.flash=Math.max(0,B.flash-dt*3);h.sq*=Math.exp(-9*dt);
   // yatay
-  let dir=0;if(play){dir=clamp(inp.r-inp.l+(tilt.on&&save.ctl==='tilt'?tilt.v:dragDir()),-1,1);inp.tap=Math.max(0,inp.tap-dt);if(inp.fire||inp.tap)shoot()}
+  let dir=0;if(play){dir=clamp(inp.r-inp.l+(tilt.on&&save.yon==='tilt'?tilt.v:touchDir()),-1,1);inp.tap=Math.max(0,inp.tap-dt);if(inp.fire||inp.tap)shoot()}
   // fırtınada esinti: yağmurun eğimi rüzgârın yönünü gösterir
   const gust=play&&B.bio===2&&h.boost<=0?clamp(Math.sin(B.t*.55)*Math.sin(B.t*.21+1)*2,-1,1):0;B.wind+=(gust-B.wind)*(1-Math.exp(-2*dt));
   const P=PH[B.bio],tv=dir*SPEED+B.wind*85,ac2=(dir?P.ac:P.fr)*dt;h.vx+=clamp(tv-h.vx,-ac2,ac2);if(Math.abs(dir)>.12)h.face=dir<0?-1:1;
@@ -535,7 +538,7 @@ function hud(){setT('score',score());setT('hon',B.honey+' bal');setT('mult','x'+
   const L=[];if(B.h.boost>0)L.push([B.h.kind==='rocket'?'Roket':'Karahindiba',B.h.boost/B.boostMax]);if(B.mag>0)L.push(['Mıknatıs',B.mag/B.magMax]);if(B.shield)L.push(['Kalkan',1]);
   const key=L.map(l=>l[0]).join();if(hudC.p!==key){hudC.p=key;$('powers').innerHTML=L.map(l=>`<div>${l[0]}<i></i></div>`).join('')}
   L.forEach((l,i)=>{$('powers').children[i].firstElementChild.style.transform=`scaleX(${clamp(l[1],0,1)})`})}
-function show(s){state=s;for(const i of['menu','pause','over'])$(i).hidden=i!==s;$('hud').hidden=s==='menu'||s==='over';clearInput();
+function show(s){state=s;for(const i of['menu','pause','over'])$(i).hidden=i!==s;$('hud').hidden=s==='menu'||s==='over';fireBtn();clearInput();
   if(s==='menu')$('bestM').textContent=save.best?'Rekorun '+save.best+'.':''}
 function start(){audioOn();S.click();newRun();show('play');toast(...BN[0])}
 const menu=()=>{newRun();show('menu')};
@@ -557,7 +560,7 @@ function panel(k){panK=k;$('panel').hidden=false;const C=$('panC');
     C.querySelectorAll('canvas').forEach(c=>{const x=c.getContext('2d');x.scale(2.7,2.7);x.imageSmoothingQuality='high';drawHero(x,36,60,{skin:+c.dataset.s,t:1})})}
   if(k==='inst'){$('panT').textContent='Ana ekrana ekle';C.innerHTML='<ol class="steps">'+(ios?['Safari\'de Paylaş düğmesine dokun (kareden çıkan yukarı ok).','Listeyi kaydırıp “Ana Ekrana Ekle” seçeneğine dokun.','Sağ üstteki “Ekle” düğmesine dokun.']:['Tarayıcının menüsünü aç (üç nokta).','“Ana ekrana ekle” ya da “Uygulamayı yükle” seçeneğine dokun.','Açılan pencerede onayla.']).map(t=>'<li>'+t+'</li>').join('')+'</ol>'}
   if(k==='mis'){$('panT').textContent='Görevler';C.innerHTML=save.mis.map(i=>{const M=MIS[i%MIS.length],p=Math.min(M[2],save.prog[i]||0);return`<div class="item up"><div>${M[0]}<small>${p} / ${M[2]}</small><div class="bar"><i style="width:${p/M[2]*100}%"></i></div></div><b>+${misReward(i)} bal</b></div>`}).join('')}
-  if(k==='set'){$('panT').textContent='Ayarlar';C.innerHTML=(coarse?`<div class="item up"><div>Hareket<small>${save.ctl==='tilt'?(tilt.no||'Telefonu sağa sola yatır'):'Parmağını sağa sola kaydır'}</small></div><button class="sec" data-ctl="1">${save.ctl==='tilt'?'Eğerek':'Parmakla'}</button></div>`+(save.ctl==='tilt'?`<div class="item up"><div>Eğim hassasiyeti</div><button class="sec" data-sens="1">${['Az','Orta','Çok'][save.sens]}</button></div>`:''):'')+[['sfx','Efektler'],['mus','Müzik']].map(([k,n])=>`<div class="item up"><div>${n}</div><button class="sec" data-set="${k}" aria-pressed="${save[k]}">${save[k]?'Açık':'Kapalı'}</button></div>`).join('')}}
+  if(k==='set'){$('panT').textContent='Ayarlar';C.innerHTML=(coarse?`<div class="item up"><div>Hareket<small>${save.yon==='tilt'?(tilt.no||'Telefonu sağa sola yatır'):'Ekranın soluna ya da sağına bas'}</small></div><button class="sec" data-ctl="1">${save.yon==='tilt'?'Eğerek':'Basarak'}</button></div>`+(save.yon==='tilt'?`<div class="item up"><div>Eğim hassasiyeti</div><button class="sec" data-sens="1">${['Az','Orta','Çok'][save.sens]}</button></div>`:''):'')+[['sfx','Efektler'],['mus','Müzik']].map(([k,n])=>`<div class="item up"><div>${n}</div><button class="sec" data-set="${k}" aria-pressed="${save[k]}">${save[k]?'Açık':'Kapalı'}</button></div>`).join('')}}
 // ana ekrana ekleme: yalnızca kendi adresinde açılınca (Claude önizlemesinde tarayıcı izin vermez)
 let askInst=null;const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -572,7 +575,7 @@ const closePanel=()=>{$('panel').hidden=true;panK='';if(state==='over')overBtn()
 $('panC').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audioOn();const d=b.dataset,y=$('panel').firstElementChild.scrollTop;
   if(d.skin){const i=+d.skin;if(!save.own.includes(i)){if(save.honey<SKINS[i].c)return;save.honey-=SKINS[i].c;save.own.push(i);S.power()}else S.click();save.skin=i}
   if(d.up){const l=save.up[d.up],c=upCost(l);if(l>=4||save.honey<c)return;save.honey-=c;save.up[d.up]++;S.power()}
-  if(d.ctl){save.ctl=save.ctl==='tilt'?'drag':'tilt';S.click();setKeys();if(save.ctl==='tilt'){tilt.no='';askTilt().then(()=>{if(panK==='set')panel('set')})}}
+  if(d.ctl){save.yon=save.yon==='tilt'?'tap':'tilt';S.click();setKeys();if(save.yon==='tilt'){tilt.no='';askTilt().then(()=>{if(panK==='set')panel('set')})}}
   if(d.sens){save.sens=(save.sens+1)%3;S.click()}
   if(d.set){save[d.set]=!save[d.set];vol();S.click()}
   store();panel(panK);$('panel').firstElementChild.scrollTop=y});
@@ -601,22 +604,26 @@ let perm=null,permS='unavailable'; // Claude çerçevesinde izin önce Claude'da
 if(framed&&coarse)(async()=>{try{perm=await window.claude?.use?.('permissions');if(perm)permS=await perm.state('motion')}catch(e){perm=null}if(!perm||permS==='unavailable')tilt.no='Claude uygulaması eğime izin vermiyor';setKeys()})();
 if(coarse&&!framed&&DO&&!DO.requestPermission)bindTilt();
 async function askTilt(){
-  if(!coarse||save.ctl!=='tilt'||tilt.on||tilt.no)return;
+  if(!coarse||save.yon!=='tilt'||tilt.on||tilt.no)return;
   try{
     if(!DO)throw'Bu telefonda eğim algılayıcısı yok';
     if(framed){if(!perm||permS==='unavailable')throw'Claude uygulaması eğime izin vermiyor';if(permS!=='granted'){await perm.request(['motion']);permS=await perm.state('motion');if(permS!=='granted')throw'Eğim izni verilmedi'}}
     if(DO.requestPermission&&await DO.requestPermission()!=='granted')throw'Eğim izni verilmedi';
     bindTilt();for(let i=0;i<10&&!tilt.on;i++)await wait(100);
     if(!tilt.on)throw'Eğim algılanamadı'
-  }catch(e){tilt.no=typeof e==='string'?e:'Eğim izni alınamadı';setKeys();setTimeout(()=>{if(state==='play')toast(tilt.no,'Parmağını kaydır: hareket. Dokun: palamut')},2300)}}
-const setKeys=()=>{$('keys').textContent=!coarse?'Sol ve sağ ok: hareket. Boşluk ya da tık: palamut. P: duraklat.':(save.ctl==='tilt'&&!tilt.no?'Telefonu sağa sola yatır: hareket.':'Parmağını sağa sola kaydır: hareket.')+' Ekrana dokun: palamut at.'};
+  }catch(e){tilt.no=typeof e==='string'?e:'Eğim izni alınamadı';setKeys();setTimeout(()=>{if(state==='play')toast(tilt.no,'Ekranın soluna ya da sağına basarak oyna')},2300)}}
+const tilting=()=>save.yon==='tilt'&&!tilt.no;
+const fireBtn=()=>$('fire').classList.toggle('on',coarse&&state==='play'&&!(save.yon==='tilt'&&tilt.on));
+const setKeys=()=>{$('keys').textContent=!coarse?'Sol ve sağ ok: hareket. Boşluk ya da tık: palamut. P: duraklat.':tilting()?'Telefonu sağa sola yatır: hareket. Ekrana dokun: palamut at.':'Ekranın soluna ya da sağına bas: hareket. Her basışta palamut atılır; ortadaki düğme art arda atar.';fireBtn()};
 setKeys();
-// parmakla hareket: dokunulan yer merkezdir, kaydırdıkça o yöne gider
-function dragDir(){for(const q of inp.touch.values()){const d=q.x-q.x0;if(Math.abs(d)>7)return clamp(d/34,-1,1)}return 0}
+// basarak hareket: ekranın hangi yarısına basılıysa o yöne gider, son basılan parmak geçerlidir
+const side=e=>e.clientX<innerWidth/2?-1:1;let fireId=null;
+function touchDir(){let d=0;for(const v of inp.touch.values())d=v;return d}
 cv.addEventListener('pointerdown',e=>{if(state!=='play')return;e.preventDefault();inp.tap=.25;if(e.pointerType==='mouse'){inp.fire=1;return}
-  inp.touch.set(e.pointerId,{x0:e.clientX,x:e.clientX});if(tilt.on&&save.ctl==='tilt')inp.fire=1});
-addEventListener('pointermove',e=>{const q=inp.touch.get(e.pointerId);if(q){q.x=e.clientX;q.x0=clamp(q.x0,q.x-44,q.x+44)}});
-const upP=e=>{inp.touch.delete(e.pointerId);if(e.pointerType==='mouse'||!inp.touch.size)inp.fire=0};
+  inp.touch.set(e.pointerId,side(e));if(save.yon==='tilt'&&tilt.on)inp.fire=1});
+addEventListener('pointermove',e=>{if(inp.touch.has(e.pointerId))inp.touch.set(e.pointerId,side(e))});
+$('fire').addEventListener('pointerdown',e=>{e.preventDefault();if(state!=='play')return;fireId=e.pointerId;inp.fire=1;inp.tap=.25});
+const upP=e=>{const had=inp.touch.delete(e.pointerId);if(e.pointerId===fireId){fireId=null;inp.fire=0}else if(e.pointerType==='mouse'||had&&fireId===null&&!inp.touch.size)inp.fire=0};
 addEventListener('pointerup',upP);addEventListener('pointercancel',upP);
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('blur',()=>{clearInput();pause()});
@@ -635,7 +642,7 @@ function frame(now){
 const want=n=>{if(want[n])return;want[n]=1;load(n).catch(()=>{want[n]=0})};
 resize();menu();$('menu').hidden=true;
 function boot(){const need=['atlas','sky0','ground'];let k=0;$('retry').hidden=true;$('loadT').textContent='Orman hazırlanıyor';
-  Promise.all(need.map(n=>load(n).then(()=>{$('loadB').style.transform=`scaleX(${++k/need.length})`}))).then(()=>{fitAtlas();
+  Promise.all(need.map(n=>load(n).then(()=>{$('loadB').style.transform=`scaleX(${++k/need.length})`}))).then(()=>{fitAtlas();const f=$('fireC').getContext('2d');f.setTransform(1,0,0,1,60,60);f.clearRect(-60,-60,120,120);f.rotate(-Math.PI/2);A('seed',0,0,4.4,4.4,f);
     $('load').hidden=true;$('menu').hidden=false;requestAnimationFrame(frame);
     // sonraki dünyalar oyun açıkken arkadan yüklenir
     (async()=>{for(const n of['sky1','bark0','sky2','sky3','sky4'])if(n!=='bark0'||OX>=2)await load(n).catch(()=>{})})()},()=>{$('loadT').textContent='Görseller yüklenemedi. Bağlantını kontrol et.';$('retry').hidden=false})}

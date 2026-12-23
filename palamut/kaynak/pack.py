@@ -4,10 +4,11 @@ meta={}
 for f in sorted(glob.glob('art/meta_*.json*'),key=lambda f:(any(k in f for k in('meta_tech',)),f)): # yeni modeller eskileri ezer
     if 't1' not in f and '_kurye' not in f and '_ikon' not in f:meta.update(json.load(open(f)))
 for k in range(6):
-    for q in 'rfcsx':meta[f's{k}{q}']=[-49,-73,94,88]
+    for q in ('r','r2','f','f2','c','s','x'):meta[f's{k}{q}']=[-49,-73,94,88]
 im={n:Image.open(f'art/{n}.png').convert('RGBA') for n in meta if os.path.exists(f'art/{n}.png')}
 for n in list(im):
     if n.startswith(('bark','title','ground','wing','icon','mush','tramp')) and n not in('mush0','mush1','mush2','mush3','mush4','tramp0','tramp1','tramp2','tramp3','tramp4') or (n[0]=='h' and n[1:2].isdigit()):im.pop(n)
+_f=im['branch1'];_f=_f.resize((_f.width//2,_f.height//2),3);_p=Image.new('RGBA',(_f.width+24,_f.height+24));_p.paste(_f,(12,12));_k=np.asarray(_p.filter(ImageFilter.GaussianBlur(3))).copy();_k[...,:3]=(5,6,8);im['fg']=Image.fromarray(_k);meta['fg']=[meta['branch1'][0]-12,meta['branch1'][1]-12,meta['branch1'][2]+24,meta['branch1'][3]+24]
 # kuru dalı kırık çizgisinden ikiye böl
 for dn in('dry','dry1','dry2','dry3','dry4'):
     d=im.pop(dn);k=d.width/92;r=np.random.default_rng(4+len(im));pts=[(d.width/2+r.normal(0,2.6*k),y) for y in np.linspace(-2,d.height+2,14)]
@@ -17,7 +18,7 @@ for q in('mush','tramp'):im[q]=im.pop(q+'0');meta[q]=meta[q+'0']
 def gain(q,k,sat=1.):
     a=np.asarray(q).astype(float)/255;c=1-(1-a[...,:3])**k;m=c.mean(-1,keepdims=True);a[...,:3]=m+(c-m)*sat;return Image.fromarray((a.clip(0,1)*255).astype(np.uint8))
 for n in list(im):
-    k={'p0':1.35,'p2':1.5,'p4':1.0,'s0':1.9,'s1':1.3,'s2':2.0,'s4':1.5,'ba':1.6,'bo':1.7,'bi':1.6,'ey':1.2,'be':1.4,'wa':1.4,'dr':1.1,'fe':1.5}.get(n[:2])
+    k={'p0':1.35,'p2':1.5,'p4':1.0,'s0':1.9,'s1':1.3,'s2':2.0,'s4':1.5,'ba':1.6,'bo':1.7,'bi':1.6,'ey':1.2,'be':1.4,'wa':1.4,'dr':1.1,'fe':1.5,'la':1.4}.get(n[:2])
     if k:im[n]=gain(im[n],k,1.05)
 # bulut basamaklar havaya göre: fırtına bulutu, kar bulutu, bulutsu
 for v in(0,1):

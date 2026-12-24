@@ -1,7 +1,7 @@
 import re,shutil
 from PIL import Image,ImageFilter,ImageDraw,ImageEnhance
 P='/home/user/index.html/palamut/'
-for f in['atlas.webp','ground.webp']+[q+str(i)+'.webp' for q in('sky','bark') for i in range(5)]:shutil.copy('final/'+f,P+'assets/'+f)
+for f in['atlas.webp','ground.webp','station.webp']+[q+str(i)+'.webp' for q in('sky','bark') for i in range(5)]:shutil.copy('final/'+f,P+'assets/'+f)
 s=open(P+'index.html').read();s=re.sub(r'const AT=\{.*?\};?(?=\n)',lambda m:'const AT='+open('final/atlas.json').read()+';',s,count=1)
 open(P+'index.html','w').write(s)
 # simge

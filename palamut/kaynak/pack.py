@@ -20,6 +20,10 @@ def gain(q,k,sat=1.):
 for n in list(im):
     k={'p0':1.35,'p2':1.5,'p4':1.0,'s0':1.9,'s1':1.3,'s2':2.0,'s4':1.5,'ba':1.6,'bo':1.7,'bi':1.6,'ey':1.2,'be':1.4,'wa':1.4,'dr':1.1,'fe':1.5,'la':1.4}.get(n[:2])
     if k:im[n]=gain(im[n],k,1.05)
+for v in range(3): # son gemi: koyu, yıpranmış zırh
+    q=gain(im[f'omega{v}'],1.12,1.1);im[f'omega{v}']=q.resize((q.width*26//36,q.height*26//36),3)
+_s=np.asarray(im.pop('station')).astype(float)/255;_l=_s[...,:3].mean(-1,keepdims=True);_w=np.clip((_s[...,0:1]-_s[...,2:3])*2.2,0,1);_s[...,:3]=_s[...,:3]*(1-_w)*(.42+.38*_l)*np.array([.93,.97,1.08])+_s[...,:3]*_w
+Image.fromarray((_s.clip(0,1)*255).astype(np.uint8)).save('final/station.webp',quality=86,method=6)
 # bulut basamaklar havaya göre: fırtına bulutu, kar bulutu, bulutsu
 for v in(0,1):
     a=np.asarray(im[f'cp{v}']).astype(float)/255;l=a[...,:3].mean(-1,keepdims=True)
